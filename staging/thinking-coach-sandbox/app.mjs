@@ -1,5 +1,5 @@
 import { createGuidedSandbox as createSandbox } from './guidance-model.mjs';
-import { childPresentation, childHint } from './child-presentation.mjs';
+import { childPresentation, childHint, childHintNext, childFactLines } from './child-presentation.mjs';
 
 const $ = id => document.getElementById(id);
 const glyphs = { red: { K:'帥', A:'仕', B:'相', N:'馬', R:'車', C:'炮', P:'兵' }, black: { K:'將', A:'士', B:'象', N:'馬', R:'車', C:'砲', P:'卒' } };
@@ -139,7 +139,8 @@ $('check').addEventListener('click',async()=>{
   const task={owner,token:requestToken};checking=task;$('check').setAttribute('aria-busy','true');
   try{const result=JSON.parse(await owner.check(JSON.stringify({type:'check',token:requestToken})));
     if(owner!==model||!result.accepted)return;view=result.view;render();say('已核對這個位置。這不是走法評分。');
-  }catch(error){if(owner===model)message(error);}finally{if(checking===task){checking=null;$('check').removeAttribute('aria-busy');}if(owner===model)$('check').disabled=!view.canCheck;}
+  }catch(error){if(owner===model)message(error);}finally{if(checking===task){checking=null;$('check').removeAttribute('aria-busy');}if(owner===model)$('check').disabled=!view.canCheck;
+    if(uiMode==='child'&&childFactsRequested&&!view.facts&&!checking){childFactsRequested=false;renderChild();}}
 });
 document.addEventListener('keydown',event=>{
   if(event.key!=='Escape'||$('reset-dialog').open||$('child-help').open||!model)return;
@@ -216,11 +217,26 @@ function renderChild() {
   $('child-turn').textContent=p.turn;$('child-question').textContent=p.question;
   $('child-action').hidden=!p.action;$('child-action').textContent=p.actionLabel;
   $('child-another').disabled=$('another').disabled;$('child-reflect').disabled=view.rootMode;
-  $('child-hint-three').disabled=!view.canCheck;
-  $('child-hint-question').textContent=childFactsRequested?'只核對剛走這一步；後面的變化還要自己試試看。':childHint(view.teaching.stage,childHintLevel);
+  const active=document.activeElement,busy=childFactsRequested&&!view.facts;
+  $('child-hint-turn').textContent=p.turn;
+  $('child-help-title').textContent=childFactsRequested?'看看剛剛這一步':'想一想';
+  $('child-hint-two').hidden=childHintLevel!==1||childFactsRequested;
+  $('child-hint-three').hidden=childHintLevel!==2||!view.canCheck||!!view.facts;
+  $('child-hint-three').disabled=!view.canCheck||busy;
+  $('child-hint-question').hidden=childFactsRequested;
+  $('child-hint-question').textContent=childHint(view.teaching.stage,childHintLevel,view.side);
+  $('child-hint-next').textContent=view.facts?.terminal?'回到棋盤後，可以按「悔棋」再試一次。':childHintNext(view.teaching.stage,view.side);
+  $('child-hint-status').hidden=!busy;
+  $('child-hint-scope').hidden=!childFactsRequested;
   const target=$('child-facts');target.replaceChildren();target.removeAttribute('data-kind');
   target.hidden=!(uiMode==='child'&&$('child-help').open&&childFactsRequested&&view.facts);
-  if(!target.hidden){target.dataset.kind='CANONICAL_FACT';for(const node of $('facts').children)target.append(node.cloneNode(true));}
+  if(!target.hidden){target.dataset.kind='CANONICAL_FACT';const title=textElement('h3','剛剛這一步');title.tabIndex=-1;target.append(title);
+    for(const text of childFactLines(view.facts,view.side,view.canCheck))target.append(textElement('p',text));}
+  if($('child-help').open){
+    if(!target.hidden&&(active===$('child-hint-status')||active===$('child-hint-three')))target.querySelector('h3').focus({preventScroll:true});
+    else if(busy&&active===$('child-hint-three'))$('child-hint-status').focus({preventScroll:true});
+    else if(!busy&&target.hidden&&active===$('child-hint-status'))$('child-hint-question').focus({preventScroll:true});
+  }
   for(const [id,rows,kind]of [['child-branches',view.branches,'branch'],['child-visited',view.visited,'node']]){
     const box=$(id);box.replaceChildren();const token=copyToken();
     for(const [index,row]of rows.entries()){
@@ -266,10 +282,16 @@ $('child-another').addEventListener('click',()=>$('another').click());
 $('child-reflect').addEventListener('click',()=>$('reflect').click());
 $('child-reset').addEventListener('click',()=>$('reset').click());
 $('child-hint').addEventListener('click',()=>{
-  if(!act('clearFacts'))return;childFactsRequested=false;childHintLevel=1;$('child-help').showModal();renderChild();$('child-hint-one').focus({preventScroll:true});
+  if(!act('clearFacts'))return;childFactsRequested=false;childHintLevel=1;$('child-help').showModal();renderChild();$('child-hint-question').focus({preventScroll:true});
 });
-for(const [id,level]of [['child-hint-one',1],['child-hint-two',2]])$(id).addEventListener('click',()=>{childFactsRequested=false;childHintLevel=level;if(saveThought())guide('hint',{level});});
-$('child-hint-three').addEventListener('click',()=>{childFactsRequested=true;$('check').click();});
+$('child-hint-two').addEventListener('click',()=>{
+  if(!$('child-help').open||uiMode!=='child'||childHintLevel!==1||childFactsRequested)return;
+  childHintLevel=2;renderChild();$('child-hint-question').focus({preventScroll:true});
+});
+$('child-hint-three').addEventListener('click',()=>{
+  if(!$('child-help').open||uiMode!=='child'||childHintLevel!==2||!view.canCheck||childFactsRequested)return;
+  childFactsRequested=true;$('check').click();renderChild();
+});
 $('child-help-close').addEventListener('click',()=>closeChildHelp());
 $('child-help').addEventListener('cancel',event=>{event.preventDefault();closeChildHelp();});
 // All close effects are synchronous. A queued native close event cannot touch a reopened dialog.

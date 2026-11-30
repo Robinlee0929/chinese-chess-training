@@ -8,7 +8,7 @@ export function childPresentation({ stage, side, depth, hasBranch }) {
     observe:'看看棋盤，誰需要被保護？',
     candidate:'你想先走哪一步？',
     defense:'如果你是對手，會怎麼回應？',
-    variation:'再走一步，你的想法還成立嗎？',
+    variation:'輪到你再走一步，你想怎麼走？',
     reflect:'剛才有什麼沒想到？說說看。',
   }[stage];
   const action = stage === 'observe' ? 'start' : stage === 'reflect' ? 'continue'
@@ -19,14 +19,40 @@ export function childPresentation({ stage, side, depth, hasBranch }) {
 }
 
 // Child wording never asks for an advanced-only control or a written response.
-const childHints = Object.freeze({
-  observe:['先找雙方將帥，再看看誰受到威脅。','先分清楚：現在被攻擊，還是下一步才可能發生？'],
-  candidate:['你想用這一步改變什麼？可以說出來。','想像走完以後，原來的保護還在嗎？對方可能怎麼走？'],
-  defense:['換你當對手，你會先處理哪個威脅？','試著看看對手能不能避開、擋住攻擊，或吃回棋子。'],
-  variation:['對手走完後，你原本的想法還成立嗎？','一次想一個半回合。每一步都看看將帥安全、吃子與可能的回吃。'],
-  reflect:['哪個回應是你沒想到的？可以說說看。','比較你真的試過的兩種想法；還沒試過的部分，先說不確定。'],
-});
-export function childHint(stage, level) {
-  if (!Object.hasOwn(childHints,stage) || ![1,2].includes(level)) throw new TypeError('INVALID_CHILD_HINT');
-  return childHints[stage][level-1];
+export function childHint(stage, level, side='red') {
+  if (!['observe','candidate','defense','variation','reflect'].includes(stage) || ![1,2].includes(level)
+      || !['red','black'].includes(side)) throw new TypeError('INVALID_CHILD_HINT');
+  const own=side==='red'?'紅方':'黑方',other=side==='red'?'黑方':'紅方';
+  const hints={
+    observe:[`先在棋盤上找找${own}的${side==='red'?'帥':'將'}在哪裡。`,`再找找${other}的${side==='red'?'將':'帥'}在哪裡。`],
+    candidate:[`想想你希望${own}這一步做什麼。`,`想想${own}走完後，${other}可能怎麼走。`],
+    defense:[`現在換你當${own}，想想要走哪一枚棋子。`,`想想${own}走完後，${other}可能怎麼走。`],
+    variation:[`輪到${own}了，想想下一步要做什麼。`,`想想${own}走完後，${other}可能怎麼走。`],
+    reflect:['想想剛才哪一步讓你意外，可以說出來。','想想你下次想改試哪一步，可以說出來。'],
+  };
+  return hints[stage][level-1];
+}
+
+export function childHintNext(stage,side) {
+  childHint(stage,1,side); // Validate the same narrow presentation inputs.
+  if(stage==='observe')return '回到棋盤後，按「開始試走」。';
+  if(stage==='reflect')return '回到棋盤後，按「繼續試走」。';
+  return `請在棋盤點一枚${side==='red'?'紅方':'黑方'}棋子。`;
+}
+
+// Only the accepted model.check() scalar projection may enter this renderer.
+// Legality is established by the played-node contract, never inferred from a board.
+export function childFactLines(f,side,played) {
+  if(!played||!['red','black'].includes(side)||!f||f.kind!=='CANONICAL_FACT'
+      ||typeof f.checked!=='boolean'||!(f.capture===null||['K','A','B','N','R','C','P'].includes(f.capture))
+      ||!['REFUTED','SUPPORTED_FOR_NEXT_MOVE_ONLY','NOT_APPLICABLE_TERMINAL'].includes(f.recapture)
+      ||(f.recapture==='NOT_APPLICABLE_TERMINAL'&&!f.terminal))throw new TypeError('UNVERIFIED_CHILD_FACTS');
+  const other=side==='red'?'紅方':'黑方';
+  const lines=['棋規：這一步符合棋規。',f.checked?'將軍：有形成將軍。':'將軍：沒有形成將軍。',
+    f.capture?'吃子：有吃到棋子。':'吃子：沒有吃到棋子。',
+    f.recapture==='REFUTED'?`被吃回：${other}下一步可以照棋規吃掉剛走的棋子。`:
+      f.recapture==='SUPPORTED_FOR_NEXT_MOVE_ONLY'?`被吃回：${other}下一步不能照棋規吃掉剛走的棋子。`:'被吃回：這個練習局面已結束，沒有下一步可檢查。'];
+  if(f.terminal?.reason==='checkmate')lines.push('這個棋面已將死。');
+  else if(f.terminal?.reason==='stalemate')lines.push('輪到的一方已沒有符合棋規的走法。');
+  return Object.freeze(lines);
 }

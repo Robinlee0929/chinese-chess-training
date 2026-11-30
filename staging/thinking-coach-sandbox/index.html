@@ -84,11 +84,14 @@
     <h2 id="reset-title">重新開始這個局面？</h2><p id="reset-description">這次練習的候選、路線和筆記會清除。</p>
     <form method="dialog"><button value="cancel" autofocus>保留練習</button><button id="confirm-reset" value="reset" class="primary">重置</button></form>
   </dialog>
-  <dialog id="child-help" aria-labelledby="child-help-title" aria-describedby="child-hint-scope">
-    <h2 id="child-help-title">一起想一想</h2>
-    <div class="child-hint-levels"><button id="child-hint-one">幫我觀察</button><button id="child-hint-two">怎麼往下想</button><button id="child-hint-three">核對剛走這一步</button></div>
-    <p id="child-hint-question"></p><p id="child-hint-scope" class="muted">先自己走，再主動核對。只看這一步與立即回應，不替走法打分數。</p>
+  <dialog id="child-help" aria-labelledby="child-help-title" aria-describedby="child-hint-question">
+    <h2 id="child-help-title">想一想</h2><p id="child-hint-turn" class="muted"></p>
+    <p id="child-hint-question" tabindex="-1"></p>
+    <p id="child-hint-next"></p>
+    <div class="child-hint-levels"><button id="child-hint-two">再提示一點</button><button id="child-hint-three" hidden disabled>檢查剛剛這一步</button></div>
+    <p id="child-hint-status" role="status" tabindex="-1" hidden>正在檢查剛剛這一步…</p>
     <section id="child-facts" hidden aria-live="polite"></section>
+    <p id="child-hint-scope" class="muted" hidden>只看剛剛這一步；這裡不判定整盤輸贏。</p>
     <button id="child-help-close">回到棋盤</button>
   </dialog>
   <script type="module" src="./app.mjs"></script>

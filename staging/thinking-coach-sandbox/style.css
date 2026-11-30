@@ -48,6 +48,8 @@ body[data-ui-mode=child] .board-tools button{background:#fffdf8;color:var(--ink)
 #child-facts{border-left:3px solid var(--teal);padding:10px 14px;margin-bottom:16px;background:#ecf0e7;overflow-wrap:anywhere}
 #child-facts p{margin-bottom:10px;font-size:15px}#child-facts h3{font-size:18px}
 #child-help-close{width:100%;font-size:17px}
+#child-hint-turn{margin:0 0 10px}#child-hint-next{font-size:16px;line-height:1.6;margin:0 0 18px}
+#child-hint-status{font-size:18px}#child-hint-question:focus,#child-hint-status:focus,#child-facts h3:focus{outline:2px solid #276fc0;outline-offset:4px}
 @media(max-width:1000px){
   body[data-ui-mode=child]{padding:18px 24px}
   body[data-ui-mode=child] .workspace{grid-template-columns:minmax(0,1.3fr) minmax(230px,1fr);column-gap:22px}

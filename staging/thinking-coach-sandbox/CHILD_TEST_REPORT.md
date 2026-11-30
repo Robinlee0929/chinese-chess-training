@@ -1,5 +1,7 @@
 # U3-01B-4 Technical Gate Report
 
+Historical initial U3-01B-4 result. Owner subsequently tried the interface and requested clearer hints; see [U3-01B-4H remediation](HINT_TEST_REPORT.md) for the current hint flow, retest status and affected gates. The original results and failures below remain historical evidence.
+
 Base: `bec21475f82a676e96e1487f0421f3101a7e78d1`.
 All changes are confined to `staging/thinking-coach-sandbox/`.
 Technical gate: **PASS**. Independent source/technical review: **PASS**; unresolved new P1/P2 = **0**.

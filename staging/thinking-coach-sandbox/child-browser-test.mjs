@@ -8,6 +8,17 @@ const fixtures=JSON.parse(fs.readFileSync(new URL('../thinking-coach-core/fixtur
 const source=new Map(['app.mjs','model.mjs','index.html','style.css','child-presentation.mjs'].map(n=>[n,fs.readFileSync(new URL(n,import.meta.url),'utf8')]));
 const start="if(action==='start'){if(act('observe'))focusCell(roving);}";
 const mutations=[
+  {name:'rejected-check-drops-dialog-focus',file:'app.mjs',from:"else if(!busy&&target.hidden&&active===$('child-hint-status'))$('child-hint-question').focus({preventScroll:true});",to:'',oracle:'flow-rejected-focus'},
+  {name:'check-visible-before-more',file:'app.mjs',from:"$('child-hint-three').hidden=childHintLevel!==2||!view.canCheck||!!view.facts;",to:"$('child-hint-three').hidden=!view.canCheck||!!view.facts;",oracle:'flow-progressive'},
+  {name:'check-visible-without-played-node',file:'app.mjs',from:"$('child-hint-three').hidden=childHintLevel!==2||!view.canCheck||!!view.facts;",to:"$('child-hint-three').hidden=childHintLevel!==2||!!view.facts;",oracle:'flow-unplayed'},
+  {name:'reopen-keeps-second-reminder',file:'app.mjs',from:"childFactsRequested=false;childHintLevel=1;$('child-help').showModal();",to:"childFactsRequested=false;$('child-help').showModal();",oracle:'flow-reopen'},
+  {name:'hidden-check-bypasses-progress',file:'app.mjs',from:"uiMode!=='child'||childHintLevel!==2||!view.canCheck||childFactsRequested",to:"uiMode!=='child'||!view.canCheck||childFactsRequested",oracle:'flow-early'},
+  {name:'advanced-counters-in-child-results',file:'app.mjs',from:"for(const text of childFactLines(view.facts,view.side,view.canCheck))target.append(textElement('p',text));",to:"for(const text of childFactLines(view.facts,view.side,view.canCheck))target.append(textElement('p',text));target.append(textElement('p','候選 1：3 種立即合法回應。'));",oracle:'flow-simple'},
+  {name:'hint-uses-wrong-side',file:'app.mjs',from:"childHint(view.teaching.stage,childHintLevel,view.side)",to:"childHint(view.teaching.stage,childHintLevel,'red')",oracle:'flow-side'},
+  {name:'recapture-fact-inverted',file:'child-presentation.mjs',from:'下一步可以照棋規吃掉剛走的棋子。',to:'下一步不能照棋規吃掉剛走的棋子。',oracle:'flow-fact'},
+  {name:'result-focus-not-transferred',file:'app.mjs',from:"target.querySelector('h3').focus({preventScroll:true});",to:"$('child-hint-three').focus({preventScroll:true});",oracle:'flow-result-focus'},
+  {name:'more-focus-remains-hidden',file:'app.mjs',from:"childHintLevel=2;renderChild();$('child-hint-question').focus({preventScroll:true});",to:"childHintLevel=2;renderChild();$('child-hint-two').focus({preventScroll:true});",oracle:'flow-more-focus'},
+  {name:'answer-in-second-reminder',file:'app.mjs',from:"$('child-hint-question').textContent=childHint(view.teaching.stage,childHintLevel,view.side);",to:"$('child-hint-question').textContent=childHintLevel===2?'AUTO_ANSWER：未探索解答 7列5行':childHint(view.teaching.stage,childHintLevel,view.side);",oracle:'flow-leak'},
   {name:'mode-enabled-before-load',file:'index.html',from:'id="ui-mode" disabled',to:'id="ui-mode"',oracle:'loading-disabled'},
   {name:'mode-unguarded-before-load',file:'app.mjs',from:"if(!model||!view){$('ui-mode').value=uiMode;return;}",to:'',oracle:'loading-guard'},
   {name:'advanced-default',file:'app.mjs',from:"let uiMode = 'child', childFactsRequested = false, childHintLevel = 1;",to:"let uiMode = 'advanced', childFactsRequested = false, childHintLevel = 1;",oracle:'default'},
@@ -17,7 +28,7 @@ const mutations=[
   {name:'mode-allows-old-result',file:'app.mjs',from:"if(act('clearFacts')){uiMode=next;render();$('ui-mode').focus({preventScroll:true});}",to:"if(true){uiMode=next;render();$('ui-mode').focus({preventScroll:true});}",oracle:'pending-mode'},
   {name:'visited-route-pruned',file:'app.mjs',from:"['child-visited',view.visited,'node']",to:"['child-visited',view.visited.filter(n=>n.selected),'node']",oracle:'routes'},
   {name:'answer-in-child-question',file:'app.mjs',from:"$('child-question').textContent=p.question;",to:"$('child-question').textContent='AUTO_ANSWER：未探索解答 7列5行';",oracle:'leak'},
-  {name:'hint-checks-without-request',file:'app.mjs',from:"renderChild();$('child-hint-one').focus({preventScroll:true});",to:"renderChild();$('child-hint-one').focus({preventScroll:true});$('check').click();",oracle:'hint-consent'},
+  {name:'hint-checks-without-request',file:'app.mjs',from:"$('child-help').showModal();renderChild();$('child-hint-question').focus({preventScroll:true});",to:"$('child-help').showModal();renderChild();$('child-hint-question').focus({preventScroll:true});$('check').click();",oracle:'hint-consent'},
   {name:'illegal-intent-remapped',file:'model.mjs',from:"{ move: c.move }); rootMode = false;",to:"{ move: c.move.from.r===4&&c.move.from.c===4 ? {from:{r:2,c:0},to:{r:2,c:4}} : c.move }); rootMode = false;",oracle:'illegal'},
   {name:'help-close-keeps-old-result',file:'app.mjs',from:"if(fence&&model)act('clearFacts');",to:"if(false)act('clearFacts');",oracle:'pending-close'},
   {name:'mode-switches-during-reset',file:'app.mjs',from:"if($('reset-dialog').open){$('ui-mode').value=uiMode;",to:"if(false){$('ui-mode').value=uiMode;",oracle:'reset-mode'},
@@ -45,6 +56,7 @@ async function open(size,mutant='',testLoading=false){
   const touch=size[0]<=390||size[1]<=390,ctx=await browser.newContext({viewport:{width:size[0],height:size[1]},hasTouch:touch});report.contexts++;
   await ctx.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
   await ctx.addInitScript(()=>{globalThis.__writes=[];for(const k of ['setItem','removeItem','clear'])Storage.prototype[k]=function(){__writes.push('storage.'+k);throw Error('STORAGE_WRITE');};for(const k of ['open','deleteDatabase'])IDBFactory.prototype[k]=function(){__writes.push('idb.'+k);throw Error('IDB_WRITE');};globalThis.Worker=class{constructor(){__writes.push('Worker');throw Error('WORKER');}};});
+  await ctx.addInitScript(()=>{const original=setTimeout;globalThis.__slowCheck=false;globalThis.setTimeout=(fn,ms,...args)=>original(fn,globalThis.__slowCheck&&ms===0?500:ms,...args);});
   const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(['error','warning'].includes(m.type()))errors.push(m.text());});page.on('request',r=>report.requests.push(r.url()));
   let release,loading;const gate=new Promise(r=>release=r);
   if(testLoading)await ctx.route('**/positions.json',async r=>{await gate;await r.continue();});
@@ -61,7 +73,73 @@ async function targets(p){const rect=await cell(p,{r:0,c:0}).boundingBox();asser
 async function more(p){if(!await p.locator('#child-more').evaluate(d=>d.open))await p.locator('#child-more>summary').click();}
 async function candidate(p,id='A',touch=false){await p.locator('#position').selectOption(id);await p.locator('#child-action').click();await move(p,f(id).candidate,touch);}
 async function record(name,fn){const detail=await fn();report.positive.push({name,status:'PASS',detail});fs.writeFileSync(out+'/results.json',JSON.stringify(report,null,2));console.log('PASS '+name);}
+async function simpleFacts(p){
+  const text=await p.locator('#child-facts').textContent();assert(!/候選|半回合|種立即|已探索|CANONICAL|UNPROVEN|ENGINE|最佳|安全/.test(text));
+  const lines=await p.locator('#child-facts p').allTextContents();assert.equal(lines[0],'棋規：這一步符合棋規。');assert.match(lines[1],/^將軍：/);assert.match(lines[2],/^吃子：/);assert.match(lines[3],/^被吃回：/);assert(lines.length===4||lines.length===5);
+}
+async function runHintOracle(p,type){
+  if(type==='flow-rejected-focus'){await rejectedCheck(p);return;}
+  if(type!=='flow-unplayed')await candidate(p,'B');
+  await p.locator('#child-hint').click();
+  if(type==='flow-progressive'){assert.equal(await p.locator('#child-hint-three').isVisible(),false);return;}
+  if(type==='flow-early'){await p.evaluate(()=>document.getElementById('child-hint-three').click());await idle(p);await noLeak(p);return;}
+  if(type==='flow-side'){assert.match(await p.locator('#child-hint-question').textContent(),/黑方/);return;}
+  await p.locator('#child-hint-two').click();
+  if(type==='flow-unplayed'){assert.equal(await p.locator('#child-hint-three').isVisible(),false);return;}
+  if(type==='flow-reopen'){await p.keyboard.press('Escape');await p.locator('#child-hint').click();assert.equal(await p.locator('#child-hint-two').isVisible(),true);return;}
+  if(type==='flow-more-focus'){assert.equal(await p.evaluate(()=>document.activeElement.id),'child-hint-question');return;}
+  if(type==='flow-leak'){await noLeak(p);return;}
+  await p.locator('#child-hint-three').click();await p.locator('#child-facts h3').waitFor();
+  if(type==='flow-simple')await simpleFacts(p);
+  else if(type==='flow-fact')assert.match((await p.locator('#child-facts p').allTextContents())[3],/黑方下一步可以照棋規/);
+  else if(type==='flow-result-focus')assert.equal(await p.evaluate(()=>document.activeElement===document.querySelector('#child-facts h3')),true);
+  else throw Error('UNKNOWN_HINT_ORACLE');
+}
+async function rejectedCheck(p){
+  await candidate(p,'B');await p.locator('#ui-mode').selectOption('advanced');
+  await p.evaluate(()=>{globalThis.__slowCheck=true;document.getElementById('check').click();const s=document.getElementById('ui-mode');s.value='child';s.dispatchEvent(new Event('change',{bubbles:true}));document.getElementById('child-hint').click();document.getElementById('child-hint-two').click();document.getElementById('child-hint-three').focus();document.getElementById('child-hint-three').click();});
+  await p.waitForFunction(()=>document.getElementById('child-hint-status').hidden);
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'child-hint-question');assert.equal(await p.locator('#child-help').evaluate(d=>d.open),true);await noLeak(p);
+  await p.evaluate(()=>new Promise(resolve=>setTimeout(resolve,550)));await p.evaluate(()=>globalThis.__slowCheck=false);
+  await p.locator('#child-hint-three').click();await p.locator('#child-facts h3').waitFor();await simpleFacts(p);
+}
 try{
+  for(const size of sizes)await record(size.join('x')+' rejected delayed check restores visible dialog focus and can retry',async()=>{const{ctx,page:p,errors}=await open(size);await rejectedCheck(p);await clean(p,errors);await ctx.close();return{delayedOldResult:true,rejectionFocus:'child-hint-question',retryAccepted:true};});
+  for(const size of sizes)await record(size.join('x')+' progressive hints before moves across A/B/C/D',async()=>{
+    const{ctx,page:p,errors}=await open(size);
+    for(const id of ['A','B','C','D']){
+      await p.locator('#position').selectOption(id);const before=await board(p);
+      await p.locator('#child-hint').click();assert.equal(await p.locator('#child-hint-one').count(),0);assert.equal(await p.locator('#child-hint-two').isVisible(),true);assert.equal(await p.locator('#child-hint-three').isVisible(),false);assert.equal(await p.locator('#child-hint-three').isDisabled(),true);
+      assert.match(await p.locator('#child-hint-question').textContent(),/紅方的帥/);assert.match(await p.locator('#child-hint-next').textContent(),/開始試走/);assert.equal(await p.evaluate(()=>document.activeElement.id),'child-hint-question');await p.keyboard.press('Tab');assert.equal(await p.evaluate(()=>document.activeElement.id),'child-hint-two');
+      if(id==='A')await p.screenshot({path:out+'/hint-first-'+size.join('x')+'.png',fullPage:false});
+      await p.locator('#child-hint-two').click();assert.equal(await p.locator('#child-hint-two').isVisible(),false);assert.equal(await p.locator('#child-hint-three').isVisible(),false);assert.match(await p.locator('#child-hint-question').textContent(),/黑方的將/);await p.keyboard.press('Tab');assert.equal(await p.evaluate(()=>document.activeElement.id),'child-help-close');await noLeak(p);
+      await p.keyboard.press('Escape');await p.locator('#child-hint').click();assert.equal(await p.locator('#child-hint-two').isVisible(),true);await p.locator('#child-help-close').click();assert.deepEqual(await board(p),before);
+      await p.locator('#child-action').click();await p.locator('#child-hint').click();assert.match(await p.locator('#child-hint-question').textContent(),/紅方這一步/);assert.match(await p.locator('#child-hint-next').textContent(),/點一枚紅方棋子/);await p.locator('#child-hint-two').click();assert.equal(await p.locator('#child-hint-three').isVisible(),false);await p.keyboard.press('Escape');
+    }
+    await clean(p,errors);await ctx.close();return{fixtures:4,stages:['observe','candidate'],progressive:true,noUnplayedCheck:true};
+  });
+  for(const size of sizes)await record(size.join('x')+' explicit four-fact projection, side and focus across A/B/C/D',async()=>{
+    const{ctx,page:p,errors,touch}=await open(size);
+    for(const id of ['A','B','C','D']){
+      await candidate(p,id,touch);const before=await board(p);await p.locator('#child-hint').click();assert.match(await p.locator('#child-hint-turn').textContent(),/黑方/);assert.match(await p.locator('#child-hint-question').textContent(),id==='D'?/剛才哪一步讓你意外/:/黑方/);assert.equal(await p.locator('#child-hint-three').isVisible(),false);
+      await p.evaluate(()=>document.getElementById('child-hint-three').click());await idle(p);await noLeak(p);
+      await p.locator('#child-hint-two').click();assert.equal(await p.locator('#child-hint-three').isEnabled(),true);assert.equal(await p.evaluate(()=>document.activeElement.id),'child-hint-question');await p.keyboard.press('Tab');assert.equal(await p.evaluate(()=>document.activeElement.id),'child-hint-three');
+      const busy=await p.evaluate(()=>{document.getElementById('child-hint-three').click();return{disabled:document.getElementById('child-hint-three').disabled,active:document.activeElement.id};});assert.equal(busy.disabled,true);assert.equal(busy.active,'child-hint-status');
+      await p.locator('#child-facts h3').waitFor();await simpleFacts(p);assert.equal(await p.evaluate(()=>document.activeElement===document.querySelector('#child-facts h3')),true);assert.equal(await p.locator('#child-hint-three').isVisible(),false);assert.deepEqual(await board(p),before);
+      if(id==='B'){assert.match(await p.locator('#child-facts').textContent(),/黑方下一步可以照棋規/);await p.screenshot({path:out+'/hint-result-'+size.join('x')+'.png',fullPage:false});}
+      if(id==='D'){assert.match(await p.locator('#child-facts').textContent(),/將死/);assert.match(await p.locator('#child-hint-next').textContent(),/悔棋/);}
+      await p.keyboard.press('Escape');assert.equal(await p.evaluate(()=>document.activeElement.id),'child-hint');await noLeak(p);
+      await more(p);await p.locator('#child-reflect').click();await p.locator('#child-hint').click();assert.match(await p.locator('#child-hint-question').textContent(),/哪一步讓你意外/);assert.match(await p.locator('#child-hint-next').textContent(),/繼續試走/);await p.keyboard.press('Escape');
+    }
+    await clean(p,errors);await ctx.close();return{fixtures:4,stages:['defense','reflect'],simpleCanonicalFacts:true,playedMoveOnly:true,validFocus:true};
+  });
+  for(const size of sizes)await record(size.join('x')+' variation wording, rapid reopen and stale check fences',async()=>{
+    const{ctx,page:p,errors,touch}=await open(size);await candidate(p);await move(p,f('A').expected.replies[0],touch);await p.locator('#child-hint').click();assert.match(await p.locator('#child-hint-question').textContent(),/輪到紅方/);await p.locator('#child-hint-two').click();assert(!/半回合|候選|成立/.test(await p.locator('#child-help').innerText()));
+    await p.evaluate(()=>{document.getElementById('child-hint-three').click();document.getElementById('child-help-close').click();document.getElementById('child-hint').click();});await idle(p);await noLeak(p);assert.equal(await p.locator('#child-hint-two').isVisible(),true);assert.equal(await p.evaluate(()=>document.activeElement.id),'child-hint-question');
+    await p.locator('#child-hint-two').click();await p.evaluate(()=>{document.getElementById('child-hint-three').click();const s=document.getElementById('ui-mode');s.value='advanced';s.dispatchEvent(new Event('change',{bubbles:true}));});await idle(p);await noLeak(p);assert.equal(await p.locator('#child-help').evaluate(d=>d.open),false);assert.equal(await p.evaluate(()=>document.activeElement.id),'ui-mode');
+    await p.locator('#ui-mode').selectOption('child');await p.locator('#child-hint').click();await p.locator('#child-hint-two').click();await p.evaluate(()=>{document.getElementById('child-hint-three').click();document.getElementById('child-help-close').click();document.getElementById('child-reset').click();});await idle(p);await noLeak(p);await p.keyboard.press('Escape');await resetSettled(p);assert.equal(await p.locator('[data-child-node]').count(),2);
+    await clean(p,errors);await ctx.close();return{stage:'variation',oldCheckRejected:true,reopenStartsFirst:true,resetCancelPreservesNodes:true};
+  });
   await record('delayed initialization fences mode interaction',async()=>{const{ctx,page:p,errors,loading}=await open([390,844],'',true);assert.deepEqual(loading,{inert:true,disabled:true,value:'child'});assert.equal(await p.locator('#ui-mode').isEnabled(),true);await p.locator('#ui-mode').selectOption('advanced');assert.equal(await p.locator('#ui-mode').inputValue(),'advanced');await clean(p,errors);await ctx.close();return{...loading,enabledAfterLoad:true};});
   for(const size of sizes)await record(size.join('x')+' A first use without text, oral reflection and undo',async()=>{
     const{ctx,page:p,errors,touch}=await open(size);assert.equal(await p.locator('#ui-mode').inputValue(),'child');assert(!(await p.locator('#thought').isVisible()));assert.equal(await p.locator('.stages').isVisible(),false);await noLeak(p);await targets(p);
@@ -74,7 +152,7 @@ try{
   for(const size of sizes)await record(size.join('x')+' B two candidates, multiple defenses, deeper calculation and opt-in hints',async()=>{
     const{ctx,page:p,errors,touch}=await open(size);await candidate(p,'A',touch);await move(p,f('A').expected.replies[0],touch);
     const core=createCoachSession({sessionId:'child-depth-reference',source:f('A').source});core.observe();core.addCandidate(f('A').candidate);core.play(f('A').expected.replies[0]);await move(p,core.coverage().unexplored[0],touch);assert.match(await p.locator('#challenge-progress').textContent(),/目前路線 3 個半回合/);
-    await p.locator('#child-hint').click();await noLeak(p);await p.locator('#child-hint-two').click();assert.match(await p.locator('#child-hint-question').textContent(),/半回合.*將帥安全.*回吃/);await p.locator('#child-hint-three').click();await p.locator('#child-facts h3').waitFor();assert.equal(await p.locator('#child-facts').getAttribute('data-kind'),'CANONICAL_FACT');await p.keyboard.press('Escape');assert.equal(await p.evaluate(()=>document.activeElement.id),'child-hint');await noLeak(p);
+    await p.locator('#child-hint').click();await noLeak(p);await p.locator('#child-hint-two').click();assert.match(await p.locator('#child-hint-question').textContent(),/想想[紅黑]方走完後，[紅黑]方可能怎麼走/);await p.locator('#child-hint-three').click();await p.locator('#child-facts h3').waitFor();assert.equal(await p.locator('#child-facts').getAttribute('data-kind'),'CANONICAL_FACT');await p.keyboard.press('Escape');assert.equal(await p.evaluate(()=>document.activeElement.id),'child-hint');await noLeak(p);
     await p.locator('#position').selectOption('B');await p.locator('#child-action').click();await move(p,f('B').candidate,touch);await move(p,f('B').expected.recapture,touch);await more(p);await p.locator('#child-another').click();await move(p,f('B').expected.alternative,touch);assert.equal(await p.locator('[data-child-branch]').count(),2);await p.locator('[data-child-branch]').first().click();await p.locator('[data-child-branch]').last().click();assert.equal(await p.locator('[data-child-branch]').last().getAttribute('aria-pressed'),'true');assert(!(await p.locator('#notice').textContent()).includes('錯誤'));await clean(p,errors);await ctx.close();return{plies:3,candidates:2,noAlternativePenalty:true,hintsOptIn:true};
   });
   for(const size of sizes)await record(size.join('x')+' C mode switches preserve drafts, branches and reject pending results',async()=>{
@@ -89,13 +167,13 @@ try{
     if(await p.locator('#board-pan').isVisible()){await p.locator('#pan-right').click();assert(await scroll.evaluate(e=>e.scrollLeft>0));await p.locator('#pan-left').click();assert.equal(await scroll.evaluate(e=>e.scrollLeft),0);}
     await p.locator('#position').selectOption('C');await p.locator('#child-action').click();const before=await board(p);await move(p,f('C').illegal,touch);assert.deepEqual(await board(p),before);assert.match(await p.locator('#notice').textContent(),/不符合棋規/);await p.keyboard.press('Escape');assert.equal(await p.locator('.cell:focus').count(),1);
     await p.locator('#position').selectOption('A');await p.locator('#child-action').click();for(const x of[f('A').candidate.from,f('A').candidate.to]){await cell(p,x).focus();await p.keyboard.press('Enter');}assert.equal(await p.locator('[data-child-branch]').count(),1);
-    await p.locator('#child-hint').click();await p.evaluate(()=>{document.getElementById('child-hint-three').click();document.getElementById('child-help-close').click();});await idle(p);await noLeak(p);
+    await p.locator('#child-hint').click();await p.locator('#child-hint-two').click();await p.evaluate(()=>{document.getElementById('child-hint-three').click();document.getElementById('child-help-close').click();});await idle(p);await noLeak(p);
     await p.locator('#child-hint').click();await p.evaluate(()=>{document.getElementById('child-help-close').click();document.getElementById('child-hint').click();});assert.equal(await p.locator('#child-help').evaluate(d=>d.open),true);await p.keyboard.press('Escape');assert.equal(await p.evaluate(()=>document.activeElement.id),'child-hint');
     await more(p);await p.locator('#child-reset').click();await p.evaluate(()=>{const s=document.getElementById('ui-mode');s.value='advanced';s.dispatchEvent(new Event('change',{bubbles:true}));});assert.equal(await p.locator('#ui-mode').inputValue(),'child');assert(await p.locator('#reset-dialog').evaluate(d=>d.open));await p.keyboard.press('Escape');await resetSettled(p);assert.equal(await p.locator('[data-child-branch]').count(),1);assert.equal(await p.evaluate(()=>document.activeElement.id),'child-reset');
     await p.locator('#child-reset').click();await p.locator('#confirm-reset').click();await resetSettled(p);assert.equal(await p.locator('[data-child-branch]').count(),0);assert.equal(await p.locator('#thought').inputValue(),'');await noLeak(p);await clean(p,errors);await ctx.close();return{minimumIntersection:44,narrowPan:true,illegalAtomic:true,keyboard:true,resetAndCancel:true,staleHelpCloseRejected:true};
   });
   for(const size of sizes)await record(size.join('x')+' D canonical terminal fact only on request and fixture clearing',async()=>{
-    const{ctx,page:p,errors,touch}=await open(size);await candidate(p,'D',touch);await noLeak(p);await p.locator('#child-hint').click();await noLeak(p);await p.locator('#child-hint-three').click();await p.locator('#child-facts h3').waitFor();assert.match(await p.locator('#child-facts').textContent(),/將死/);await p.keyboard.press('Escape');await p.locator('#position').selectOption('A');assert.equal(await p.locator('[data-child-branch]').count(),0);assert.equal(await p.locator('#thought').inputValue(),'');await noLeak(p);await clean(p,errors);await ctx.close();return{canonicalTerminalOnlyAfterConsent:true,newFixtureClears:true};
+    const{ctx,page:p,errors,touch}=await open(size);await candidate(p,'D',touch);await noLeak(p);await p.locator('#child-hint').click();await noLeak(p);await p.locator('#child-hint-two').click();await p.locator('#child-hint-three').click();await p.locator('#child-facts h3').waitFor();assert.match(await p.locator('#child-facts').textContent(),/將死/);await p.keyboard.press('Escape');await p.locator('#position').selectOption('A');assert.equal(await p.locator('[data-child-branch]').count(),0);assert.equal(await p.locator('#thought').inputValue(),'');await noLeak(p);await clean(p,errors);await ctx.close();return{canonicalTerminalOnlyAfterConsent:true,newFixtureClears:true};
   });
   for(const m of mutations){
     const{ctx,page:p,prefix,errors,loading}=await open([320,568],m.name,m.oracle.startsWith('loading-'));
@@ -103,7 +181,8 @@ try{
     await p.evaluate(async({prefix,source})=>{const{createGuidedSandbox}=await import(prefix+'guidance-model.mjs');const s=createGuidedSandbox(JSON.stringify({sessionId:'fault-init',source}));JSON.parse(s.view());s.destroy();},{prefix,source:f('A').source});
     let detected=false,reason;
     try{
-      if(m.oracle==='loading-disabled')assert.equal(loading.disabled,true);
+      if(m.oracle.startsWith('flow-'))await runHintOracle(p,m.oracle);
+      else if(m.oracle==='loading-disabled')assert.equal(loading.disabled,true);
       else if(m.oracle==='loading-guard')assert.equal(loading.value,'child');
       else if(m.oracle==='default')assert.equal(await p.locator('#ui-mode').inputValue(),'child');
       else if(m.oracle==='leak')await noLeak(p);
@@ -126,7 +205,7 @@ try{
       }else{
         await candidate(p);await p.locator('#child-hint').click();
         if(m.oracle==='hint-consent'){await idle(p);await noLeak(p);}
-        else if(m.oracle==='pending-close'){await p.evaluate(()=>{document.getElementById('child-hint-three').click();document.getElementById('child-help-close').click();});await idle(p);await noLeak(p);}
+        else if(m.oracle==='pending-close'){await p.locator('#child-hint-two').click();await p.evaluate(()=>{document.getElementById('child-hint-three').click();document.getElementById('child-help-close').click();});await idle(p);await noLeak(p);}
         else if(m.oracle==='focus'){await p.locator('#child-help-close').click();assert.equal(await p.evaluate(()=>document.activeElement.id),'child-hint');}
         else throw Error('UNKNOWN_ORACLE');
       }
