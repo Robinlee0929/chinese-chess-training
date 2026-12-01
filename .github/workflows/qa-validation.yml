@@ -55,14 +55,19 @@ jobs:
         run: npx playwright install --with-deps chromium firefox
       - name: Install locked Ruby dependencies
         run: bundle install --gemfile tools/qa/Gemfile
+      - name: Select browser under existing operating-system policy
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            CHROME_PATH=/opt/google/chrome/chrome
+            test -x "$CHROME_PATH"
+          else
+            CHROME_PATH="$(cd tools/qa && node --input-type=module -e "import {chromium} from 'playwright'; console.log(chromium.executablePath())")"
+          fi
+          printf 'CHROME_PATH=%s\n' "$CHROME_PATH" >> "$GITHUB_ENV"
       - name: Check sandboxed browser launch
-        run: |
-          export CHROME_PATH="$(cd tools/qa && node --input-type=module -e "import {chromium} from 'playwright'; console.log(chromium.executablePath())")"
-          node --input-type=module -e "import {chromium,firefox} from './tools/qa/playwright.mjs'; for(const [name,engine] of Object.entries({chromium,firefox})){const b=await engine.launch({headless:true});console.log(name+': '+b.version());await b.close();}"
+        run: node tools/qa/ci/browser-preflight.mjs
       - name: Run all 26 required suites
-        run: |
-          export CHROME_PATH="$(cd tools/qa && node --input-type=module -e "import {chromium} from 'playwright'; console.log(chromium.executablePath())")"
-          node tools/qa/run.mjs full
+        run: node tools/qa/run.mjs full
       - name: Verify real Gate, fault exit and AI network evidence
         run: node tools/qa/ci/verify-run.mjs
       - name: Validate and archive complete evidence
