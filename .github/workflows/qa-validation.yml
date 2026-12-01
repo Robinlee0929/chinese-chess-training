@@ -65,9 +65,19 @@ jobs:
           fi
           printf 'CHROME_PATH=%s\n' "$CHROME_PATH" >> "$GITHUB_ENV"
       - name: Check sandboxed browser launch
-        run: node tools/qa/ci/browser-preflight.mjs
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            xvfb-run --auto-servernum --server-args="-screen 0 1920x1200x24 -nolisten tcp" node tools/qa/ci/browser-preflight.mjs
+          else
+            node tools/qa/ci/browser-preflight.mjs
+          fi
       - name: Run all 26 required suites
-        run: node tools/qa/run.mjs full
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            xvfb-run --auto-servernum --server-args="-screen 0 1920x1200x24 -nolisten tcp" node tools/qa/run.mjs full
+          else
+            node tools/qa/run.mjs full
+          fi
       - name: Verify real Gate, fault exit and AI network evidence
         run: node tools/qa/ci/verify-run.mjs
       - name: Validate and archive complete evidence
