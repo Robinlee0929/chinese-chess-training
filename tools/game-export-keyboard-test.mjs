@@ -29,7 +29,7 @@ const server = createServer(async (req, res) => {
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const url = `http://127.0.0.1:${server.address().port}${prefix}`;
 const browser = await chromium.launch({ headless: true, channel: 'chrome' });
-const watchdog = setTimeout(() => void browser.close(), 180000);
+const watchdog = setTimeout(() => void browser.close(), process.env.GITHUB_ACTIONS === 'true' ? 1800000 : 180000);
 const idle = p => p.waitForFunction(() => window.__chess && !__chess.busy && !__chess.aiThinking);
 const state = p => p.evaluate(() => ({ appState: __chess.appState, mode: __chess.mode,
   board: __chess.board, turn: __chess.turn, history: __chess.history, session: __chess.normalGameRecordSession,

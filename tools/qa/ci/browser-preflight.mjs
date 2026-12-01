@@ -9,6 +9,7 @@ if(process.platform==='linux'){
 for(const[name,engine]of Object.entries({chromium,firefox})){
  const b=await engine.launch({headless:true});try{const row={engine:name,version:b.version(),status:'PASS'};
   if(process.platform==='linux'&&name==='chromium'){const p=await b.newPage();await p.goto('chrome://sandbox');const status=await p.locator('body').innerText();assert(/Layer 1 Sandbox\s+Namespace/.test(status),status);assert(/PID namespaces\s+Yes/.test(status),status);assert(/Network namespaces\s+Yes/.test(status),status);assert(/Seccomp-BPF sandbox\s+Yes/.test(status),status);row.sandboxStatus=status;await p.close();}
+  const renderPage=await b.newPage();row.webgl=await renderPage.evaluate(()=>{const gl=document.createElement('canvas').getContext('webgl2');if(!gl)return{available:false};const ext=gl.getExtension('WEBGL_debug_renderer_info');return{available:true,version:gl.getParameter(gl.VERSION),renderer:gl.getParameter(gl.RENDERER),unmaskedRenderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):null};});assert.equal(row.webgl.available,true,name+' requires WebGL2 for the existing product tests');await renderPage.close();
   proof.browsers.push(row);console.log(JSON.stringify(row));
  }finally{await b.close();}
 }

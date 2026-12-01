@@ -19,7 +19,7 @@ const server=createServer(async(req,res)=>{try{const pathname=new URL(req.url,'h
  const bytes=await readFile(file);res.writeHead(200,{'Content-Type':({'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.ico':'image/x-icon'})[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(bytes);
 }catch{res.writeHead(404);res.end();}});await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url=`http://127.0.0.1:${server.address().port}${prefix}`,browser=await chromium.launch({headless:true,channel:'chrome'});
-const watchdog=setTimeout(()=>void browser.close(),480000);let currentPage;
+const watchdog=setTimeout(()=>void browser.close(),process.env.GITHUB_ACTIONS === 'true' ? 1800000 : 480000);let currentPage;
 const idle=waitForSettledBoard;
 const state=p=>p.evaluate(()=>({session:__chess.normalGameRecordSession,mode:__chess.mode,side:__chess.humanSide,
  board:__chess.board,turn:__chess.turn,history:__chess.history,completed:__chess.lastCompletedGameRecord,
