@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
+import { boardPickFixture } from './tools/qa/test-harness.mjs';
 import { getLiveBoardAzimuthDeg } from './piece-glyph-orientation.js';
 
 const source = readFileSync(new URL('./main.js', import.meta.url), 'utf8');
@@ -60,15 +61,15 @@ test('resize keeps a horizontal field of view without changing the camera positi
 });
 
 test('board-hit fallback selects an occupied intersection when an exact mesh seam misses', () => {
-  const pawn = { userData: { r: 6, c: 4, piece: { side: 'black', type: 'P' } } };
-  let meshHits = [];
-  const ctx = vm.createContext({ camera: {}, pieces: [pawn], boardMesh: {}, ROWS: 10, COLS: 9,
-    renderer: { domElement: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 390, height: 600 }) } },
-    ndc: { set() {} }, ray: { setFromCamera() {}, intersectObjects: () => meshHits,
-      intersectObject: () => [{ point: { x: 0, z: -1.5 } }] },
-    to3D: (r, c) => ({ x: c - 4, z: 4.5 - r }) });
-  vm.runInContext(fn('pieceAt') + '\n' + fn('pick'), ctx);
+  const h = boardPickFixture(source), ctx = h.context, pawn = h.pawn;
   assert.equal(ctx.pick({ clientX: 195, clientY: 300 }), pawn);
+  assert.equal(h.recoveryCalls(), 1, 'actual analytic recovery ran before board snap');
   ctx.pieces = []; assert.equal(JSON.stringify(ctx.pick({ clientX: 195, clientY: 300 })), JSON.stringify({ r: 6, c: 4 }));
-  meshHits = [{ object: pawn }]; assert.equal(ctx.pick({ clientX: 195, clientY: 300 }), pawn);
+  h.setHits([{ object: pawn }]); assert.equal(ctx.pick({ clientX: 195, clientY: 300 }), pawn);
+  const before=h.recoveryCalls();h.setHits([]);h.transition('busy = true');
+  ctx.pick({ clientX:195,clientY:300 });assert.equal(h.recoveryCalls(),before,'busy state excludes analytic recovery');
+  h.transition("busy = false; tweens.push({tag:'piece'});");ctx.pick({clientX:195,clientY:300});
+  assert.equal(h.recoveryCalls(),before,'moving piece excludes analytic recovery');
+  h.transition("tweens.length = 0;");ctx.pick({clientX:195,clientY:300});
+  assert.equal(h.recoveryCalls(),before+1,'settled state restores real recovery');
 });

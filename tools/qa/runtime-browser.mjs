@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {chromium,firefox} from './playwright.mjs';
+import {waitForSettledBoard} from './browser-ready.mjs';
+const site=path.resolve(process.argv[2]),out=path.resolve(process.argv[3]);await fs.mkdir(out,{recursive:false});
+const results=[],errors=[],warnings=[],networkErrors=[],httpErrors=[],workerEvidence=[];
+const prefix='/chinese-chess-training/';
+const server=createServer(async(req,res)=>{try{const u=new URL(req.url,'http://localhost');if(u.pathname==='/favicon.ico'){res.writeHead(204);res.end();return;}assert(u.pathname.startsWith(prefix));const p=path.resolve(site,u.pathname.slice(prefix.length)||'index.html');assert(p.startsWith(site+path.sep));res.writeHead(200,{'Content-Type':({'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.jpg':'image/jpeg'})[path.extname(p)]||'application/octet-stream','Cache-Control':'no-store'});res.end(await fs.readFile(p));}catch{res.writeHead(404);res.end();}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${server.address().port}${prefix}`;
+const initial=()=>{const b=Array.from({length:10},()=>Array(9).fill(null));for(const[r,side]of[[0,'red'],[9,'black']])['R','N','B','A','K','A','B','N','R'].forEach((type,c)=>b[r][c]={type,side});for(const[r,side,type,cols]of[[2,'red','C',[1,7]],[7,'black','C',[1,7]],[3,'red','P',[0,2,4,6,8]],[6,'black','P',[0,2,4,6,8]]])for(const c of cols)b[r][c]={type,side};return b;};
+const state=p=>p.evaluate(()=>({board:__chess.board,history:__chess.history,session:__chess.normalGameRecordSession,error:__chess.normalGameRecordError,turn:__chess.turn}));
+function recordMatches(s){const b=structuredClone(s.session.initialPosition.board);for(const m of s.history){assert(b[m.from.r][m.from.c]);b[m.to.r][m.to.c]=b[m.from.r][m.from.c];b[m.from.r][m.from.c]=null;}assert.deepEqual(s.board,b);assert.equal(s.error,null);}
+const settlingEvidence=[];const idle=async p=>{settlingEvidence.push(await waitForSettledBoard(p));};
+async function clickCell(p,r,c){const pt=await p.evaluate(({r,c})=>{const x=__chess,b=x.renderer.domElement.getBoundingClientRect(),v=x.camera.position.clone().set(c-4,.18,4.5-r).project(x.camera);return{x:b.x+(v.x+1)*b.width/2,y:b.y+(1-v.y)*b.height/2};},{r,c});await p.mouse.click(pt.x,pt.y);}
+const menu=async(p,id)=>{if(!await p.locator(id).isVisible())await p.locator('#btnMore').click();await p.locator(id).click();};
+// Explicit allowed black replies after red 3,0 -> 4,0 in the standard root.
+const openingReplies=[];const add=(r,c,targets)=>targets.forEach(([tr,tc])=>openingReplies.push(`${r},${c}>${tr},${tc}`));
+for(const c of[0,2,4,6,8])add(6,c,[[5,c]]);
+add(9,0,[[8,0],[7,0]]);add(9,8,[[8,8],[7,8]]);add(9,1,[[7,0],[7,2]]);add(9,7,[[7,6],[7,8]]);add(9,2,[[7,0],[7,4]]);add(9,6,[[7,4],[7,8]]);add(9,3,[[8,4]]);add(9,5,[[8,4]]);add(9,4,[[8,4]]);
+for(const c of[1,7])add(7,c,[[8,c],[6,c],[5,c],[4,c],[3,c],[0,c],...[0,2,3,4,5,6,8].filter(x=>c===1?x<7:x>1).map(x=>[7,x])]);
+try{
+for(const[engine,type]of[['chromium',chromium],['firefox',firefox]]){let browser;try{browser=await type.launch({headless:true,...(engine==='chromium'?{channel:'chrome'}:{})});}catch(e){results.push({name:engine+' availability',engine,status:'BLOCKED',error:e.message});continue;}
+try{for(const[width,height]of[[1440,1000],[1280,720],[768,1024],[390,844],[320,568]]){const label=engine+'-'+width,ctx=await browser.newContext({viewport:{width,height}}),p=await ctx.newPage();p.setDefaultTimeout(20000);
+await ctx.addInitScript(()=>{window.qaWorkers=[];const post=Worker.prototype.postMessage;Worker.prototype.postMessage=function(data,...rest){qaWorkers.push(structuredClone(data));return post.call(this,data,...rest);};});
+p.on('pageerror',e=>errors.push({label,message:e.message}));p.on('console',m=>{if(m.type()==='error')errors.push({label,message:m.text(),type:'console'});else if(m.type()==='warning')warnings.push({label,message:m.text()});});p.on('requestfailed',r=>networkErrors.push({label,url:r.url(),error:r.failure()}));p.on('response',r=>{if(r.status()>=400)httpErrors.push({label,url:r.url(),status:r.status()});});
+const check=async(name,fn)=>{await fn();results.push({name:label+' '+name,engine,browser:browser.version(),status:'PASS'});};
+try{await p.goto(url);await idle(p);await p.locator('#modeSel').selectOption('pvp');await idle(p);
+await check('standard board and record root',async()=>{const s=await state(p);assert.deepEqual(s.board,initial());assert.deepEqual(s.session.initialPosition.board,initial());recordMatches(s);assert(await p.locator('#stage canvas').isVisible());});
+await check('illegal pawn sideways preserves full state',async()=>{const before=await state(p);await clickCell(p,3,0);await clickCell(p,3,1);assert.deepEqual(await state(p),before);});
+await check('trusted pointer legal move and record-board synchronization',async()=>{await clickCell(p,3,0);assert.deepEqual(await p.evaluate(()=>__chess.selected),{r:3,c:0});await clickCell(p,4,0);await idle(p);const s=await state(p),expected=initial();expected[4][0]=expected[3][0];expected[3][0]=null;assert.deepEqual(s.board,expected);assert.equal(s.history.length,1);recordMatches(s);});
+await check('undo restores all 90 cells and record',async()=>{await menu(p,'#btnUndo');await idle(p);const s=await state(p);assert.deepEqual(s.board,initial());assert.equal(s.history.length,0);recordMatches(s);});
+await clickCell(p,3,0);await clickCell(p,4,0);await idle(p);
+await check('new-game cancel and confirm preserve/restore full board',async()=>{const before=await state(p);await p.locator('#btnNew').click();assert.equal(await p.locator('#newGameConfirmDialog').evaluate(d=>d.open),true);await p.locator('#btnNewGameCancel').click();assert.deepEqual(await state(p),before);await p.locator('#btnNew').click();await p.locator('#btnNewGameConfirm').click();await idle(p);const after=await state(p);assert.deepEqual(after.board,initial());assert.equal(after.history.length,0);assert.notEqual(after.session.id,before.session.id);recordMatches(after);});
+if(width===1440)for(const level of['easy','medium','hard'])await check('real Worker '+level+' request, reply, board and record',async()=>{await p.locator('#modeSel').selectOption(level);if(await p.locator('#newGameConfirmDialog').evaluate(d=>d.open))await p.locator('#btnNewGameConfirm').click();await idle(p);await clickCell(p,3,0);assert.deepEqual(await p.evaluate(()=>__chess.selected),{r:3,c:0},'Human move selected before AI wait');await clickCell(p,4,0);await p.waitForFunction(()=>__chess.history.length===2&&!__chess.aiThinking&&!__chess.busy,{},{timeout:30000});const s=await state(p);recordMatches(s);const move=s.history[1],key=`${move.from.r},${move.from.c}>${move.to.r},${move.to.c}`;assert(openingReplies.includes(key),'AI reply must match explicit opening oracle');const messages=await p.evaluate(()=>qaWorkers),request=messages.findLast(x=>x.level===level);assert(request);assert.equal(request.side,'black');assert.deepEqual(request.board[4][0],{type:'P',side:'red'});workerEvidence.push({engine,level,request,reply:move,board:s.board});});
+await p.screenshot({path:path.join(out,label+'.png')});
+}catch(e){results.push({name:label,engine,status:'FAIL',error:e.stack,state:await state(p).catch(()=>null),workers:await p.evaluate(()=>qaWorkers).catch(()=>null)});await p.screenshot({path:path.join(out,label+'-failure.png')}).catch(()=>{});}finally{await ctx.close();}}
+}finally{await browser.close();}}
+}finally{await new Promise(r=>server.close(r));const status=results.some(r=>r.status!=='PASS')||errors.length||networkErrors.length||httpErrors.length?'FAIL':'PASS';await fs.writeFile(path.join(out,'result.json'),JSON.stringify({status,results,errors,warnings,networkErrors,httpErrors,workerEvidence,settlingEvidence,oracle:'explicit standard board, coordinate replay and enumerated opening replies'},null,2));console.log(JSON.stringify({status,checks:results.length,failures:results.filter(r=>r.status!=='PASS')}));process.exitCode=status==='PASS'?0:1;}

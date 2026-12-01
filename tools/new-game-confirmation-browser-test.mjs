@@ -1,6 +1,7 @@
 // Real Three.js artifact, isolated Chrome profiles, synthetic data only.
 // PLAYWRIGHT_MODULE=... node tools/new-game-confirmation-browser-test.mjs SITE NEW_EVIDENCE_DIR [--compat-only BASELINE_SOURCE]
 import assert from 'node:assert/strict';
+import { waitForSettledBoard } from './qa/browser-ready.mjs';
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -19,7 +20,7 @@ const server=createServer(async(req,res)=>{try{const pathname=new URL(req.url,'h
 }catch{res.writeHead(404);res.end();}});await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url=`http://127.0.0.1:${server.address().port}${prefix}`,browser=await chromium.launch({headless:true,channel:'chrome'});
 const watchdog=setTimeout(()=>void browser.close(),480000);let currentPage;
-const idle=async p=>{await p.waitForFunction(()=>window.__chess&&!__chess.busy&&!__chess.aiThinking);await p.waitForTimeout(800);};
+const idle=waitForSettledBoard;
 const state=p=>p.evaluate(()=>({session:__chess.normalGameRecordSession,mode:__chess.mode,side:__chess.humanSide,
  board:__chess.board,turn:__chess.turn,history:__chess.history,completed:__chess.lastCompletedGameRecord,
  error:__chess.normalGameRecordError}));
@@ -104,7 +105,19 @@ try{
   });
   await check(label+' animation cancellation preserves progress; confirmation clears old animation',async()=>{
    await reset(p);const observed=await p.evaluate(()=>{__chess.doMove({r:3,c:0},{r:4,c:0});const session=__chess.normalGameRecordSession.id,board=JSON.stringify(__chess.board);document.querySelector('#btnNew').click();const opened=document.querySelector('#newGameConfirmDialog').open;document.querySelector('#btnNewGameCancel').click();return{opened,preserved:session===__chess.normalGameRecordSession.id&&board===JSON.stringify(__chess.board),busy:__chess.busy};});assert.deepEqual(observed,{opened:true,preserved:true,busy:true});await idle(p);
-   await reset(p);const before=await state(p);await p.evaluate(()=>{__chess.doMove({r:3,c:0},{r:4,c:0});document.querySelector('#btnNew').click();});assert.equal(await p.evaluate(()=>__chess.busy),true);await accept(p);await p.waitForTimeout(800);singleSession(before,await state(p));assert.equal((await state(p)).history.length,0);
+   await reset(p);const before=await state(p);
+   // Exercise the supported virtual/accessibility activation in one browser task, inside the real animation.
+   // Physical pointer confirmation remains covered by the other cases and by the fresh-dialog case below.
+   const during=await p.evaluate(()=>{__chess.doMove({r:3,c:0},{r:4,c:0});document.querySelector('#btnNew').click();
+    const snapshot={opened:document.querySelector('#newGameConfirmDialog').open,busy:__chess.busy};
+    document.querySelector('#btnNewGameConfirm').click();return snapshot;});
+   assert.deepEqual(during,{opened:true,busy:true});await p.waitForTimeout(800);singleSession(before,await state(p));assert.equal((await state(p)).history.length,0);
+  });
+  await check(label+' animation completion rejects stale confirmation; fresh physical confirmation works',async()=>{
+   await reset(p);await p.evaluate(()=>{__chess.doMove({r:3,c:0},{r:4,c:0});document.querySelector('#btnNew').click();});await idle(p);
+   const preserved=await state(p);assert.equal(preserved.history.length,1);assert.equal(await dialog(p).evaluate(d=>d.open),false);
+   await p.locator('#newGameConfirmForm').dispatchEvent('submit');assert.deepEqual(await state(p),preserved);
+   await p.locator('#btnNew').click();await accept(p);singleSession(preserved,await state(p));assert.equal((await state(p)).history.length,0);
   });
   await check(label+' stale session and in-place history mutations cannot authorize new game',async()=>{
    await reset(p);await oneMove(p);await p.locator('#btnNew').click();await p.evaluate(()=>__chess.newGame());const fresh=await state(p);await p.locator('#newGameConfirmForm').dispatchEvent('submit');assert.deepEqual(await state(p),fresh);
