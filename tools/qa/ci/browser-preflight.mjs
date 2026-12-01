@@ -8,7 +8,7 @@ if(process.platform==='linux'){
 }
 for(const[name,engine]of Object.entries({chromium,firefox})){
  const b=await engine.launch({headless:true});try{const row={engine:name,version:b.version(),status:'PASS'};
-  if(process.platform==='linux'&&name==='chromium'){const p=await b.newPage();await p.goto('chrome://sandbox');const status=await p.locator('body').innerText();assert(/Namespace sandbox\s+Yes|SUID sandbox\s+Yes/.test(status),status);assert(/Seccomp-BPF sandbox\s+Yes/.test(status),status);row.sandboxStatus=status;await p.close();}
+  if(process.platform==='linux'&&name==='chromium'){const p=await b.newPage();await p.goto('chrome://sandbox');const status=await p.locator('body').innerText();assert(/Layer 1 Sandbox\s+Namespace/.test(status),status);assert(/PID namespaces\s+Yes/.test(status),status);assert(/Network namespaces\s+Yes/.test(status),status);assert(/Seccomp-BPF sandbox\s+Yes/.test(status),status);row.sandboxStatus=status;await p.close();}
   proof.browsers.push(row);console.log(JSON.stringify(row));
  }finally{await b.close();}
 }
