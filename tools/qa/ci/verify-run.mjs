@@ -2,7 +2,13 @@ import fs from 'node:fs';import path from 'node:path';import assert from 'node:a
 import{root,sourceIdentity,walk,hash,sealEvidence}from'../common.mjs';import{inspectEvidence}from'../evidence.mjs';import{scanArtifactFile}from'../artifact.mjs';
 const out=path.resolve(process.env.QA_OUTPUT),controls=path.resolve(process.env.QA_CONTROL_OUTPUT),upload=path.resolve(process.env.QA_ARTIFACT),source=sourceIdentity();
 const write=(n,v)=>fs.writeFileSync(path.join(controls,n),JSON.stringify(v,null,2)+'\n');
-if(process.argv.includes('--archive-controls')){
+if(process.argv.includes('--diagnostics')){
+ // Failure diagnostics are explicitly unvalidated; never an alternative PASS Artifact.
+ const dir=controls+'-diagnostics';assert(!fs.existsSync(dir));fs.mkdirSync(dir);fs.mkdirSync(path.join(dir,'raw'));fs.mkdirSync(upload,{recursive:true});
+ for(const n of fs.existsSync(out)?fs.readdirSync(out).filter(n=>/^[a-z0-9-]+\.(log|json|jsonl)$/.test(n)):[]){const p=path.join(out,n);if(!fs.statSync(p).isFile())continue;const b=fs.readFileSync(p);scanArtifactFile('raw/'+n,b);fs.copyFileSync(p,path.join(dir,'raw',n));}
+ fs.writeFileSync(path.join(dir,'diagnostic.json'),JSON.stringify({classification:'UNVALIDATED_DIAGNOSTICS_NOT_RELEASE_EVIDENCE',commit:source.commit,sourceDigest:source.manifestDigest,githubRunId:process.env.GITHUB_RUN_ID,platform:process.platform})+'\n');
+ const names=walk(dir);fs.writeFileSync(path.join(dir,'SHA256SUMS.txt'),names.map(n=>hash(fs.readFileSync(path.join(dir,n)))+'  '+n+'\n').join(''));const archive=path.join(upload,'qa-diagnostics-'+source.commit+'.tar.gz');const p=spawnSync(process.platform==='win32'?path.join(process.env.SystemRoot,'System32','tar.exe'):'tar',['-czf',archive,'-C',dir,'.'],{encoding:'utf8',timeout:120000,windowsHide:true});assert.equal(p.status,0,p.stderr);fs.writeFileSync(archive+'.sha256',hash(fs.readFileSync(archive))+'  '+path.basename(archive)+'\n');console.log('Preserved unvalidated diagnostics; release verdict unchanged');
+}else if(process.argv.includes('--archive-controls')){
  const report=JSON.parse(fs.readFileSync(path.join(controls,'controls.json')));assert.equal(report.status,'PASS');assert.equal(report.commit,source.commit);assert.equal(report.sourceDigest,source.manifestDigest);
  for(const n of walk(controls))scanArtifactFile(n,fs.readFileSync(path.join(controls,n)));const names=walk(controls);fs.writeFileSync(path.join(controls,'SHA256SUMS.txt'),names.map(n=>hash(fs.readFileSync(path.join(controls,n)))+'  '+n+'\n').join(''));
  const archive=path.join(upload,'ci-controls-'+source.commit+'.tar.gz');const p=spawnSync(process.platform==='win32'?path.join(process.env.SystemRoot,'System32','tar.exe'):'tar',['-czf',archive,'-C',controls,'.'],{encoding:'utf8',timeout:120000,windowsHide:true});assert.equal(p.status,0,p.stderr);fs.writeFileSync(archive+'.sha256',hash(fs.readFileSync(archive))+'  '+path.basename(archive)+'\n');console.log('CI controls archive PASS');

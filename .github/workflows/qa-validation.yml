@@ -55,6 +55,10 @@ jobs:
         run: npx playwright install --with-deps chromium firefox
       - name: Install locked Ruby dependencies
         run: bundle install --gemfile tools/qa/Gemfile
+      - name: Check sandboxed browser launch
+        run: |
+          export CHROME_PATH="$(cd tools/qa && node --input-type=module -e "import {chromium} from 'playwright'; console.log(chromium.executablePath())")"
+          node --input-type=module -e "import {chromium,firefox} from './tools/qa/playwright.mjs'; for(const [name,engine] of Object.entries({chromium,firefox})){const b=await engine.launch({headless:true});console.log(name+': '+b.version());await b.close();}"
       - name: Run all 26 required suites
         run: |
           export CHROME_PATH="$(cd tools/qa && node --input-type=module -e "import {chromium} from 'playwright'; console.log(chromium.executablePath())")"
@@ -67,6 +71,9 @@ jobs:
           RUN_ID="$(node --input-type=module -e "import fs from 'node:fs'; console.log(JSON.parse(fs.readFileSync(process.env.QA_OUTPUT+'/report.json')).runId)")"
           node tools/qa/artifact.mjs "$QA_OUTPUT" "$QA_ARTIFACT" --run-id "$RUN_ID"
           node tools/qa/ci/verify-run.mjs --archive-controls
+      - name: Preserve raw diagnostics separately from valid evidence
+        if: always()
+        run: node tools/qa/ci/verify-run.mjs --diagnostics
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
