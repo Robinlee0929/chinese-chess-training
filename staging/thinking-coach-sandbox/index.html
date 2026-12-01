@@ -21,7 +21,9 @@
       <li data-stage="observe">1 觀察</li><li data-stage="candidate">2 候選</li><li data-stage="defense">3 防守</li><li data-stage="variation">4 計算</li><li data-stage="reflect">5 反思</li>
     </ol>
     <div class="workspace">
-      <section id="child-prompt" class="child-only" aria-label="現在想一想"><p id="child-turn"></p><h2 id="child-question"></h2></section>
+      <section id="child-prompt" class="child-only" aria-label="現在想一想"><p id="child-turn"></p><h2 id="child-question"></h2><p id="child-next-action" aria-live="polite"></p>
+        <section id="reference-panel" aria-label="你要求的參考走法" hidden><div id="reference-body"></div><button id="reference-dismiss">收起走法</button></section>
+      </section>
       <section class="board-area" aria-label="試走棋盤">
         <p id="turn" class="turn"></p>
         <div id="board-scroll"><div class="board-wrap">
@@ -89,9 +91,13 @@
     <p id="child-hint-question" tabindex="-1"></p>
     <p id="child-hint-next"></p>
     <div class="child-hint-levels"><button id="child-hint-two">再提示一點</button><button id="child-hint-three" hidden disabled>檢查剛剛這一步</button></div>
+    <button id="child-reference" hidden>給我一個可以試的走法</button>
+    <p id="reference-status" role="status" tabindex="-1" hidden>正在核對這個位置的參考走法…</p>
+    <p id="reference-feedback" role="status" tabindex="-1" hidden></p>
     <p id="child-hint-status" role="status" tabindex="-1" hidden>正在檢查剛剛這一步…</p>
     <section id="child-facts" hidden aria-live="polite"></section>
-    <p id="child-hint-scope" class="muted" hidden>只看剛剛這一步；這裡不判定整盤輸贏。</p>
+    <button id="child-counterexample" hidden>看看對方怎麼吃回</button>
+    <p id="child-hint-scope" class="muted" hidden>只核對這一步和對方下一步；不能用這些事實判定走法好壞或整盤輸贏。</p>
     <button id="child-help-close">回到棋盤</button>
   </dialog>
   <script type="module" src="./app.mjs"></script>

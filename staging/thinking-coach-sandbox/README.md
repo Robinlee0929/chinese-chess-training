@@ -1,5 +1,12 @@
 # U3-01B-4 Child-Friendly Thinking Sandbox
 
+Current remediation: **U3-01B-4H2**. Owner hint UX gate remains **NOT_PASS** pending a new human retest.
+See [explicit next actions and voluntary move references](MOVE_GUIDANCE_DESIGN.md),
+[current tests](MOVE_GUIDANCE_TEST_REPORT.md) and [Owner retest script](MOVE_GUIDANCE_UAT.md).
+References are independently authored for exact synthetic sources/history and revalidated by the unchanged Core.
+They are shown only after a separate explicit request, never called best moves and never played automatically.
+The H report below is retained historical evidence, not a claim that the Owner approved that version.
+
 Current base: `bec21475f82a676e96e1487f0421f3101a7e78d1`.
 U3-01B-4H follows actual Owner feedback: operation is simpler, but hints need clearer next steps.
 Child hints now reveal one reminder, then **再提示一點**, then **檢查剛剛這一步** only for a played node.

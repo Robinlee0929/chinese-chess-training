@@ -1,11 +1,15 @@
-import { createGuidedSandbox as createSandbox } from './guidance-model.mjs';
-import { childPresentation, childHint, childHintNext, childFactLines } from './child-presentation.mjs';
+import { createMoveGuidedSandbox as createSandbox } from './move-guidance-model.mjs';
+import { childPresentation, childHint, childHintNext, childFactStory as childFactLines, childNextOperation } from './child-presentation.mjs';
 
 const $ = id => document.getElementById(id);
 const glyphs = { red: { K:'帥', A:'仕', B:'相', N:'馬', R:'車', C:'炮', P:'兵' }, black: { K:'將', A:'士', B:'象', N:'馬', R:'車', C:'砲', P:'卒' } };
 const titles = { observe:'先觀察', candidate:'提出你的想法', defense:'換你扮演對手', variation:'再往下想一步', reflect:'回頭整理思路' };
 let positions, model, view, selection = null, roving = 85, predicting = false, resetRequest = null, checking = null, predictionChecking = null;
 let uiMode = 'child', childFactsRequested = false, childHintLevel = 1;
+let reference = null, referenceTask = null, referenceEpoch = 0;
+let terminalKnown = null;
+const rememberTerminal=()=>{terminalKnown={owner:model,context:JSON.stringify(view.guidance.context)};};
+const knownTerminal=()=>!!view.facts?.terminal||(terminalKnown?.owner===model&&terminalKnown.context===JSON.stringify(view.guidance.context));
 const cells = [], say = text => { $('notice').textContent = text; };
 const observationNotice = () => uiMode==='child'?'先看一看，再按「開始試走」。':'先想一想，再按「我想好，來試走」。';
 const copyToken = () => ({ ...view.token });
@@ -28,6 +32,7 @@ function act(type, fields = {}, expectedToken = copyToken()) {
       if(!saveThought())return false;expectedToken=copyToken();
     }
     view = JSON.parse(model.act(JSON.stringify({ type, token: expectedToken, ...fields })));
+    clearReference();
     selection = null; predicting=false; render(); return true;
   } catch (error) { message(error); return false; }
 }
@@ -65,9 +70,17 @@ function renderBoard() {
     button.replaceChildren(); button.tabIndex=i===roving?0:-1;
     button.setAttribute('aria-label',(p?(p.side==='red'?'紅':'黑')+'方'+glyphs[p.side][p.type]:'空位')+'，第'+(r+1)+'列第'+(c+1)+'行');
     button.setAttribute('aria-pressed',String(selection?.r===r&&selection?.c===c));
+    const marker=reference?.move.from.r===r&&reference?.move.from.c===c?'from':reference?.move.to.r===r&&reference?.move.to.c===c?'to':null;
+    button.removeAttribute('data-reference');
+    if(marker){button.dataset.reference=marker;button.setAttribute('aria-label',button.getAttribute('aria-label')+(marker==='from'?'，參考起點，先選這枚棋子':'，參考落點，再點這裡'));}
     if(p){const span=textElement('span',glyphs[p.side][p.type]);span.className='piece '+p.side;span.setAttribute('aria-hidden','true');button.append(span);}
   }
   $('turn').textContent='輪到'+(view.side==='red'?'紅':'黑')+'方';
+  let operation=childNextOperation(view.teaching.stage,view.side,!!selection,knownTerminal());
+  if(reference&&!selection)operation='請點棋盤①的棋子，再點②的位置。走完後，換你替對方走棋。';
+  if(reference&&selection?.r===reference.move.from.r&&selection?.c===reference.move.from.c)
+    operation='已選好①的棋子。請點②的位置，也可以自己選別的位置。';
+  $('child-next-action').textContent=operation;
 }
 function renderFacts() {
   const box=$('facts');box.replaceChildren();box.hidden=!view.facts;
@@ -84,6 +97,7 @@ function renderFacts() {
   box.append(textElement('p',f.history==='NOT_PROVEN'?'來源歷史不完整。以上只核對目前局面與立即回應，不能推論整局勝負或完整解答。':'只核對已宣告的歷史與立即回應，不能推論尚未走過的變化。'));
 }
 function render() {
+  if(reference&&(reference.token.key!==view.token.key||reference.token.version!==view.token.version))clearReference();
   const active=document.activeElement, focused=active?.dataset.focus, renderToken=copyToken();
   renderBoard(); $('question').textContent=view.teaching.question; $('uncertainty').textContent=view.teaching.uncertainty; $('stage-title').textContent=titles[view.teaching.stage];
   document.querySelectorAll('[data-stage]').forEach(li=>{if(li.dataset.stage===view.teaching.stage)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');});
@@ -109,6 +123,8 @@ function render() {
   if (active instanceof HTMLButtonElement && active.disabled && !$('reset-dialog').open) focusCell(roving);
 }
 function loadPosition() {
+  terminalKnown=null;
+  clearReference();
   closeChildHelp({ fence:false, restore:false });
   $('child-more').open=false;
   const id=$('position').value, entry=positions.find(p=>p.id===id);
@@ -149,7 +165,7 @@ document.addEventListener('keydown',event=>{
   else if(view.facts){event.preventDefault();act('clearFacts');say('已收起檢查結果。');$('check').focus({preventScroll:true});}
 });
 function guide(type,fields={}){
-  try{view=JSON.parse(model.guide(JSON.stringify({type,token:copyToken(),...fields})));render();return true;}
+  try{view=JSON.parse(model.guide(JSON.stringify({type,token:copyToken(),...fields})));clearReference();render();return true;}
   catch(error){message(error);return false;}
 }
 function saveThought(){
@@ -212,10 +228,11 @@ function childState() {
   return childPresentation({stage:view.teaching.stage,side:view.side,depth:view.guidance.depth,hasBranch:!view.rootMode});
 }
 function renderChild() {
+  if(view.facts?.terminal)rememberTerminal();
   const p=childState();document.body.dataset.uiMode=uiMode;$('ui-mode').value=uiMode;
   document.querySelectorAll('[data-child-step]').forEach(e=>{if(+e.dataset.childStep===p.step)e.setAttribute('aria-current','step');else e.removeAttribute('aria-current');});
   $('child-turn').textContent=p.turn;$('child-question').textContent=p.question;
-  $('child-action').hidden=!p.action;$('child-action').textContent=p.actionLabel;
+  $('child-action').hidden=!p.action||knownTerminal();$('child-action').textContent=p.actionLabel;
   $('child-another').disabled=$('another').disabled;$('child-reflect').disabled=view.rootMode;
   const active=document.activeElement,busy=childFactsRequested&&!view.facts;
   $('child-hint-turn').textContent=p.turn;
@@ -225,9 +242,15 @@ function renderChild() {
   $('child-hint-three').disabled=!view.canCheck||busy;
   $('child-hint-question').hidden=childFactsRequested;
   $('child-hint-question').textContent=childHint(view.teaching.stage,childHintLevel,view.side);
-  $('child-hint-next').textContent=view.facts?.terminal?'回到棋盤後，可以按「悔棋」再試一次。':childHintNext(view.teaching.stage,view.side);
+  $('child-hint-next').textContent=knownTerminal()?'回到棋盤後，可以按「悔棋」或「回到起點」再試一次。':childHintNext(view.teaching.stage,view.side);
   $('child-hint-status').hidden=!busy;
   $('child-hint-scope').hidden=!childFactsRequested;
+  $('child-reference').hidden=childHintLevel!==2||childFactsRequested;
+  $('child-reference').disabled=view.teaching.stage==='observe'||!!referenceTask;
+  $('child-counterexample').hidden=!(childFactsRequested&&view.facts?.recapture==='REFUTED');
+  $('child-counterexample').disabled=!!referenceTask;
+  $('reference-status').hidden=!referenceTask;
+  if($('child-help').open&&active===$('reference-status')&&!referenceTask)referenceFeedback('畫面已更新。請在目前的位置重新要求走法。');
   const target=$('child-facts');target.replaceChildren();target.removeAttribute('data-kind');
   target.hidden=!(uiMode==='child'&&$('child-help').open&&childFactsRequested&&view.facts);
   if(!target.hidden){target.dataset.kind='CANONICAL_FACT';const title=textElement('h3','剛剛這一步');title.tabIndex=-1;target.append(title);
@@ -248,11 +271,57 @@ function renderChild() {
   }
   updatePan();
 }
+function clearReference() {
+  reference=null;referenceTask=null;referenceEpoch++;
+  $('reference-panel').hidden=true;$('reference-body').replaceChildren();
+  document.querySelectorAll('[data-reference]').forEach(e=>e.removeAttribute('data-reference'));
+  $('reference-feedback').textContent='';$('reference-feedback').hidden=true;
+}
+function referenceFeedback(text) {
+  $('reference-feedback').textContent=text;$('reference-feedback').hidden=false;
+  $('reference-feedback').focus({preventScroll:true});
+}
+async function requestReference(type) {
+  if(uiMode!=='child'||!$('child-help').open||referenceTask)return;
+  if(type==='reference'&&(childHintLevel!==2||childFactsRequested||view.teaching.stage==='observe'))return;
+  if(type==='counterexample'&&!(childFactsRequested&&view.facts?.recapture==='REFUTED'))return;
+  const owner=model,token=copyToken(),epoch=++referenceEpoch,task={epoch};referenceTask=task;
+  $('reference-feedback').textContent='';$('reference-feedback').hidden=true;
+  renderChild();$('reference-status').focus({preventScroll:true});
+  try {
+    const result=JSON.parse(await owner.requestMove(JSON.stringify({type,token})));
+    if(epoch!==referenceEpoch||owner!==model||uiMode!=='child'||!$('child-help').open
+      ||token.key!==view.token.key||token.version!==view.token.version||!result.accepted)return;
+    if(!result.available){
+      if(result.reason==='TERMINAL_POSITION'){rememberTerminal();renderBoard();renderChild();}
+      const words={START_FIRST:'請先回到棋盤，按「開始試走」。',TERMINAL_POSITION:'這條路線已結束。請按「悔棋」或「回到起點」。',CHECK_FIRST:'請先按「檢查剛剛這一步」。'};
+      referenceFeedback(words[result.reason]||'這個位置目前沒有核對過的參考走法。你仍可以自己試走，或按「回到起點」。');return;
+    }
+    reference=result;referenceTask=null;childFactsRequested=false;
+    $('child-help').close();render();
+    const box=$('reference-body');box.replaceChildren();
+    box.append(textElement('p','① 起點 → ② 落點：'+moveLabel(result.move)));
+    box.append(textElement('p',result.reason));
+    box.append(textElement('p','可自行試走，也可換別步；這不代表最好。'));
+    $('reference-panel').hidden=false;
+    focusCell((9-result.move.from.r)*9+result.move.from.c);
+    say('參考走法已標在棋盤。棋子還沒移動，請自己選棋、落子。');
+  } catch(error) {
+    if(epoch===referenceEpoch&&owner===model){referenceFeedback('這次走法核對沒有完成，沒有顯示棋步。請按「回到棋盤」，仍可自己試走。');}
+  } finally {
+    if(referenceTask===task){const wasWaiting=document.activeElement===$('reference-status');referenceTask=null;$('reference-status').hidden=true;$('child-reference').disabled=view.teaching.stage==='observe';$('child-counterexample').disabled=false;
+      if($('child-help').open&&wasWaiting)referenceFeedback('這次沒有顯示走法。請在目前的位置重新要求，或按「回到棋盤」。');}
+  }
+}
+$('child-reference').addEventListener('click',()=>requestReference('reference'));
+$('child-counterexample').addEventListener('click',()=>requestReference('counterexample'));
+$('reference-dismiss').addEventListener('click',()=>{clearReference();renderBoard();$('child-hint').focus({preventScroll:true});});
 function updatePan() {
   const box=$('board-scroll'),overflow=uiMode==='child'&&box.scrollWidth>box.clientWidth+1;
   $('board-pan').hidden=!overflow;$('pan-left').disabled=box.scrollLeft<=1;$('pan-right').disabled=box.scrollLeft>=box.scrollWidth-box.clientWidth-1;
 }
 function closeChildHelp({ fence=true, restore=true }={}) {
+  clearReference();
   childFactsRequested=false;$('child-facts').replaceChildren();$('child-facts').hidden=true;
   if(fence&&model)act('clearFacts');
   if($('child-help').open)$('child-help').close();

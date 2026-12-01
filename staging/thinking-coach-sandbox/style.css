@@ -48,6 +48,16 @@ body[data-ui-mode=child] .board-tools button{background:#fffdf8;color:var(--ink)
 #child-facts{border-left:3px solid var(--teal);padding:10px 14px;margin-bottom:16px;background:#ecf0e7;overflow-wrap:anywhere}
 #child-facts p{margin-bottom:10px;font-size:15px}#child-facts h3{font-size:18px}
 #child-help-close{width:100%;font-size:17px}
+#child-next-action{font-size:17px;line-height:1.65;border-left:3px solid var(--teal);padding-left:12px}
+#child-reference,#child-counterexample{width:100%;margin-bottom:16px;min-height:48px}
+#reference-panel{border:2px solid var(--teal);border-radius:10px;padding:12px;margin-bottom:12px;background:#f3f7ed}
+#reference-body p{font-size:15px;line-height:1.6;margin:4px 0 10px}
+.cell[data-reference]{position:relative}
+.cell[data-reference=from]{box-shadow:inset 0 0 0 3px #146d53}
+.cell[data-reference=to]{box-shadow:inset 0 0 0 3px #865500}
+.cell[data-reference]::after{position:absolute;top:0;right:0;font-size:13px;color:#fff;padding:1px 3px;border-radius:3px;background:#146d53;content:'①'}
+.cell[data-reference=to]::after{content:'②';background:#865500}
+#reference-status:focus,#reference-feedback:focus{outline:2px solid #276fc0;outline-offset:3px}
 #child-hint-turn{margin:0 0 10px}#child-hint-next{font-size:16px;line-height:1.6;margin:0 0 18px}
 #child-hint-status{font-size:18px}#child-hint-question:focus,#child-hint-status:focus,#child-facts h3:focus{outline:2px solid #276fc0;outline-offset:4px}
 @media(max-width:1000px){

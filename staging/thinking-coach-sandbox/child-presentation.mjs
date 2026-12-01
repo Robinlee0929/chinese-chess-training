@@ -56,3 +56,20 @@ export function childFactLines(f,side,played) {
   else if(f.terminal?.reason==='stalemate')lines.push('輪到的一方已沒有符合棋規的走法。');
   return Object.freeze(lines);
 }
+
+export function childNextOperation(stage,side,selected=false,terminal=false) {
+  childHint(stage,1,side);
+  const turn=side==='red'?'紅方':'黑方';
+  if(terminal)return '這條路線已結束。請按「悔棋」，或按「回到起點」試別的走法。';
+  if(stage==='observe')return '先看看棋盤。準備好後，請按「開始試走」。';
+  if(stage==='reflect')return '可以說說剛才沒想到的地方。想再下棋，請按「繼續試走」。';
+  return selected?`已選好${turn}棋子。請點想走到的位置；按 Esc 可取消。`:
+    `輪到${turn}。請點一枚${turn}棋子，再點你想走到的位置。`;
+}
+
+export function childFactStory(f,side,played) {
+  const verified=childFactLines(f,side,played),opponent=side==='red'?'紅方':'黑方';
+  return Object.freeze([verified[0],f.checked?`將軍：${opponent}現在被將軍，下一步需要應付。`:'將軍：這一步沒有將軍。',
+    f.capture?(f.recapture==='REFUTED'?'吃子：你剛才吃到一枚棋子，但對方下一步可能吃回你的棋子。':'吃子：你剛才吃到一枚棋子。'):'吃子：這一步沒有吃到棋子。',
+    ...verified.slice(3)]);
+}

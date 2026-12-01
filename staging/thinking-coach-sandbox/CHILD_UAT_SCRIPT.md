@@ -1,5 +1,7 @@
 # U3-01B-4 真人 UAT 操作腳本
 
+**目前請使用 [U3-01B-4H2 Owner 複驗腳本](MOVE_GUIDANCE_UAT.md)。** Owner 對 H 版的實際結論為 OWNER_HINT_UX_GATE=NOT_PASS；以下 H／B4 腳本與當時狀態保留作歷史記錄，不代表新版已獲真人通過。
+
 狀態：**OWNER_UAT=FEEDBACK_RECEIVED_NEEDS_HINT_RETEST**；Owner 已回報新版操作較簡單，但提示不直覺。**CHILD_UAT=NOT_RUN、TEACHER_UAT=NOT_RUN**。技術預演不等於孩子已能獨立操作或教學成效通過。
 每次約 15～20 分鐘。僅用 loopback HTTP 開啟本 staging 路徑，不用 file://，不公開整個儲存庫。
 開始前告知：練習紀錄只留在本次記憶體；重新整理、切換局面或確認重置會清除。切換簡易／老師模式會保留。

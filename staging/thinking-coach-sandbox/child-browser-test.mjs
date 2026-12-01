@@ -129,7 +129,7 @@ try{
       if(id==='B'){assert.match(await p.locator('#child-facts').textContent(),/黑方下一步可以照棋規/);await p.screenshot({path:out+'/hint-result-'+size.join('x')+'.png',fullPage:false});}
       if(id==='D'){assert.match(await p.locator('#child-facts').textContent(),/將死/);assert.match(await p.locator('#child-hint-next').textContent(),/悔棋/);}
       await p.keyboard.press('Escape');assert.equal(await p.evaluate(()=>document.activeElement.id),'child-hint');await noLeak(p);
-      await more(p);await p.locator('#child-reflect').click();await p.locator('#child-hint').click();assert.match(await p.locator('#child-hint-question').textContent(),/哪一步讓你意外/);assert.match(await p.locator('#child-hint-next').textContent(),/繼續試走/);await p.keyboard.press('Escape');
+      await more(p);await p.locator('#child-reflect').click();await p.locator('#child-hint').click();assert.match(await p.locator('#child-hint-question').textContent(),/哪一步讓你意外/);assert.match(await p.locator('#child-hint-next').textContent(),id==='D'?/悔棋.*回到起點/:/繼續試走/);await p.keyboard.press('Escape');
     }
     await clean(p,errors);await ctx.close();return{fixtures:4,stages:['defense','reflect'],simpleCanonicalFacts:true,playedMoveOnly:true,validFocus:true};
   });
