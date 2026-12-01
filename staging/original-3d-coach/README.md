@@ -6,7 +6,9 @@
 
 由僅綁定 `127.0.0.1` 的白名單 HTTP server 開啟：
 
-`http://127.0.0.1:64831/?aiCoach=preview`
+`http://127.0.0.1:64836/?aiCoach=preview`
+
+本輪修復棋盤裁切，改用跟隨實際 Chrome 視窗的 `viewport: null` 預覽；舊 64831 不用於本輪複驗。桌面 AI 控制放在原側欄，手機使用固定區域與可收合說明，內容變化不縮減 Canvas。主動按「顯示整盤」可恢復目前預設視角的完整距離，保留方向及鎖定；平常旋轉、縮放與 Resize 不重設相機位置。最新證據見 VIEWPORT_FIX_REPORT.md、VIEWPORT_INDEPENDENT_REVIEW.md；較早報告仍保留作歷史。
 
 一般網址不載入教練模組、不建立教練 Worker，也沒有隱藏答案。只有 `http:`、精確 `127.0.0.1`、單一 `aiCoach=preview` 同時符合才啟用；staging 仍被既有 Jekyll 設定排除。功能不依賴 localStorage 開關。
 
@@ -20,6 +22,8 @@
 - `coach-worker.mjs`：獨立 Worker 使用既有 `ai.js` 的 `review-v1`。
 - `controller.mjs`：一次性請求、來源／Session 參照／revision、逾時、失效與錯誤處理。
 - `preview.mjs`：原 3D scene 非點選標記、原生按鈕、簡短文字與焦點管理。
+- `framing.mjs`：僅本機預覽的整盤包圍盒與安全區投影；不改棋子座標、棋規或儲存格式。
+- `viewport-browser-test.mjs`：實際 Three.js 投影、八尺寸五視角、原生選棋、重載及行為故障注入。
 - `coach-test.mjs`、`negative-test.mjs`、`browser-test.mjs`、`test-positions.mjs`：合成資料測試，永不被教學 UI 匯入。
 
 ## 驗證指令
@@ -29,7 +33,8 @@
 ```powershell
 node --test staging/original-3d-coach/coach-test.mjs
 node staging/original-3d-coach/negative-test.mjs C:/Temp/coach-negative-new
-node staging/original-3d-coach/browser-test.mjs 'http://127.0.0.1:64831/?aiCoach=preview' C:/Temp/coach-chrome-new
+node staging/original-3d-coach/browser-test.mjs 'http://127.0.0.1:64836/?aiCoach=preview' C:/Temp/coach-chrome-new
+node staging/original-3d-coach/viewport-browser-test.mjs 'http://127.0.0.1:64836/?aiCoach=preview' C:/Temp/viewport-chrome-new
 ```
 
 `PLAYWRIGHT_MODULE` 可指定已安裝的 Playwright ESM 路徑。不自動安裝依賴。Server 啟動方式與凍結版本 manifest 位於交付的外部預覽資料夾。

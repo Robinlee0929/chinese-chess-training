@@ -1,3 +1,5 @@
+> 2026-12-01 viewport修復補驗：最新來源、視窗/投影根因、八尺寸及獨立審查請見 VIEWPORT_FIX_REPORT.md、VIEWPORT_INDEPENDENT_REVIEW.md、VIEWPORT_EVIDENCE_INDEX.json。以下原U3-01C-0報告保留歷史，不代表本輪新來源或Owner複驗。
+
 # U3-01C-0 Technical Gate Report
 
 Base main: `bec21475f82a676e96e1487f0421f3101a7e78d1`。本機原 Three.js 棋盤技術 Gate 通過；尚未發布，不代表真人理解性或教學成效通過。

@@ -6750,6 +6750,7 @@ function cameraViewerSide() {
 function activateCameraView(index, { announce = true } = {}) {
   viewIdx = ((index % CAMERA_VIEWS.length) + CAMERA_VIEWS.length) % CAMERA_VIEWS.length;
   const v = CAMERA_VIEWS[viewIdx];
+  if (typeof original3DCoach !== 'undefined') original3DCoach?.preset(v.dist);
   const pos = new THREE.Vector3()
     .setFromSphericalCoords(v.dist, THREE.MathUtils.degToRad(v.polar), THREE.MathUtils.degToRad(v.azimuth))
     .add(v.tgt);
@@ -6883,6 +6884,7 @@ function resize() {
   )));
   camera.updateProjectionMatrix();
   renderer.setSize(w, h);
+  if (typeof original3DCoach !== 'undefined') original3DCoach?.frame(true);
 }
 new ResizeObserver(resize).observe(container);
 resize();
@@ -6895,6 +6897,7 @@ function tick(now) {
     selRing.scale.set(s, s, 1);
   }
   if (!viewLocked) controls.update(); // 鎖定時不套用控制器更新，慣性晃動一併凍結
+  original3DCoach?.frame();
   renderer.render(scene, camera);
 }
 renderer.setAnimationLoop(tick);
@@ -6916,7 +6919,9 @@ void loadGameImportUI();
 if (location.protocol === 'http:' && location.hostname === '127.0.0.1'
   && new URL(location.href).searchParams.getAll('aiCoach').join() === 'preview') {
   import('./staging/original-3d-coach/preview.mjs').then(({ attachCoachPreview }) => {
-    original3DCoach = attachCoachPreview({ THREE, scene, to3D,
+    original3DCoach = attachCoachPreview({ THREE, scene, to3D, camera, controls, container, cancelCameraMotion: cancelCameraTween,
+      initialDistance: CAMERA_VIEWS[viewIdx].dist,
+      bounds: { x: (BOARD_W + 0.55) / 2, z: (BOARD_H + 0.55) / 2, bottom: -0.35, top: PIECE_H },
       read: () => ({ ...readGameExportSource('live'),
         normalScreen: appState === APP_STATE.NORMAL_GAME,
         blocked: !gameExportPageActive || !!document.querySelector('dialog[open]')

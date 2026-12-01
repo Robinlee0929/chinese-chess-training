@@ -70,7 +70,7 @@ try{
   try{await m.probe(p);}catch(e){if(e.code!=='ERR_ASSERTION')throw e;detected=true;reason=e.message;}
   negative.push({name:m.name,importSucceeded:imported,initializationSucceeded:initialized,detected,reason});assert(detected,m.name+' survived');await ctx.close();
  }
- fs.writeFileSync(out+'/results.json',JSON.stringify({status:'PASS',browser:browser.version(),positive:results,negative,errors,sourceHashes:Object.fromEntries(['main.js','staging/original-3d-coach/contract.mjs','staging/original-3d-coach/controller.mjs','staging/original-3d-coach/preview.mjs','staging/original-3d-coach/coach-worker.mjs'].map(f=>[f,createHash('sha256').update(fs.readFileSync(f)).digest('hex')]))},null,2));console.log(JSON.stringify({positive:results.length,negative:negative.length,errors}));
+ fs.writeFileSync(out+'/results.json',JSON.stringify({status:'PASS',browser:browser.version(),positive:results,negative,errors,sourceHashes:Object.fromEntries(['main.js','staging/original-3d-coach/contract.mjs','staging/original-3d-coach/controller.mjs','staging/original-3d-coach/preview.mjs','staging/original-3d-coach/coach-worker.mjs','staging/original-3d-coach/framing.mjs'].map(f=>[f,createHash('sha256').update(fs.readFileSync(f)).digest('hex')]))},null,2));console.log(JSON.stringify({positive:results.length,negative:negative.length,errors}));
 }catch(e){fs.writeFileSync(out+'/failure.json',JSON.stringify({error:e.stack,results,negative,errors},null,2));throw e;}finally{await browser.close();}
 
 
