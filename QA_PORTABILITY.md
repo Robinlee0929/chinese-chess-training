@@ -68,3 +68,14 @@ Hosted run 46613115202 reached the original aggregate budgets: both mobile-revie
 
 
 Run 46623486452 confirmed WebGL2 unavailable in headless Firefox on both Hosted images while Chromium uses SwiftShader. Hosted Firefox now uses the standard headed mode; Linux preflight/full QA commands use xvfb-run with a 1920x1200 virtual display, authentication managed by xvfb-run and TCP listening disabled. Windows uses the Hosted desktop. Local launch options and Chromium mode remain unchanged. WebGL2 must actually initialize in preflight and every original product assertion remains; no force-enabled WebGL preference, unsafe SwiftShader flag or sandbox change is used. This follows the headed-CI setup at https://playwright.dev/docs/ci#running-headed; the actual new Hosted run must prove compatibility.
+
+
+## CHESS-QA-INDEPENDENCE-005: Owner-authorized WARP-only experiment
+
+Only PR29 Windows Hosted enables the temporary Firefox policy. Its explicit preferences are `webgl.angle.force-warp=true` (upstream default false), `webgl.force-enabled=false` (default false; no override), and `extensions.blocklist.enabled=true` (upstream default true; restores the blocklist that the bundled Playwright automation defaults disable). No other graphics force-enable preference is added. Existing framework defaults remain visible in the pinned browser distribution and are not represented as stock Firefox defaults.
+
+Linux and local launch settings receive no new preferences. Scoped Windows uses Playwright launchServer bound only to 127.0.0.1 to identify the automatically created profile and verify its removal on close; no persistent/personal profile is used. The preflight and every formal Firefox launch share the exact policy digest and WebGL2 verdict, require a real context plus successful pixel readback, and require an observed Microsoft Basic Render Driver/WARP renderer. Input preferences/arguments that could override the scoped policy are rejected. Chromium sandbox, TLS and network guards remain unchanged.
+
+Preflight retains browser protocol logs showing Firefox preference application and acknowledgement, actual renderer/version/context-creation errors, and an injected unavailable-WebGL2 negative control. Configured preferences are explicitly labelled as configuration; protocol acknowledgement and observed rendering evidence are separate, not a hard-coded security PASS. The previous `securitySettingsChanged:false` field is removed. Failed preflight JSON/log and policy test log are archived as unvalidated diagnostics even if full QA never starts. Normal/negative policy tests are additional controls, not replacements for any of the 26 suites or original assertions.
+
+If WARP alone fails, stop and request Owner approval before any blocklist override; the experiment never sets `webgl.force-enabled=true`. All results remain bound to the new SHA. PR remains Draft; release HOLD; no Merge/Deploy or Branch Protection changes.

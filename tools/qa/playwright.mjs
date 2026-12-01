@@ -1,6 +1,19 @@
-import fs from'node:fs';import {chromium as realChromium,firefox as realFirefox,webkit}from'playwright';
+import fs from'node:fs';import os from'node:os';import path from'node:path';import assert from'node:assert/strict';import{firefoxPolicy,probeWebGL2,assertWebGL2,webglUnavailableControl}from'./firefox-policy.mjs';import {chromium as realChromium,firefox as realFirefox,webkit}from'playwright';
 const audit=v=>{if(process.env.QA_BROWSER_NETWORK_LOG)fs.appendFileSync(process.env.QA_BROWSER_NETWORK_LOG,JSON.stringify(v)+'\n');};
 async function instrument(browser){const create=browser.newContext.bind(browser);browser.newContext=async opts=>{if(opts?.ignoreHTTPSErrors)throw Error('TLS bypass forbidden');const context=await create(opts);await context.route('**/*',async route=>{const u=new URL(route.request().url());if(['http:','https:'].includes(u.protocol)&&!['127.0.0.1','localhost','[::1]','cdn.jsdelivr.net'].includes(u.hostname)){audit({type:'denied',host:u.hostname});return route.abort('blockedbyclient');}audit({type:'allowed',host:u.hostname});return route.continue();});return context;};return browser;}
 export const chromium={...realChromium,launch:async options=>{if(options?.ignoreHTTPSErrors||options?.args?.some(a=>/no-sandbox|disable.*security|ignore-certificate/.test(a)))throw Error('Unsafe browser override forbidden');const opts={...options,chromiumSandbox:true};if(process.env.CHROME_PATH){delete opts.channel;opts.executablePath=process.env.CHROME_PATH;}audit({type:'launch',engine:'chromium',sandbox:true});return instrument(await realChromium.launch(opts));}};
-export const firefox={...realFirefox,launch:async options=>{const opts=process.env.GITHUB_ACTIONS==='true'?{...options,headless:false}:options;audit({type:'launch',engine:'firefox',headless:opts?.headless??true});return instrument(await realFirefox.launch(opts));}};
+export const firefox={...realFirefox,launch:async options=>{
+ const policy=firefoxPolicy(options),proof={policy:policy.configuration,policyDigest:policy.digest,settingsApplication:'Firefox Browser.enable acknowledgement; raw preflight protocol retained'};
+ if(!policy.scoped){audit({type:'launch',engine:'firefox',headless:policy.options.headless??true,...proof});return instrument(await realFirefox.launch(policy.options));}
+ // launchServer exposes only this process/profile identity; its listener is loopback-only.
+ const server=await realFirefox.launchServer({...policy.options,host:'127.0.0.1'});let browser,profile,closed=false;
+ const close=async()=>{if(closed)return;closed=true;try{if(browser)await browser.close();}finally{await server.close();if(profile){proof.profile.removed=!fs.existsSync(profile);audit({type:'firefox-profile-cleanup',profile:proof.profile,policyDigest:policy.digest});assert(proof.profile.removed,'Temporary Firefox profile remains');}}};
+ try{
+  assert.equal(new URL(server.wsEndpoint()).hostname,'127.0.0.1');const args=server.process().spawnargs,index=args.findIndex(x=>x==='-profile'||x==='--profile');assert(index>=0);profile=path.resolve(args[index+1]);const relative=path.relative(path.resolve(os.tmpdir()),profile);assert(relative&&!relative.startsWith('..')&&!path.isAbsolute(relative));assert(/^playwright_firefox.*_profile-/.test(path.basename(profile)));assert(fs.statSync(profile).isDirectory());
+  proof.profile={name:path.basename(profile),processId:server.process().pid,temporary:true,removed:false};proof.processArguments=args.filter((x,i)=>i!==index+1).map(x=>x===args[0]?'<FIREFOX_EXECUTABLE>':x);
+  browser=await realFirefox.connect(server.wsEndpoint());proof.version=browser.version();proof.negativeControl=await webglUnavailableControl(browser);
+  const context=await browser.newContext();try{const page=await context.newPage();proof.webgl=await probeWebGL2(page);assertWebGL2(proof.webgl,true);}finally{await context.close();}
+  proof.status='PASS';audit({type:'launch',engine:'firefox',headless:false,...proof});const result=await instrument(browser),originalClose=browser.close.bind(browser);browser={close:originalClose};result.close=close;return result;
+ }catch(error){proof.status='FAIL';proof.error=error.message;try{await close();}catch(cleanup){proof.cleanupError=cleanup.message;}audit({type:'launch-failed',engine:'firefox',...proof});error.firefoxEvidence=proof;throw error;}
+}};
 export {webkit};

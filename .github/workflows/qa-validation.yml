@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   qa:
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/ai-independent-release-gate'
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/ai-independent-release-gate' && github.event.pull_request.number == 29
     name: QA (${{ matrix.os }})
     strategy:
       fail-fast: false
@@ -26,6 +26,7 @@ jobs:
       QA_RISK: HIGH
       BUNDLE_FROZEN: 'true'
       QA_NATIVE_RUBY: '1'
+      QA_FIREFOX_WARP: ${{ matrix.os == 'windows-2022' && '1' || '0' }}
     steps:
       - name: Preserve exact committed file bytes
         run: |
@@ -64,14 +65,20 @@ jobs:
             CHROME_PATH="$(cd tools/qa && node --input-type=module -e "import {chromium} from 'playwright'; console.log(chromium.executablePath())")"
           fi
           printf 'CHROME_PATH=%s\n' "$CHROME_PATH" >> "$GITHUB_ENV"
+      - name: Validate graphics policy and negative controls
+        run: node --test tools/qa/firefox-policy-test.mjs | tee "$QA_CONTROL_OUTPUT-graphics-controls.log"
       - name: Check sandboxed browser launch
+        env:
+          DEBUG: pw:browser,pw:protocol
         run: |
           if [ "$RUNNER_OS" = "Linux" ]; then
-            xvfb-run --auto-servernum --server-args="-screen 0 1920x1200x24 -nolisten tcp" node tools/qa/ci/browser-preflight.mjs
+            xvfb-run --auto-servernum --server-args="-screen 0 1920x1200x24 -nolisten tcp" node tools/qa/ci/browser-preflight.mjs 2>&1 | tee "$QA_CONTROL_OUTPUT-browser-preflight.log"
           else
-            node tools/qa/ci/browser-preflight.mjs
+            node tools/qa/ci/browser-preflight.mjs 2>&1 | tee "$QA_CONTROL_OUTPUT-browser-preflight.log"
           fi
       - name: Run all 26 required suites
+        env:
+          DEBUG: pw:browser
         run: |
           if [ "$RUNNER_OS" = "Linux" ]; then
             xvfb-run --auto-servernum --server-args="-screen 0 1920x1200x24 -nolisten tcp" node tools/qa/run.mjs full
