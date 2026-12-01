@@ -1,6 +1,6 @@
 # 供應商無依賴 QA 交接模板
 
-取代舊版固定 ChatGPT／Codex／Gemini 分工；原工作區尚未提交的舊文件已保留。本候選文件屬 CHESS-QA-INDEPENDENCE-001，尚未提交或發布。
+取代舊版固定 ChatGPT／Codex／Gemini 分工；原工作區尚未提交的舊文件已保留。本模板源自 CHESS-QA-INDEPENDENCE-001；CHESS-QA-INDEPENDENCE-004 使用 Draft PR 的完整 HEAD SHA 作為 Hosted 驗收目標。歷史本機報告不能替代當次 CI，正式發布維持 HOLD。
 
 每次候選完成後填妥以下欄位；未知填 UNKNOWN、未跑填 NOT_RUN、不可用填 BLOCKED，不猜測。
 

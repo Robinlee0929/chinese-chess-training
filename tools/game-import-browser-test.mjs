@@ -90,7 +90,10 @@ try{
     const pt=await a.evaluate(({r,c})=>{const x=__chess,rect=x.renderer.domElement.getBoundingClientRect(),v=x.camera.position.clone().set(c-4,0,4.5-r).project(x.camera);return {x:rect.x+(v.x+1)*rect.width/2,y:rect.y+(1-v.y)*rect.height/2};},{r,c});await a.mouse.click(pt.x,pt.y);}
    assert.deepEqual(await a.evaluate(()=>__chess.editorDraft.initialBoard),start.board);await a.locator('#btnEditorConfirm').click();await a.locator('#btnCustomPlay').click();await a.locator('#customPlayDifficulty').selectOption('experimental-b');await a.locator('#customPlayHumanSide').selectOption('black');
    const stored=await a.evaluate(()=>localStorage.getItem('chinese-chess-training:game-records:v1'));await a.locator('#customPlayForm button[type="submit"]').click();await a.waitForFunction(()=>__chess.history.length>0&&!__chess.busy&&!__chess.aiThinking);
-   const output=await exportJSON(a),document=parseGameTransfer(output.bytes).document;assert.equal(document.mode,'experimental-b');assert.deepEqual(document.initialPosition,start);assert.doesNotMatch(output.bytes.toString(),/solution|practice|attempt|Session|sessionId/);assert.equal(await a.evaluate(()=>localStorage.getItem('chinese-chess-training:game-records:v1')),stored);
+   // Mate completion schedules the terminal overlay 900ms after the board settles.
+   // Wait for its real export entry before choosing/clicking the toolbar; keep trusted clicks.
+   await a.locator('#btnGameExportEnd').waitFor({state:'visible'});
+   const output=await exportJSON(a),document=parseGameTransfer(output.bytes).document;assert.equal(document.status,'completed');assert.equal(document.mode,'experimental-b');assert.deepEqual(document.initialPosition,start);assert.doesNotMatch(output.bytes.toString(),/solution|practice|attempt|Session|sessionId/);assert.equal(await a.evaluate(()=>localStorage.getItem('chinese-chess-training:game-records:v1')),stored);
    await preview(b,output.file);await accept(b);await compareReview(b,document);await challenge(b,0,'experimental-b','red');assert.equal((await live(b)).history.length,0);
   });
   await check(label+' black-first and pvp imports choose any AI; selected-ply stale confirmation is rejected',async()=>{

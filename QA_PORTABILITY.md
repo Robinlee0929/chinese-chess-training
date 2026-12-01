@@ -41,7 +41,7 @@ npm run qa:full
 
 故障驗證：`node tools/qa/run.mjs negative --fault=exit`（從 repo 根目錄）必須非零；此為刻意注入的控制，不能計入正常 PASS。Gate 自身的缺證／SHA／provider 缺席測試使用同一 evaluateGate。不可把 BLOCKED 改成 PASS。
 
-CI 僅有 `tools/qa/ci/qa.yml.example` 草案；不會自行出現在 GitHub Actions，也未變更 branch protection。Owner 審核後另行啟用、將 actions pin 至審核過的完整 SHA，並取得實際 CI 證據。Windows、Linux、CI 各自記錄結果，不能互相冒充。
+`tools/qa/ci/qa.yml.example` 保留為歷史草案；CHESS-QA-INDEPENDENCE-004 的實際驗證入口為 `.github/workflows/qa-validation.yml`，僅限指定 QA 分支的 PR，Actions 固定完整 SHA。沒有部署或 branch protection 變更。Windows、Linux、Hosted CI 各自記錄結果，不能互相冒充。
 
 
 ## CHESS-QA-INDEPENDENCE-003 操作補充
@@ -50,4 +50,13 @@ CI 僅有 `tools/qa/ci/qa.yml.example` 草案；不會自行出現在 GitHub Act
 
 26 個必要 suite ID 保留；gate-negative 增加 evidence-test.mjs、artifact-test.mjs、process-test.mjs。Linux suite 以獨立程序群啟動，追蹤該群與已確認衍生 PID／starttime，逾時先 SIGTERM（1 秒）再 SIGKILL（最多等2秒），保留原始 Log，程序仍在就 FAIL。Windows 正常結束路徑不變；逾時只對本次 PID 執行 taskkill /T /F 並有界等待，沒有全域 kill。程序測試核對每個 PID、HTTP port 以及獨立 sentinel。非回應／多層控制本身仍是必要測試，不能因平台不同跳過。
 
-CI 草案仍只啟用 Ubuntu 定義（尚未放入 .github/workflows），Windows／WSL CLI 均保留。未新增 Windows Hosted job 或變更正式發布。source、suite、Artifact 的後續問題應以原始 Log 判定，不以自然語言 PASS 覆蓋。
+原草案只有 Ubuntu 定義；004 新增的實際 workflow 同時執行 Windows／Linux。source、suite、Artifact 的結果以當次 HEAD SHA 的原始 Log 判定，不以歷史 PASS 覆蓋。
+
+
+## CHESS-QA-INDEPENDENCE-004 Hosted validation
+
+`.github/workflows/qa-validation.yml` runs only same-repository Draft PR updates from `qa/ai-independent-release-gate` to main, on Ubuntu 24.04 and Windows 2022. Checkout is the explicit PR HEAD SHA, not the merge ref. Actions are pinned; permissions are contents:read, with no deployment or custom Secrets. Both jobs use the same full 26-suite entry. Windows Hosted uses `QA_NATIVE_RUBY=1` with Ruby 3.2.3/Bundler 2.4.19 instead of requiring WSL; the default local Windows WSL path is retained. Locked gems include the Windows ucrt platform.
+
+The real full-run Gate must accept evidence but remain HOLD solely for missing Owner approval. CI also reseals a missing-log copy and requires rejection, reruns the formal exit-9 fault injection and requires runner exit 1, and checks actual Node/browser network logs. Complete evidence and separate control logs are scanned, checksummed and archived before upload. The exact workflow snapshot is an additional required approved hidden evidence file. Hosted download verification remains necessary; a green job never authorizes Merge or Deploy.
+
+The authored-mate import test now waits for the real terminal export button before its trusted click. Product code intentionally schedules that dialog 900ms after mate; board-idle alone was insufficient. All previous import cases remain, with an additional completed-record assertion. This adjustment is a new candidate delta and requires fresh regression on the committed SHA.

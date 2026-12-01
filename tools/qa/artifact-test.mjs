@@ -1,6 +1,6 @@
 import test from'node:test';import assert from'node:assert/strict';import fs from'node:fs';import path from'node:path';import{fixture,clean,reseal}from'./control-fixture.mjs';import{prepareArtifact,scanArtifactFile}from'./artifact.mjs';
 const artifact=f=>prepareArtifact(f.out,f.out+'-artifact',{expectedSource:f.source,expectedRunId:f.runId});
-test('A01 required hidden evidence survives archive round trip',()=>{const f=fixture();try{const r=artifact(f);assert.equal(r.localRoundTrip,'PASS');assert.deepEqual(r.hiddenIncluded,['site-source/.gitignore','site-source/coach-api/.dev.vars.example']);assert.equal(r.hostedUploadDownload,'NOT_RUN');}finally{clean(f);}});
+test('A01 required hidden evidence survives archive round trip',()=>{const f=fixture();try{const r=artifact(f);assert.equal(r.localRoundTrip,'PASS');assert.deepEqual(r.hiddenIncluded,['site-source/.github/workflows/qa-validation.yml','site-source/.gitignore','site-source/coach-api/.dev.vars.example']);assert.equal(r.hostedUploadDownload,'NOT_RUN');}finally{clean(f);}});
 for(const[name,change]of[
  ['A02 missing required hidden evidence rejected',f=>fs.unlinkSync(path.join(f.out,'site-source/.gitignore'))],
  ['A03 sensitive hidden file injection rejected',f=>fs.writeFileSync(path.join(f.out,'site-source/.env'),'SYNTHETIC_SECRET=not-a-real-secret')],
