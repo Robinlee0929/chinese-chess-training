@@ -1,0 +1,34 @@
+// Behavioral mutants run in disposable copies outside all worktrees.
+import fs from 'node:fs';import path from'node:path';import assert from'node:assert/strict';import{pathToFileURL}from'node:url';import{createHash}from'node:crypto';
+import{initialBoard,hashBoard}from'../../game.js?v=356f6af929';
+const root=path.resolve('.'),out=path.resolve(process.argv[2]);assert(!out.startsWith(root+path.sep));fs.mkdirSync(out,{recursive:false});
+const files=['game.js','game-record.js','game-analysis.js',...['contract.mjs','controller.mjs'].map(x=>'staging/original-3d-coach/'+x)];
+const src=()=>{const b=initialBoard();return{available:true,blocked:false,busy:false,aiThinking:false,over:false,recordError:null,mode:'medium',humanSide:'red',turn:'red',revision:1,modeRevision:1,session:{id:'negative-session',createdAt:'2026-12-01T00:00:00.000Z',mode:'medium',humanSide:'red',modeRevision:1,initialPosition:{board:structuredClone(b),sideToMove:'red'}},board:b,history:[],positionHashes:[hashBoard(b)],repetitionHistory:[{key:hashBoard(b)+'|red',mover:null,check:false}]};};
+const move={from:{r:3,c:0},to:{r:4,c:0},depth:2};
+const reply=(wire,extra={})=>{const q=JSON.parse(wire);return JSON.stringify({kind:q.kind,ticket:q.ticket,sourceKey:q.sourceKey,result:move,error:null,timeMs:10,...extra});};
+function harness(C){let s=src();const workers=[],h=C.createCoach({read:()=>s,render:()=>{},timeoutMs:5,workerFactory:()=>{const w={postMessage(x){this.wire=x;},terminate(){}};workers.push(w);return w;}});return{h,workers,get s(){return s;},set s(v){s=v;}};}
+const rejects=(f,msg)=>{let threw=false;try{f();}catch{threw=true;}assert(threw,msg);};
+const faults=[
+ {name:'session-reference',file:'controller.mjs',edits:[['o.session===s.session && ','']],probe:async(K,C)=>{const x=harness(C);try{x.h.request();x.s={...x.s,session:{...x.s.session}};x.workers[0].onmessage({data:reply(x.workers[0].wire)});assert.equal(x.h.view().candidate,null,'SESSION_REFERENCE');}finally{x.h.clear();}}},
+ {name:'revision-ownership',file:'controller.mjs',edits:[['o.revision===s.revision','true'],['!currentSource(q,read())','false']],probe:async(K,C)=>{const x=harness(C);try{x.h.request();x.s.revision++;x.workers[0].onmessage({data:reply(x.workers[0].wire)});assert.equal(x.h.view().candidate,null,'REVISION');}finally{x.h.clear();}}},
+ {name:'response-ticket',file:'contract.mjs',edits:[['r.ticket!==request.ticket','false']],probe:async K=>{const q=K.makeRequest(src(),'x');rejects(()=>K.resultFacts(JSON.parse(q),reply(q,{ticket:'other'})),'TICKET');}},
+ {name:'response-source',file:'contract.mjs',edits:[['r.sourceKey!==request.sourceKey','false']],probe:async K=>{const q=K.makeRequest(src(),'x');rejects(()=>K.resultFacts(JSON.parse(q),reply(q,{sourceKey:'other'})),'SOURCE_KEY');}},
+ {name:'replayed-history',file:'contract.mjs',edits:[['!same(replay.repetitionHistory,s.repetition)','false']],probe:async K=>{const s=src();s.repetitionHistory[0].check=true;rejects(()=>K.makeRequest(s,'x'),'HISTORY_REPLAY');}},
+ {name:'current-history',file:'contract.mjs',edits:[['request.sourceKey===JSON.stringify(captureSource(s))','true']],probe:async(K,C)=>{const x=harness(C);try{x.h.request();x.s.repetitionHistory[0].check=true;x.workers[0].onmessage({data:reply(x.workers[0].wire)});assert.equal(x.h.view().candidate,null,'HISTORY_CURRENT');}finally{x.h.clear();}}},
+ {name:'late-error-generation',file:'controller.mjs',edits:[['if(epoch!==generation||disposed||settled)return','if(disposed||settled)return']],probe:async(K,C)=>{const x=harness(C);try{x.h.request();const late=x.workers[0].onerror;x.h.request();late({});assert.equal(x.h.view().status,'loading','LATE_ERROR_GENERATION');}finally{x.h.clear();}}},
+ {name:'settled-error',file:'controller.mjs',edits:[['||disposed||settled','||disposed']],probe:async(K,C)=>{const x=harness(C);try{x.h.request();const w=x.workers[0],late=w.onerror;w.onmessage({data:reply(w.wire)});late({});assert.equal(x.h.view().status,'ready','SETTLED_ONCE');}finally{x.h.clear();}}},
+ {name:'completed-depth',file:'contract.mjs',edits:[['m.depth<1','false']],probe:async K=>{const q=K.makeRequest(src(),'x');rejects(()=>K.resultFacts(JSON.parse(q),reply(q,{result:{...move,depth:0}})),'COMPLETED_DEPTH');}},
+ {name:'legality-boundary',file:'contract.mjs',edits:[["if(s.board[m.from.r][m.from.c]?.side!==s.side\n    ||!legalMoves(s.board,m.from.r,m.from.c).some(p=>same(p,m.to))) fail();",''],['applyGameAnalysisMove(analysis,m.from,m.to)','applyGameAnalysisMove(analysis,{r:3,c:0},{r:4,c:0})']],probe:async K=>{const q=K.makeRequest(src(),'x');rejects(()=>K.resultFacts(JSON.parse(q),reply(q,{result:{...move,to:{r:8,c:0}}})),'LEGALITY');}},
+ {name:'watchdog',file:'controller.mjs',edits:[['setTimeout(failed,timeoutMs)','setTimeout(()=>{},timeoutMs)']],probe:async(K,C)=>{const x=harness(C);try{x.h.request();await new Promise(r=>setTimeout(r,25));assert.equal(x.h.view().status,'error','WATCHDOG');}finally{x.h.clear();}}},
+ {name:'source-mutation',file:'contract.mjs',edits:[['const wire=JSON.stringify({kind:',"s.board[3][0]=null;const wire=JSON.stringify({kind:"]],probe:async K=>{const s=src(),before=JSON.stringify(s);K.makeRequest(s,'x');assert.equal(JSON.stringify(s),before,'SOURCE_IMMUTABLE');}},
+ {name:'best-proven-false',file:'contract.mjs',edits:[['bestProven:false','bestProven:true']],probe:async K=>{const q=K.makeRequest(src(),'x');assert.equal(K.resultFacts(JSON.parse(q),reply(q)).evidence.bestProven,false,'NOT_BEST_PROOF');}},
+];
+const rows=[];
+const K=await import('./contract.mjs'),C=await import('./controller.mjs');for(const f of faults)await f.probe(K,C);
+for(const f of faults){const dir=path.join(out,f.name);for(const name of files){const dest=path.join(dir,name);fs.mkdirSync(path.dirname(dest),{recursive:true});let b=fs.readFileSync(path.join(root,name));if(name.endsWith('/'+f.file)){let s=b.toString('utf8');for(const[a,z]of f.edits){assert(s.includes(a),'MUTATION_TARGET '+f.name);s=s.replace(a,z);}b=Buffer.from(s);}fs.writeFileSync(dest,b);}
+ let imported=false,initialized=false,detected=false,error='';
+ const k=await import(pathToFileURL(dir+'/staging/original-3d-coach/contract.mjs'));const c=await import(pathToFileURL(dir+'/staging/original-3d-coach/controller.mjs'));imported=true;k.validateRequest(k.makeRequest(src(),'initialize'));initialized=true;
+ try{await f.probe(k,c);}catch(e){if(e.code!=='ERR_ASSERTION')throw e;detected=true;error=e.message;}
+ rows.push({name:f.name,importSucceeded:imported,initializationSucceeded:initialized,detected,error});assert(detected,f.name+' SURVIVED');
+}
+fs.writeFileSync(out+'/results.json',JSON.stringify({status:'PASS',negative:rows,sourceHashes:Object.fromEntries(files.map(f=>[f,createHash('sha256').update(fs.readFileSync(f)).digest('hex')]))},null,2));console.log(JSON.stringify({negative:rows.length,detected:rows.filter(x=>x.detected).length}));

@@ -718,12 +718,15 @@ let normalGameRecordError = null;
 let normalNewGameConfirmation = null;
 let gameExportUI = null;
 let gameExportRevision = 0;
+// Optional, local-only preview; absent in normal and deployed entrypoints.
+let original3DCoach = null;
 let gameExportPageActive = true;
 let gameExportLoadGeneration = 0;
 let gameImportUI = null;
 let gameImportModule = null;
 let gameImportLoadGeneration = 0;
 function invalidateGameExport() {
+  if (typeof original3DCoach !== 'undefined') original3DCoach?.clear();
   gameExportRevision++;
   gameExportUI?.invalidate();
 }
@@ -6885,6 +6888,7 @@ new ResizeObserver(resize).observe(container);
 resize();
 
 function tick(now) {
+  original3DCoach?.sync();
   stepTweens(now);
   if (selRing.visible) {
     const s = 1 + Math.sin(now * 0.006) * 0.05;
@@ -6907,3 +6911,18 @@ for (const id of ['modeSel', 'customPlayDifficulty', 'gameReviewContinuationDiff
 void loadBoardAppearanceUI();
 void loadGameExportUI();
 void loadGameImportUI();
+
+// Explicit loopback opt-in; staging is excluded by Pages. No default import/Worker/UI.
+if (location.protocol === 'http:' && location.hostname === '127.0.0.1'
+  && new URL(location.href).searchParams.getAll('aiCoach').join() === 'preview') {
+  import('./staging/original-3d-coach/preview.mjs').then(({ attachCoachPreview }) => {
+    original3DCoach = attachCoachPreview({ THREE, scene, to3D,
+      read: () => ({ ...readGameExportSource('live'),
+        normalScreen: appState === APP_STATE.NORMAL_GAME,
+        blocked: !gameExportPageActive || !!document.querySelector('dialog[open]')
+          || !overlay.classList.contains('hidden') || !!customRematchRequest || !!customRematchLock }) });
+    // Read-only diagnostics, installed only in this explicit local preview.
+    Object.defineProperty(window.__chess, 'coachPreview', { get: () => ({
+      ...original3DCoach.view(), markers: original3DCoach.markers() }) });
+  }).catch(() => toast('本機 AI 參考預覽無法載入；原本對弈仍可使用。'));
+}
