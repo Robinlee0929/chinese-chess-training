@@ -1,0 +1,238 @@
+{
+  "base": "bec21475f82a676e96e1487f0421f3101a7e78d1",
+  "sourceAuthority": "Raw Git cat-file blobs; explicit reviewed overlays. git archive is NOT an authority under this environment.",
+  "evidenceRoots": {
+    "implementation": "C:/Users/Robin/AppData/Local/Temp/chess-u3-01c0-20261201",
+    "independent": "C:/Users/Robin/AppData/Local/Temp/chess-u3-01c0-independent-20261201"
+  },
+  "sources": {
+    "main.js": "0cf745d9296efcaab1f1145fb29a62cae76178a4b75b62489312f832256851db",
+    "staging/original-3d-coach/browser-test.mjs": "07a42f35dc8c54f5811301ee4d82639ebbf0cdf64961047acdede25ec4db10c8",
+    "staging/original-3d-coach/coach-test.mjs": "a30a096c44ea73528b6aa67d9e5e5843b36ddcede27f5e3467e250b71d9e8ff5",
+    "staging/original-3d-coach/coach-worker.mjs": "295b23ac76c72a6156399eff8aa61342d690596701329d96dbb833a089c1497e",
+    "staging/original-3d-coach/contract.mjs": "d793b6f4389ce6fa94ad56b30abb91c4007fb147ecaae3f524ca2b8b8b00cd61",
+    "staging/original-3d-coach/controller.mjs": "fb748a894fbbf5a4ef1273cc61fe0c78073ac2b8fd1b9c3710a5eef53a93681d",
+    "staging/original-3d-coach/negative-test.mjs": "943ab641598573efab7a9a0080e3e348c64c31437920de7caf9ac66532238eb9",
+    "staging/original-3d-coach/preview.mjs": "b9b6106df32bb3b52e9041179e7455b0a676f5811668f72be0eeb3ef6f7e52a0",
+    "staging/original-3d-coach/test-positions.mjs": "cfd0fca34278727db41e1af07c0b2276226ee56d86371858ba3629d8ddf6b917"
+  },
+  "authoritativeEvidence": [
+    {
+      "root": "implementation",
+      "name": "git-blob-base-manifest.json",
+      "sha256": "7b623033c3d94201ae93318f78d3335e4798afae4ea3cf0f4cb98eed0b06f68f"
+    },
+    {
+      "root": "implementation",
+      "name": "git-blob-candidate-manifest.json",
+      "sha256": "0189a623322cb3aec217516693c4937dc00ee26f7dab11f06d5cdd0aab760751"
+    },
+    {
+      "root": "implementation",
+      "name": "blob-baseline.log",
+      "sha256": "d6e633101f1f9b88f9b219cf53fbb34e76c6c965ab51f394c2404393b28c6d28"
+    },
+    {
+      "root": "implementation",
+      "name": "blob-baseline.json",
+      "sha256": "c8fedf1f9a813e48bf81f5b0c7d92cf4ee503d569445640faea9b0ff9a4f00dc"
+    },
+    {
+      "root": "implementation",
+      "name": "blob-coach.log",
+      "sha256": "1e6ce85622010ab16eb182dd41bf252e8cd2f67064ade4035ef86a44addd735f"
+    },
+    {
+      "root": "implementation",
+      "name": "blob-coach.json",
+      "sha256": "8b164f97286a916e94e3821b50781b2761d73ca064b22bf7e6af37a89db4c68b"
+    },
+    {
+      "root": "implementation",
+      "name": "blob-negatives/results.json",
+      "sha256": "53e44d43d45db75426f5e5493fd411dc297e839f1d1e3fde48151cd3538934f5"
+    },
+    {
+      "root": "implementation",
+      "name": "blob-chrome/results.json",
+      "sha256": "ea9ac42dbd56e1507ca9b49e4a3a12582209200bc48cba8a7703fd5801fd5a6b"
+    },
+    {
+      "root": "implementation",
+      "name": "integration-blob.json",
+      "sha256": "63fac881bc317d4bdc7a1ed232dc65127025751095c770116ec5060185eeb535"
+    },
+    {
+      "root": "implementation",
+      "name": "dependency-graph-git-blobs.json",
+      "sha256": "3829ac7019d5da48000bacfb290b9a19a5a1deb4855e57d844ac0b729286f462"
+    },
+    {
+      "root": "implementation",
+      "name": "jekyll-git-blobs.log",
+      "sha256": "59b1925c96fa82cdcc13bb715aa8470adc703defede83d24cd4bcf1d2dc47b52"
+    },
+    {
+      "root": "implementation",
+      "name": "artifact-git-blobs.json",
+      "sha256": "d822c6fd07e3f7bb4247745d7e6b7bb542fccda5a04d793fad096f2b985590a3"
+    },
+    {
+      "root": "implementation",
+      "name": "protection-before.json",
+      "sha256": "ce360de09b2062c9e03bc9384629edc7d208d6828e8bf05a995a558177a91731"
+    },
+    {
+      "root": "implementation",
+      "name": "protection-final.json",
+      "sha256": "ce360de09b2062c9e03bc9384629edc7d208d6828e8bf05a995a558177a91731"
+    },
+    {
+      "root": "implementation",
+      "name": "git-blob-vs-archive-discrepancy.json",
+      "sha256": "c6e34d5a811aa510837165ce343508b8fa1a2b3e405bcb909c7b49934a0d68ca"
+    },
+    {
+      "root": "independent",
+      "name": "INDEPENDENT_REVIEW_GIT_BLOBS.md",
+      "sha256": "8ba6ce7191419ae480c0ad1a8e02277af875ecf5232d4b8d371e4aee05efa799"
+    },
+    {
+      "root": "independent",
+      "name": "independent-git-blobs-evidence-index.json",
+      "sha256": "2f997bc891d5dba9030984e8e84317d1cbdbb5afd9cd328de2d8ac4e8f6a2e08"
+    }
+  ],
+  "historicalEvidence": [
+    {
+      "root": "implementation",
+      "name": "node-final.log",
+      "sha256": "4ed43d74aa4e1e5f2483a8e3b473f58cd55200e483860c414d3f8e9fa015ab22"
+    },
+    {
+      "root": "implementation",
+      "name": "baseline-final2.json",
+      "sha256": "95361d077e9224b8abff0e626f858f0409d64b11da442ae8675fd3c0c4e23d4a"
+    },
+    {
+      "root": "implementation",
+      "name": "baseline-final2.log",
+      "sha256": "fe7ca41dc7e315391b3537be542d0f8638004c1513fa8c636736f71e760a9b71"
+    },
+    {
+      "root": "implementation",
+      "name": "related-v1.log",
+      "sha256": "da5a19568241e9e30c07df5a49503d9f4471b30226071589aa47ca037ee45239"
+    },
+    {
+      "root": "implementation",
+      "name": "base-analysis-lifecycle.log",
+      "sha256": "3978716d40ac4ed6dc524b67a1cef12916ce89d342ef5c4a4ff22a9484967043"
+    },
+    {
+      "root": "implementation",
+      "name": "negative-v1/results.json",
+      "sha256": "da42e915127b5074dd9af2a5e14e6451721a5ff42cc574b7e3ef5f8eb40f97e0"
+    },
+    {
+      "root": "implementation",
+      "name": "chrome-final-raw/results.json",
+      "sha256": "9db5092614c9d39c05b3f363247b594066d275f33c3dccaf02fcba623daa1e75"
+    },
+    {
+      "root": "implementation",
+      "name": "integration-v1.json",
+      "sha256": "63fac881bc317d4bdc7a1ed232dc65127025751095c770116ec5060185eeb535"
+    },
+    {
+      "root": "implementation",
+      "name": "search-profile-evaluation.json",
+      "sha256": "ac07bc68401428640f7ea652477994e5ad7b69640c86493a5e35d2a2f4af4ba1"
+    },
+    {
+      "root": "implementation",
+      "name": "dependency-graph.json",
+      "sha256": "6072f7e82a78b91923827288be8107342ac57a550ee57d7c22953dd9b352eb16"
+    },
+    {
+      "root": "implementation",
+      "name": "jekyll-final-raw.log",
+      "sha256": "423a6b11c7dd5353c065918f07ba085b6fa729a84dd04c9f6e34e15c057da6de"
+    },
+    {
+      "root": "implementation",
+      "name": "artifact-integrity.json",
+      "sha256": "a8d623479aa45e9ee549a5322a1b9a51dbc2eaef814c7262a226a60ea8be5a28"
+    },
+    {
+      "root": "implementation",
+      "name": "protection-before.json",
+      "sha256": "ce360de09b2062c9e03bc9384629edc7d208d6828e8bf05a995a558177a91731"
+    },
+    {
+      "root": "implementation",
+      "name": "protection-final.json",
+      "sha256": "ce360de09b2062c9e03bc9384629edc7d208d6828e8bf05a995a558177a91731"
+    },
+    {
+      "root": "implementation",
+      "name": "edited-main-line-ending-correction.json",
+      "sha256": "5b14b5178cab16b249cbffc56c23d182de765195bb9b10a4ab651bc8fa44b93e"
+    },
+    {
+      "root": "independent",
+      "name": "preliminary-contract-probes.json",
+      "sha256": "c276bc01a7095af2ce7c66ebfc2a5a8fa2f3e5a87a799e089b6dfd2ec02dbc6f"
+    },
+    {
+      "root": "independent",
+      "name": "fixed-contract-probes.json",
+      "sha256": "e25d438ee712ac8e38662906e1d04fc90a362c0f9d3ecbbdbd9f65b017d4dd56"
+    },
+    {
+      "root": "independent",
+      "name": "analysis-fixture-fixed-v1.log",
+      "sha256": "0e7f9e4c53388ac3804404eb8c2fcf4031a537aadca67c07d5dbce84a750d58b"
+    },
+    {
+      "root": "independent",
+      "name": "tactical-sanity.json",
+      "sha256": "d92d79d4427fc1c1312d5508fc3454087528383d5ace5109231d8b241eb69ea9"
+    },
+    {
+      "root": "independent",
+      "name": "focus-negative-controlled.json",
+      "sha256": "6b207820f0148d4268255c8a078341ac525a0493c768078f41fdda68184c6ff5"
+    },
+    {
+      "root": "independent",
+      "name": "capture-visibility-controls.json",
+      "sha256": "fe0781cb7731fbe43e276c07a31d1577ecda1359901cd6a488b371c1b33e6f4c"
+    },
+    {
+      "root": "independent",
+      "name": "INDEPENDENT_REVIEW.md",
+      "sha256": "da741a4c3ba4ec31abed5b3e8027705c001abeb70511686b9d61d50eddcce864"
+    },
+    {
+      "root": "independent",
+      "name": "INDEPENDENT_REVIEW_FINAL_RAW.md",
+      "sha256": "75b7c4d6a9547143929b0e085b94b3ca18c767651a3065d85ab152029f044db7"
+    },
+    {
+      "root": "independent",
+      "name": "independent-final-raw-evidence-index.json",
+      "sha256": "737d92cd71624e12de8c1ce3ba08206f67f436c57265e58a04310aa234b09901"
+    }
+  ],
+  "withdrawnIntegrityClaims": [
+    "artifact-integrity.json",
+    "artifact-integrity-before-raw-final.json",
+    "earlier independent archive-based Base comparisons"
+  ],
+  "setsOverlap": true,
+  "notGitHubCI": true,
+  "childUAT": "NOT_RUN",
+  "teacherUAT": "NOT_RUN",
+  "independentReview": "PASS_WITH_DISCLOSED_BASELINE_FIXTURE_NOTE"
+}

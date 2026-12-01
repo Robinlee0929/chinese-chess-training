@@ -1,0 +1,157 @@
+{
+  "originalHead": "8ac5512f2a2bf0d4072b841db9b411dc6c25a157",
+  "base": "bec21475f82a676e96e1487f0421f3101a7e78d1",
+  "roots": {
+    "implementation": "C:/Users/Robin/AppData/Local/Temp/chess-pr30-viewport-20261201",
+    "independent": "C:/Users/Robin/AppData/Local/Temp/chess-pr30-viewport-independent-20261201"
+  },
+  "sourceHashes": {
+    "main.js": "3fef4307c089ac14c869f3d02c455396b23fcdcb221edf9c310f293238d51c5f",
+    "staging/original-3d-coach/browser-test.mjs": "efebefb2d3fcdc57b0a1356b8ecb6228ab6dcf0f79b438216a8abf27c30a7e22",
+    "staging/original-3d-coach/coach-test.mjs": "a30a096c44ea73528b6aa67d9e5e5843b36ddcede27f5e3467e250b71d9e8ff5",
+    "staging/original-3d-coach/coach-worker.mjs": "295b23ac76c72a6156399eff8aa61342d690596701329d96dbb833a089c1497e",
+    "staging/original-3d-coach/contract.mjs": "d793b6f4389ce6fa94ad56b30abb91c4007fb147ecaae3f524ca2b8b8b00cd61",
+    "staging/original-3d-coach/controller.mjs": "fb748a894fbbf5a4ef1273cc61fe0c78073ac2b8fd1b9c3710a5eef53a93681d",
+    "staging/original-3d-coach/framing.mjs": "59e7d04386908712b16e9c6d8c8fc24e36e2b567f8f1c18d9bc7d3541a6a841c",
+    "staging/original-3d-coach/negative-test.mjs": "943ab641598573efab7a9a0080e3e348c64c31437920de7caf9ac66532238eb9",
+    "staging/original-3d-coach/preview.mjs": "11c555b8e8cc52aa49a0392ff1a924390df46c3aad21a257885f7eaf6b6ab5b2",
+    "staging/original-3d-coach/test-positions.mjs": "cfd0fca34278727db41e1af07c0b2276226ee56d86371858ba3629d8ddf6b917",
+    "staging/original-3d-coach/viewport-browser-test.mjs": "10da8ba74c76fa1018892cbe952e321023539761fd7f5a2906b426b8aca7eb45"
+  },
+  "evidence": [
+    {
+      "root": "implementation",
+      "name": "DIAGNOSIS.md",
+      "sha256": "bab50a3dfea4eacd0964c3ff2febc5997a6dc3ca0643f0e39212385dca5157ee"
+    },
+    {
+      "root": "implementation",
+      "name": "base-source.json",
+      "sha256": "dab3ee0333f95deb8b148ea2e5b15b89ff462006721807de4b5ca16e7460fe3d"
+    },
+    {
+      "root": "implementation",
+      "name": "before-source.json",
+      "sha256": "7c2704937b321117ab2987c19df46316012b5b50db33dd702c880cd843590bfa"
+    },
+    {
+      "root": "implementation",
+      "name": "before-projection.json",
+      "sha256": "b2038641ca39ac7e9f83715f7e26ea4e7d5377edf3bf3dedb9b3b68e12ad342d"
+    },
+    {
+      "root": "implementation",
+      "name": "before-crop-diagnostics.json",
+      "sha256": "ee3dacb9589deb127f55e773729a4741a0521131002eaede6c9fc087f5e90f96"
+    },
+    {
+      "root": "implementation",
+      "name": "headed-window-diagnostics.json",
+      "sha256": "6b33145e84bca1937a71bd982e18cc528f987aee5be2b5384bb7fe0bbe7ccdf5"
+    },
+    {
+      "root": "implementation",
+      "name": "baseline-release.log",
+      "sha256": "d55766942c445f5d20b23a8725c238a406d0568a6984a01e6ae507de85f040dc"
+    },
+    {
+      "root": "implementation",
+      "name": "coach-release.log",
+      "sha256": "ea952e79f0457e26a3d2f965f9b1c6ca1877bc5bf5d46013d600b327ee95c58f"
+    },
+    {
+      "root": "implementation",
+      "name": "node-negative-release/results.json",
+      "sha256": "53e44d43d45db75426f5e5493fd411dc297e839f1d1e3fde48151cd3538934f5"
+    },
+    {
+      "root": "implementation",
+      "name": "coach-chrome-accepted/results.json",
+      "sha256": "24df99cd4984466d474a47066ca438927b546e5961c2cdbc24f5c28567d28ef8"
+    },
+    {
+      "root": "implementation",
+      "name": "viewport-chrome-accepted/results.json",
+      "sha256": "e5725e14dc949ef2f118d94b40d8e774561749fa940954591339710bffecf23c"
+    },
+    {
+      "root": "implementation",
+      "name": "integration-final.json",
+      "sha256": "2fc9b2a7199a9fb3b71503a5911597147ba38c40f63e6105075d0106b7581603"
+    },
+    {
+      "root": "implementation",
+      "name": "dependency-graph-git-blobs.json",
+      "sha256": "09e4ca2cdb86334dc933ec8f0b977627c9334b0da7c69aaa6920ed722350f350"
+    },
+    {
+      "root": "implementation",
+      "name": "jekyll-release.log",
+      "sha256": "ce1b79a7dcb7f822216382df4abda371a769e97c1d5ca6c9fd3eb1ceab24c2a0"
+    },
+    {
+      "root": "implementation",
+      "name": "artifact-git-blobs.json",
+      "sha256": "3bdf0179c2cc04562f1578e93602cbe7418569f1ad4a8e6a38580e11fa018a31"
+    },
+    {
+      "root": "implementation",
+      "name": "protection-before.json",
+      "sha256": "ce360de09b2062c9e03bc9384629edc7d208d6828e8bf05a995a558177a91731"
+    },
+    {
+      "root": "implementation",
+      "name": "protection-final.json",
+      "sha256": "ce360de09b2062c9e03bc9384629edc7d208d6828e8bf05a995a558177a91731"
+    },
+    {
+      "root": "implementation",
+      "name": "viewport-chrome-v1/failure.json",
+      "sha256": "356ae48ee103459b882bb909cf645460f5528030014988ddb75161489be5482f"
+    },
+    {
+      "root": "implementation",
+      "name": "viewport-chrome-v2/failure.json",
+      "sha256": "e34cee8bb75024f30d8ac3674811db8ec9f6ad3563fd4385e18ac9f73c60e03a"
+    },
+    {
+      "root": "implementation",
+      "name": "viewport-chrome-v3/failure.json",
+      "sha256": "e34cee8bb75024f30d8ac3674811db8ec9f6ad3563fd4385e18ac9f73c60e03a"
+    },
+    {
+      "root": "implementation",
+      "name": "viewport-chrome-v4/failure.json",
+      "sha256": "5e2255a3447f25a2d08a64729d8986d6c80b767ebef90007a702ae64786a08ea"
+    },
+    {
+      "root": "implementation",
+      "name": "viewport-chrome-v5/results.json",
+      "sha256": "714dc89b6e75325a4ffc9cdd8d93bbf66b12fc95c8dbeff2bce47a3e6556a265"
+    },
+    {
+      "root": "implementation",
+      "name": "viewport-chrome-final/results.json",
+      "sha256": "68265f371536b9d1f374feed2da5e5d3cd813be2f3e9092094cfbae1825d6fbc"
+    },
+    {
+      "root": "implementation",
+      "name": "viewport-chrome-release/failure.json",
+      "sha256": "5c2fb1034cfd22d046033a0e5458aac1f960ae85149502efaa6f26f2dfc90551"
+    }
+  ],
+  "independent": [
+    {
+      "root": "independent",
+      "name": "VIEWPORT_INDEPENDENT_REVIEW.md",
+      "sha256": "acc51503cca6fcc31adae960ff1d0c5d87555dcf0b905ffd8bca5fa008d37920"
+    },
+    {
+      "root": "independent",
+      "name": "VIEWPORT_INDEPENDENT_EVIDENCE_INDEX.json",
+      "sha256": "d33f5dafc93e0b3108c2a48a72fb6c407c4fea87b8b44ae0c167428b24eca330"
+    }
+  ],
+  "sourceBinding": "Final accepted Chrome and independent targeted controls match source bytes; earlier evidence retained with actual source/version and never relabeled.",
+  "noMergeOrDeployment": true
+}
