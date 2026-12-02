@@ -1,4 +1,4 @@
-import { createAsyncSavedPositionSession } from './saved-position-async-session.js?v=97484776b2';
+import { createAsyncSavedPositionSession } from './saved-position-async-session.js?v=6f3287c158';
 
 export function createSavedPositionUI({ document, window, repository, host }) {
   const el = id => document.getElementById(id);

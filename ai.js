@@ -7,7 +7,7 @@
 import {
   ROWS, COLS, RED, BLACK,
   getMoves, legalMoves, kingsFacing, kingPos, inCheck, hashBoard, repetitionVerdict,
-} from './game.js?v=97484776b2';
+} from './game.js?v=6f3287c158';
 
 const INF = 1e9;
 const MATE = 100000;
