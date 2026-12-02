@@ -27,6 +27,15 @@ Windows 可採原生 Ruby，或現有 WSL Ruby/Gem 環境；WSL 只用於建置�
 # 原生 Ruby 使用 -NativeRuby，不使用 -WslGemHome。
 ```
 
+PowerShell 也可直接啟動同一個原生 Node QA 入口；它是標準獨立入口，不需要載入 PowerShell 腳本：
+
+```powershell
+node ./tools/qa/windows-qa.mjs '<40-hex-reviewed-SHA>' 'C:/QA/run-new' 'C:/QA/owner-fallback.json' --browser-cache 'C:/QA/playwright-cache' --wsl-gem-home '/path/to/locked-gem-home'
+# 原生 Ruby 使用 --native-ruby。
+```
+
+兩種呼叫使用同一驗收程式。若 .ps1 因簽署政策不可用，可在允許執行 Node 的環境採用此原生 CLI；不以 Invoke-Expression 轉載腳本，不設定 Bypass，不修改執行政策。若原生 Node 亦被環境政策禁止，停止並交由環境管理者決定。
+
 不需要更改 PowerShell 安全政策。若使用者環境禁止執行腳本，回報 BLOCKED 交由環境管理者決定；不要自動 Set-ExecutionPolicy。入口檢查完整 SHA、乾淨來源、Owner 備援紀錄及鎖定工具；使用自己的 TEMP/TMP/Profile。移除 AI/Token 等不必要環境值，但不讀取或上傳其內容。它依序執行版本檢查、政策控制、Chromium/Firefox 非覆寫預檢、26 組、真實 Gate/故障退出、掃描封存與重新解壓。失敗非零退出；原始輸出保留，不能用重寫 PASS 補救。
 
 預檢與完整 Firefox 透過同一 factory 設定三項偏好。預檢原始協定確認 Firefox 接受設定，完整測試將每次實際 WebGL 和 Profile/Port 清理記入 browser-network.jsonl。個人 Profile、帳號及正式資料不使用。Node 測試外部 TCP 禁止，瀏覽器只准 loopback 與固定 Three.js CDN；這是程式層網路防護，不宣稱 OS 防火牆。
