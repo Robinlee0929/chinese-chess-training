@@ -1,4 +1,4 @@
-import { initialBoard, hashBoard, RED } from './game.js?v=356f6af929';
+import { initialBoard, hashBoard, RED } from './game.js?v=6a4ad6174a';
 
 const standardBoard = JSON.stringify(initialBoard());
 const standardHash = hashBoard(initialBoard());
