@@ -10,7 +10,7 @@ import {
   hasAnyLegalMove,
   hashBoard,
   repetitionVerdict,
-} from './game.js?v=356f6af929';
+} from './game.js?v=6a4ad6174a';
 
 export const GAME_RECORD_SCHEMA_VERSION = 1;
 

@@ -1,0 +1,312 @@
+{
+  "base": "bec21475f82a676e96e1487f0421f3101a7e78d1",
+  "prototype": "dcfec9da5c8940241945bebcfbfaf20229e72f85",
+  "default": "OFF",
+  "cache": "6a4ad6174a",
+  "runtime": [
+    {
+      "name": "main.js",
+      "mode": "100644",
+      "oid": "915145074af88409dde91fafdf1ae6ea60cb5116",
+      "bytes": 287433,
+      "sha256": "a7b9f5096515e7c1b6ab435a43b71edf9eb25b392d5975a3e649462c60a26cf7",
+      "currentWorktreeRawBytesMatch": true,
+      "v2RuntimeMatch": true
+    },
+    {
+      "name": "ai-coach-config.js",
+      "mode": "100644",
+      "oid": "ef0c98f3899b4cffa74e02ad4759eb60dec1e729",
+      "bytes": 208,
+      "sha256": "b2b7c053f278b39c5444b694c90af43ef1aafa9366c74d11547d6d047267bee6",
+      "currentWorktreeRawBytesMatch": true,
+      "v2RuntimeMatch": true
+    },
+    {
+      "name": "ai-coach-contract.js",
+      "mode": "100644",
+      "oid": "f06c30e11a3fb96aa128ea9068d448109f7159ab",
+      "bytes": 5279,
+      "sha256": "692984cff95863ee3e66902db37a8140bd8861bc61b1ea1343305f251665cd08",
+      "currentWorktreeRawBytesMatch": true,
+      "v2RuntimeMatch": true
+    },
+    {
+      "name": "ai-coach-controller.js",
+      "mode": "100644",
+      "oid": "04f3a949f8c92a0dc72ca201173edaaa129e5bd3",
+      "bytes": 2496,
+      "sha256": "00446b5d6b83aa8a58f7191db423b0d2ccb8266f84e5bac133ae5bc0061a6af7",
+      "currentWorktreeRawBytesMatch": true,
+      "v2RuntimeMatch": true
+    },
+    {
+      "name": "ai-coach-worker.js",
+      "mode": "100644",
+      "oid": "c5e6eac5cdc1f04caea246440e2e1c17aa9c575d",
+      "bytes": 873,
+      "sha256": "dc8e8b05f675b5a6981166af7014af9b7cbbc53eb0b99d7080bd8b1e837bb2d7",
+      "currentWorktreeRawBytesMatch": true,
+      "v2RuntimeMatch": true
+    },
+    {
+      "name": "ai-coach-ui.js",
+      "mode": "100644",
+      "oid": "a2c80c0ad17947cf54fd7e64a090d44c57cc745e",
+      "bytes": 7741,
+      "sha256": "5c1c7732b0ddde0cad5104762529f923db50e2169031768e049544148644c472",
+      "currentWorktreeRawBytesMatch": true,
+      "v2RuntimeMatch": true
+    },
+    {
+      "name": "ai-coach-framing.js",
+      "mode": "100644",
+      "oid": "6fc82eee50ab9cd80b1af504a5208b705e5c0764",
+      "bytes": 2958,
+      "sha256": "59e7d04386908712b16e9c6d8c8fc24e36e2b567f8f1c18d9bc7d3541a6a841c",
+      "currentWorktreeRawBytesMatch": true,
+      "v2RuntimeMatch": true
+    }
+  ],
+  "roots": {
+    "implementation": "C:/Users/Robin/AppData/Local/Temp/chess-u3-01c1-20261202",
+    "independent": "C:/Users/Robin/AppData/Local/Temp/chess-u3-01c1-review-20261202"
+  },
+  "evidence": [
+    {
+      "root": "implementation",
+      "name": "source-v1-manifest.json",
+      "bytes": 75381,
+      "sha256": "ec402ab2639640cba1649454312b481225f4a5a63b758c2496c6c0c17997fa3a"
+    },
+    {
+      "root": "implementation",
+      "name": "source-v2-manifest.json",
+      "bytes": 75381,
+      "sha256": "c3defcae051208fd22cd9b6bc9b0469fbf56c539940e992188d63f91bebd09d1"
+    },
+    {
+      "root": "implementation",
+      "name": "source-v3-manifest.json",
+      "bytes": 76422,
+      "sha256": "2a1e274523a4aca8847b8cdfcd903079fbfd6c02cbd83d1795e8acf1516052c5"
+    },
+    {
+      "root": "implementation",
+      "name": "source-v4-manifest.json",
+      "bytes": 76422,
+      "sha256": "5ff2b48dc1214d3e93723eb2ea8d447122b5b03e235a981402f42566dcb4783f"
+    },
+    {
+      "root": "implementation",
+      "name": "prototype-migration-before-cache.json",
+      "bytes": 3666,
+      "sha256": "1ac5c16e18e8d4fe7aa8f3a03b1bb9410a70b4b14a7e51dc8d58b22dc2e331ae"
+    },
+    {
+      "root": "implementation",
+      "name": "node-v2.json",
+      "bytes": 3711,
+      "sha256": "42e747b82c8e0424e01b8d1ed16f3c952e427732e418485b47a6ff5c4eabb272"
+    },
+    {
+      "root": "implementation",
+      "name": "baseline-v2.log",
+      "bytes": 141722,
+      "sha256": "896f728f49e9b5d82936b996a24273d17526422ed58ac5b6e32abb46dbb0646e"
+    },
+    {
+      "root": "implementation",
+      "name": "coach-v2.log",
+      "bytes": 5108,
+      "sha256": "fe0b1d3ca92a21d95de2ae38f2d02f52ace79c96eb2ac99462a25a141297bab6"
+    },
+    {
+      "root": "implementation",
+      "name": "negative-raw-v2/results.json",
+      "bytes": 12021,
+      "sha256": "fde0c10578a47344b6108762e7dbcc706debe398e2c1a8ca98d0b972f991319c"
+    },
+    {
+      "root": "implementation",
+      "name": "cache-tests-v2.log",
+      "bytes": 1332,
+      "sha256": "2dcdb572833221d0e678daa80131835234ae3e666d467a8649e76381c87f37c6"
+    },
+    {
+      "root": "implementation",
+      "name": "cache-check-v2.log",
+      "bytes": 38,
+      "sha256": "3f21ae4f51d4344547ebdabffdf29768bcb88690f8c9083f8acb41c4eb24ee6f"
+    },
+    {
+      "root": "implementation",
+      "name": "coach-chrome-v1/failure.json",
+      "bytes": 376,
+      "sha256": "63d992f39684e62320b3c93ae2665f8f9f4cd35b5fb0663303f07d392aa19db5"
+    },
+    {
+      "root": "implementation",
+      "name": "coach-chrome-v2/failure.json",
+      "bytes": 375,
+      "sha256": "fc73d6a80e3565b67612e1d3f340a46597f54333518bc9fbc70f853279b1ce78"
+    },
+    {
+      "root": "implementation",
+      "name": "coach-chrome-v3/results.json",
+      "bytes": 19299,
+      "sha256": "b86a719cd8d9356022cf83bbb2c01b8d6ade0a7d26f9aa870cb4be4d6986faad"
+    },
+    {
+      "root": "implementation",
+      "name": "coach-chrome-v4/results.json",
+      "bytes": 19299,
+      "sha256": "30afa01bcf2e88b1a642b56f807547b1c8e3ef10ff45fd3a6168248cac5edf40"
+    },
+    {
+      "root": "implementation",
+      "name": "viewport-chrome-v2/results.json",
+      "bytes": 2279404,
+      "sha256": "13d461e2cb635113dd2b7be428263fec35db2b071613279335db51d875a931e0"
+    },
+    {
+      "root": "implementation",
+      "name": "release-gate-v2/results.json",
+      "bytes": 14887,
+      "sha256": "a260112934a41673127c5261fb82a1753514afe17ab5c0df479e5a59bbe54ee8"
+    },
+    {
+      "root": "implementation",
+      "name": "release-gate-syntax-v1.log",
+      "bytes": 1888,
+      "sha256": "a9ef41ae4b995f428f2e68a6b18084ed6d4a51fce8e6c95e37ef951242c43df4"
+    },
+    {
+      "root": "implementation",
+      "name": "integration-final-failure.json",
+      "bytes": 356,
+      "sha256": "97510c2893cb27d356a993b9dc56658486d68407d059ecf7ec500b9bcc81f0f8"
+    },
+    {
+      "root": "implementation",
+      "name": "integration-v2.mjs",
+      "bytes": 4499,
+      "sha256": "ed55ca4ca10c97abca1b7eb494d3a344f8fd5d09b8dff004dbed9b8b379629e7"
+    },
+    {
+      "root": "implementation",
+      "name": "integration-diagnostic.mjs",
+      "bytes": 5368,
+      "sha256": "ed9bbdb2a200455de207026a1201eac22d37657a71646f1f04db9a11b437446a"
+    },
+    {
+      "root": "implementation",
+      "name": "integration-diagnostic-pass.json",
+      "bytes": 14047,
+      "sha256": "2fc9b2a7199a9fb3b71503a5911597147ba38c40f63e6105075d0106b7581603"
+    },
+    {
+      "root": "implementation",
+      "name": "config-static-import-p2.json",
+      "bytes": 396,
+      "sha256": "067835463a43cd6e7334d84d0fd14253bb1dfc01e4f35b1a85673da6042e2ee4"
+    },
+    {
+      "root": "implementation",
+      "name": "config-p2-404.png",
+      "bytes": 44162,
+      "sha256": "f1d9c23d7f8ae06db5afe6faf18021679d06d9b6ccfa17b522bc8b82e864ae58"
+    },
+    {
+      "root": "implementation",
+      "name": "config-p2-missing-export.png",
+      "bytes": 44162,
+      "sha256": "a102e7027cce551355824120dfb8b4dd7cbf4db684a278a555d962cdee73651b"
+    },
+    {
+      "root": "implementation",
+      "name": "artifact-gate.json",
+      "bytes": 59880,
+      "sha256": "b487f282b7c5aab20ded51e308855be2dcab1861d0c87c60e08deac853ee6c02"
+    },
+    {
+      "root": "implementation",
+      "name": "artifact-cdn-policy-failure.log",
+      "bytes": 1416,
+      "sha256": "523902e1dcc10b8055521a45e5478673861ae6eb2e193e0fcc9e3f4b77380c8e"
+    },
+    {
+      "root": "implementation",
+      "name": "jekyll-v2.log",
+      "bytes": 762,
+      "sha256": "302dc77d9efd0c8b2fd13de80fd13c34ffc2dd3480b8712028e7908103242a39"
+    },
+    {
+      "root": "implementation",
+      "name": "protection-before.json",
+      "bytes": 699817,
+      "sha256": "7e663bb6b8cce389c780fd5a813224e14ab6d8ac641e84de5627de70d56fa36f"
+    },
+    {
+      "root": "implementation",
+      "name": "protection-review.json",
+      "bytes": 699817,
+      "sha256": "7e663bb6b8cce389c780fd5a813224e14ab6d8ac641e84de5627de70d56fa36f"
+    },
+    {
+      "root": "implementation",
+      "name": "owner-preview-state.json",
+      "bytes": 970,
+      "sha256": "5dece27382b313447a1b02eecc7e413b84fde9355052af6ea1aa0fe2123b8662"
+    },
+    {
+      "root": "implementation",
+      "name": "preview-runtime-verification.json",
+      "bytes": 31795,
+      "sha256": "5f67192270c326d80aebc5800862418b66a8aace4956bfe999b651d9d7244ba1"
+    },
+    {
+      "root": "implementation",
+      "name": "owner-native-ready.png",
+      "bytes": 570958,
+      "sha256": "99aefe3d320639a975ee5164664a15ddf5198f164e8ae892d63a05a9a75d2181"
+    },
+    {
+      "root": "independent",
+      "name": "INDEPENDENT_REVIEW_FINAL.md",
+      "bytes": 10988,
+      "sha256": "b4b74852e92fea3d9605e1df074f65b389d3ca20faff6fcd15322aad9c60315a"
+    },
+    {
+      "root": "independent",
+      "name": "INDEPENDENT_EVIDENCE_INDEX.json",
+      "bytes": 16694,
+      "sha256": "68eda9aaa3e090647bd7e1eb67b0b0c2ea760dcaa6d52eb14582f2d162fc4a25"
+    },
+    {
+      "root": "independent",
+      "name": "final-source-binding.json",
+      "bytes": 3653,
+      "sha256": "183721527f1d9a400339d0c2627f412935153c2b7ed75608573af72746cf8b11"
+    },
+    {
+      "root": "independent",
+      "name": "browser-review-v2.json",
+      "bytes": 9947,
+      "sha256": "0de0c27427221c74f678d04dfd94239b767447f61ae01659cb4c73aec9df7d12"
+    },
+    {
+      "root": "independent",
+      "name": "artifact-review-v2.json",
+      "bytes": 28029,
+      "sha256": "47c1329f7855d3fe243126cde9c4a6f34e3749625d847ab2a39ee95362bd986a"
+    },
+    {
+      "root": "independent",
+      "name": "cache-release-proof.json",
+      "bytes": 1726,
+      "sha256": "90ee3238e165249e06e01869f3f147a99628f1354473428041715166f89c2723"
+    }
+  ],
+  "limits": "Overlapping test sets. Local PASS is not GitHub CI PASS. Initial timeout cause unconfirmed. Child/teacher UAT NOT_RUN. No merge/deployment/production activation."
+}
