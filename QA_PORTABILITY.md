@@ -59,4 +59,4 @@ Artifact 只准必要來源、原始 Log、結果、來源/工具/授權紀錄�
 
 PR31 回歸已內建在完整入口：ai-difficulty 執行原28個 Node案例及13個有效變異；runtime-contract 執行原三個教練腳本與 Firefox OFF/ON真Worker檢查。測試自動啟動127.0.0.1隔離Server，ON只覆寫單一config HTTP回應，所有產品檔案仍OFF且雜湊不變，毋須手改旗標/Cache。變異證據與原始輸出一併封存。Windows入口只移除已結束程序之自有TEMP空目錄，殘留檔案/程序仍FAIL；不刪個人資料。
 
-PR31 viewport 原有 3,600 次原生交點選取完整保留，因此 runtime-contract 群組總上限擴為30分鐘，內部原viewport腳本上限15分鐘；其他本機組別上限不變。每個原有等待條件、行為斷言及程序逾時負控均保留，超時仍FAIL並清理程序。
+PR31 viewport 原有 3,600 次原生交點選取完整保留。Task007 首次 Linux Hosted Run 46813045661 在 15 分鐘整組上限中止，僅跑到第3種尺寸；既有25組已通過。依實測更新有界執行預算：runtime-contract 70分鐘加5秒清理裕量、內部原viewport腳本60分鐘、Hosted Job 150分鐘；其他組別及每個原案例的等待條件、斷言與逾時負控不變。這不是產品效能標準放寬，任何未完成仍FAIL。新SHA仍須雙平台從頭重跑。
