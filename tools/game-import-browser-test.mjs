@@ -16,7 +16,7 @@ const server=createServer(async(req,res)=>{try{const pathname=new URL(req.url,'h
  const from=old&&((mixed==='old-html'&&rel==='index.html')||(mixed==='old-js'&&rel.endsWith('.js'))||(mixed==='old-worker'&&rel==='game-transfer/validation-worker.js'))?old:site;
  const file=path.resolve(from,rel);assert.ok(file.startsWith(from+path.sep)&&!rel.endsWith('.mjs'));const bytes=await readFile(file);requests.push(req.url);res.writeHead(200,{'Content-Type':({'.html':'text/html','.js':'text/javascript','.css':'text/css'})[path.extname(rel)]||'application/octet-stream','Cache-Control':'no-store'});res.end(bytes);
 }catch{res.writeHead(404);res.end();}});
-await new Promise(r=>server.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${server.address().port}${prefix}`,browser=await chromium.launch({channel:'chrome',headless:true}),watchdog=setTimeout(()=>void browser.close(),600000);
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${server.address().port}${prefix}`,browser=await chromium.launch({channel:'chrome',headless:true}),watchdog=setTimeout(()=>void browser.close(),process.env.GITHUB_ACTIONS === 'true' ? 1800000 : 600000);
 const check=async(name,fn)=>{await fn();results.push({name,status:'PASS'});console.log('PASS '+name);};
 const idle=p=>p.waitForFunction(()=>window.__chess&&!__chess.busy&&!__chess.aiThinking);
 const toolbar=async(p,id)=>{if(!await p.locator(id).isVisible())await p.locator('#btnMore').click();await p.locator(id).click();};
@@ -90,9 +90,14 @@ try{
     const pt=await a.evaluate(({r,c})=>{const x=__chess,rect=x.renderer.domElement.getBoundingClientRect(),v=x.camera.position.clone().set(c-4,0,4.5-r).project(x.camera);return {x:rect.x+(v.x+1)*rect.width/2,y:rect.y+(1-v.y)*rect.height/2};},{r,c});await a.mouse.click(pt.x,pt.y);}
    assert.deepEqual(await a.evaluate(()=>__chess.editorDraft.initialBoard),start.board);await a.locator('#btnEditorConfirm').click();await a.locator('#btnCustomPlay').click();await a.locator('#customPlayDifficulty').selectOption('experimental-b');await a.locator('#customPlayHumanSide').selectOption('black');
    const stored=await a.evaluate(()=>localStorage.getItem('chinese-chess-training:game-records:v1'));await a.locator('#customPlayForm button[type="submit"]').click();await a.waitForFunction(()=>__chess.history.length>0&&!__chess.busy&&!__chess.aiThinking);
-   const output=await exportJSON(a),document=parseGameTransfer(output.bytes).document;assert.equal(document.mode,'experimental-b');assert.deepEqual(document.initialPosition,start);assert.doesNotMatch(output.bytes.toString(),/solution|practice|attempt|Session|sessionId/);assert.equal(await a.evaluate(()=>localStorage.getItem('chinese-chess-training:game-records:v1')),stored);
+   // Mate completion schedules the terminal overlay 900ms after the board settles.
+   // Wait for its real export entry before choosing/clicking the toolbar; keep trusted clicks.
+   await a.locator('#btnGameExportEnd').waitFor({state:'visible'});
+   const output=await exportJSON(a),document=parseGameTransfer(output.bytes).document;assert.equal(document.status,'completed');assert.equal(document.mode,'experimental-b');assert.deepEqual(document.initialPosition,start);assert.doesNotMatch(output.bytes.toString(),/solution|practice|attempt|Session|sessionId/);assert.equal(await a.evaluate(()=>localStorage.getItem('chinese-chess-training:game-records:v1')),stored);
    await preview(b,output.file);await accept(b);await compareReview(b,document);await challenge(b,0,'experimental-b','red');assert.equal((await live(b)).history.length,0);
   });
+  // All producer export scenarios are finished; imported files are independent of this page.
+  await a.close();assert.equal(a.isClosed(),true);
   await check(label+' black-first and pvp imports choose any AI; selected-ply stale confirmation is rejected',async()=>{
    const document={...longGame(4,'black'),mode:'pvp',playerSide:null};await preview(b,payload(serializeGameTransfer(document)));await accept(b);await compareReview(b,validateGameTransfer(document).document);
    await b.evaluate(()=>__chess.navigateGameReview(1));await b.locator('#btnGameReviewContinue').click();const before=await live(b);await b.evaluate(()=>__chess.navigateGameReview(2));assert.equal(await b.locator('#gameReviewContinuationDialog').evaluate(d=>d.open),false);

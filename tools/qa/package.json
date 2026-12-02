@@ -1,0 +1,21 @@
+{
+  "name": "chinese-chess-owner-qa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "qa:quick": "node run.mjs quick",
+    "qa:full": "node run.mjs full",
+    "qa:browser": "node run.mjs browser",
+    "qa:negative": "node run.mjs negative",
+    "qa:gate": "node gate-cli.mjs",
+    "qa:build": "node build.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.64.1",
+    "three": "0.160.0"
+  },
+  "engines": {
+    "node": ">=22.23.2 <23"
+  }
+}

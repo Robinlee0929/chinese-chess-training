@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
+import { pointerFixture } from './tools/qa/test-harness.mjs';
 import { RED, BLACK, initialBoard, legalMoves, applyMove } from './game.js';
 import { createGameRecord, replayGameRecord } from './game-record.js';
 import { createGameReview, selectGameReviewPly } from './game-review.js';
@@ -236,6 +237,10 @@ function harness(record, ply, {
     undo() { context.normalUndoCalls++; },
     downXY: null,
   });
+  const input = pointerFixture(() => [context.appState, context.normalGameRecordSession, context.turn, context.busy, context.aiThinking]);
+  context.pointerSafety = input.safety;
+  context.renderer = { domElement: input.surface };
+  context.pointerInput = input;
   const names = [
     'appendGameReviewMeta', 'gameAnalysisTerminalLabel', 'clearGameAnalysisSelection',
     'syncGameAnalysisMoveMark', 'gameAnalysisAnnouncement', 'renderGameAnalysis',
@@ -283,8 +288,8 @@ function dispatchBoardMove(context, from, to, sourceBoard) {
   context.inputHits.push(destinationPiece
     ? { userData: { r: to.r, c: to.c, piece: structuredClone(destinationPiece) } }
     : { r: to.r, c: to.c });
-  context.dispatchBoardClick({ clientX: 10, clientY: 10 });
-  context.dispatchBoardClick({ clientX: 10, clientY: 10 });
+  context.dispatchBoardClick(context.pointerInput.tap());
+  context.dispatchBoardClick(context.pointerInput.tap());
 }
 
 function liveSnapshot(context) {
@@ -464,4 +469,18 @@ test('negative controls detect live-board assignment and normal doMove reuse', (
   normalMoveMutation.enterGameAnalysis();
   normalMoveMutation.makeGameAnalysisMove(...cycle[0]);
   assert.equal(normalMoveMutation.normalDoMoveCalls, 1);
+});
+
+// Real pointer policy must reject missing, dragged and stale lifetimes in the actual router.
+test('production router refuses unproven and dragged pointer lifetimes', () => {
+  const h=harness(repetitionRecord(),4);h.appState='NORMAL_GAME';h.aiThinking=false;h.mode='pvp';
+  h.inputHits.push({userData:{r:3,c:0,piece:structuredClone(h.board[3][0])}});
+  const before=structuredClone(h.board);
+  h.dispatchBoardClick({pointerId:1,pointerType:'mouse',detail:1,clientX:10,clientY:10});
+  assert.equal(h.inputHits.length,1,'rejection occurs before hit test');
+  h.pointerInput.emit('pointerdown');h.pointerInput.emit('pointermove',{clientX:40});h.pointerInput.emit('pointerup');
+  h.dispatchBoardClick(h.pointerInput.emit('click'));assert.equal(h.inputHits.length,1);
+  h.pointerInput.emit('pointerdown');h.pointerInput.emit('pointerup');h.turn=BLACK;
+  h.dispatchBoardClick(h.pointerInput.emit('click'));assert.equal(h.inputHits.length,1);
+  assert.deepEqual(h.board,before);assert.equal(h.normalDoMoveCalls,0);
 });

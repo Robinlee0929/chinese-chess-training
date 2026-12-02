@@ -1,0 +1,7 @@
+url: https://robinlee0929.github.io
+baseurl: /chinese-chess-training
+disable_disk_cache: true
+github:
+  source:
+    branch: main
+    path: /
