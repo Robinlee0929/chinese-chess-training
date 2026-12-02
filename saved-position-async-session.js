@@ -1,5 +1,5 @@
-import { createCustomGameRoot, createMutableCustomGamePosition, validateCustomPlayPosition } from './custom-position-play.js?v=6a4ad6174a';
-import { validateContinuationConfiguration } from './game-review-continuation.js?v=6a4ad6174a';
+import { createCustomGameRoot, createMutableCustomGamePosition, validateCustomPlayPosition } from './custom-position-play.js?v=97484776b2';
+import { validateContinuationConfiguration } from './game-review-continuation.js?v=97484776b2';
 
 export function savedPositionMessage(result = {}) {
   const code = result.code ?? result.status;

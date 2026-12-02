@@ -1,7 +1,7 @@
 import {
   GAME_REVIEW_COACH_MODEL_PROFILES,
   validateCoachRequestPayload,
-} from './game-review-coach.js?v=6a4ad6174a';
+} from './game-review-coach.js?v=97484776b2';
 
 export const B2A_BROWSER_TIMEOUT_MS = 4000;
 

@@ -1,6 +1,6 @@
-import { AI_COACH_ENABLED } from './ai-coach-config.js?v=6a4ad6174a';
-import { findBestMove } from './ai.js?v=6a4ad6174a';
-import { validateRequest } from './ai-coach-contract.js?v=6a4ad6174a';
+import { AI_COACH_ENABLED } from './ai-coach-config.js?v=97484776b2';
+import { findBestMove } from './ai.js?v=97484776b2';
+import { validateRequest } from './ai-coach-contract.js?v=97484776b2';
 self.onmessage=({data})=>{
   if (AI_COACH_ENABLED !== true) { self.postMessage('AI_COACH_DISABLED'); return; }
   let q;

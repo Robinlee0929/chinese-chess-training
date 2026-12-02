@@ -1,4 +1,4 @@
-import { deepFreeze, GAME_TRANSFER_MAX_PLIES } from './contract.js?v=6a4ad6174a';
+import { deepFreeze, GAME_TRANSFER_MAX_PLIES } from './contract.js?v=97484776b2';
 
 // Only the import controller supplies the frozen canonical Worker result.
 // Private provenance prevents forged/mutated review objects from authorizing continuation.
