@@ -1,30 +1,21 @@
-# Owner 控制的 QA 政策
+# Owner 控制的混合 QA 政策
 
-TASK_ID=CHESS-QA-INDEPENDENCE-001。此為未提交的候選政策，沒有啟用遠端發布規則。
+CHESS-QA-INDEPENDENCE-007；適用 PR #29。這是 QA 執行與證據規範，不修改正式發布核准權限。
 
-| 角色 | 責任 |
-|---|---|
-| Owner | 確認需求、風險分類、必要缺陷清單及最終發布核准。 |
-| Developer | 人類、Codex 或任何替代開發工具；維護產品與測試，提交可重現證據。 |
-| Required QA Runner | 優先既有 GitHub Actions；本基準沒有 workflow，因此提供待審草案。 |
-| Local Fallback Runner | Windows 或 WSL；必須完成相同必要套件、版本與證據核對，並由 Owner 明確核准備援使用。 |
-| Optional Independent QA Provider | Gemini 或任何其他獨立環境；未執行不單獨阻擋發布，其已發現的必要品質缺陷仍必須處理。 |
-| Evidence Reviewer | 人類或任意 AI 協助檢查客觀證據，不指定 ChatGPT。 |
+- Owner 決定必要需求、備援使用、合併與最終發布；本次僅授權 LOCAL_FALLBACK，沒有發布核准。
+- Developer 可為人類或任意開發工具。必要程式、鎖檔、測試、Gate 均在 Repository，不依賴 AI 對話或專屬工作區。
+- Linux：GitHub Hosted Ubuntu 24.04，完整 26 組。
+- Windows：Owner 明確授權的隔離 LOCAL_FALLBACK，完整 26 組；不註冊 Self-hosted Runner、不安裝服務。可使用 WSL Ruby 建置，但 Windows 瀏覽器仍在 Windows，證據必須標記 WSL_BUILD_ONLY。
+- Gemini 是 OPTIONAL_EXTERNAL_QA_PROVIDER；ChatGPT、Codex 亦為選用工具。外部報告缺席不單獨阻擋；已知必要品質缺陷仍阻擋。
 
-必要資產存放同一 Repository：既有測試、tools/qa 的 fixtures、依賴鎖、runner、Gate、負向控制。Owner 應在正常審查後將此未提交提案納入版本控制；不得將資產唯一副本留在 AI 對話或供應商環境。工具協助產出的自然語言 PASS 不作為驗收輸入。
+兩平台須同一完整 Commit SHA、乾淨來源及相同 Source Manifest，各自獨立 Run ID。原 26 組、Oracle、瀏覽器突變、故障退出與斷言不得省略。額外聯合 Gate 控制加入 gate-negative 組，測試總數可以增加，不以歷史 PASS 補足。
 
-正式驗收須綁定完整 Commit SHA、乾淨來源、來源檔案 SHA-256 清單、工具版本、Runner／OS、實際指令、Exit Code、數量、耗時及原始 Log。未提交候選測試另外記錄 manifestDigest；只能作修改提案證據，不能當成基準 Commit 的完整 PASS。
+正式 Firefox 必須明確設定 webgl.angle.force-warp=false、webgl.force-enabled=false、extensions.blocklist.enabled=true。預檢保存 Browser.enable 真實 request/ack、版本、Renderer、WebGL2 像素讀回、GL Error 及無 Context 負向控制。正式測試共用同一啟動策略，逐次記錄設定摘要、實際 WebGL 與 Profile 清理。預檢失敗停止，不強制啟用、不研究其他 Hosted Windows 圖形參數。Task006 的診斷證據永久不是正式驗收來源。
 
-所有已知缺陷寫入 `tools/qa/findings.json`；外部報告可藉 QA_FINDINGS_FILE 提供額外、已審查的結構化項目，不能覆蓋內建未解缺陷。格式為物件陣列，含 id、required、resolved、來源與證據。必要缺陷不因供應商為選用而消失。證據 Reviewer 核對完整缺陷清單，Owner 核准亦不得覆蓋其他 FAIL。
+Local Fallback 必須提供 Owner 可核對的執行授權紀錄，包含 taskId、原指示摘錄、Repository、PR、完整 SHA、sourceDigest 及範圍。kind=LOCAL_FALLBACK_EXECUTION；releaseApproval=false；graphicsOverrideAllowed=false；selfHostedRegistrationAllowed=false。它是人工授權的可審查轉錄，不是數位簽章，也不是發布核准。執行者不能自行擴張授權。Owner 核對原指示及本機操作者/環境的信任。
 
-| 風險 | 範圍 | 必要驗收 |
-|---|---|---|
-| LOW | 文字、樣式及低風險改動 | 本提案仍執行全部必要基準＋針對改動檢查。沒有減少既有 Gate。 |
-| MEDIUM | 一般 UI、操作流程、一般功能 | 全部必要基準＋流程／復原／負向控制。 |
-| HIGH | 棋規、引擎、資料保存、引導教學、核心棋盤、重大發布 | 全部必要基準＋獨立驗證證據；可用獨立明確 Oracle、WSL、CI、另一 Runner 或經記錄的人工審查，無指定 AI。 |
+Hosted 來源以實際 GitHub Run/Job、Provider Artifact digest、下載 ZIP 及完整內部雜湊核對；聯合 CLI 重新向 GitHub 驗證 metadata。本機來源沒有 GitHub 執行身分或硬體證明；以乾淨來源、執行授權、原始 Log、工具版本、程序清理及封裝重新解壓核對，仍依賴 Owner 對本機操作者的信任。不得偽造 GITHUB_ACTIONS 或聲稱 Local 為 Hosted。雜湊證明內容一致，不等於執行者身分認證。
 
-此架構變更採 HIGH。機器 Gate 對 HIGH 目前要求 tools/qa/oracle-test.mjs 的明確答案驗證，以及完整瀏覽器資料；將來採其他獨立證據格式須先修改並負向測試 Gate，不能只填文字 PASS。
+tools/qa/findings.json 的必要未解缺陷不能由選用供應商或補充報告抹除。HIGH 風險保留有限且獨立的明確棋規 Oracle；它不是全功能引擎 Oracle，範圍以 oracle-fixtures.json 為準。原 Gemini 驗證器缺少將帥照面及己方被將判定，不能替代完整必要驗收。
 
-新規則不得繞過既有必要發布核准。GitHub CI 不可用時，等價備援須完成相同 source、full 套件、瀏覽器與負向控制；工具版本與環境差異寫入證據，Owner 明確決定是否接受。quick、部分瀏覽器、BLOCKED、NOT_RUN、跳過測試都不等於完整通過。
-
-外部程式匯入程序：來源／授權確認 → SHA-256 → 靜態審查 → False PASS 檢查 → 同邏輯負向控制 → 跨環境重跑 → 去除不必要重複。未取得 GEMINI-LAB-004R-EVIDENCE.zip 前保持 PENDING，不阻擋本機自主 QA 建立。其既有棋規驗證器缺少將帥照面與己方被將，不能當完整棋規 Oracle。
+任何 FAIL、BLOCKED、NOT_RUN、缺證、過期、錯 SHA、單平台或圖形覆寫均維持 HOLD。不得修改品質標準取得 PASS。Owner 的發布核准不可覆蓋其他必要失敗。PR 保持 Draft，合併/部署需另外授權。

@@ -1,17 +1,14 @@
-import assert from 'node:assert/strict';
-import {createHash} from 'node:crypto';
-export const WARP_PREFS=Object.freeze({'webgl.angle.force-warp':true,'webgl.force-enabled':false,'extensions.blocklist.enabled':true});
+import assert from 'node:assert/strict';import{createHash}from'node:crypto';
+export const STANDARD_PREFS=Object.freeze({'webgl.angle.force-warp':false,'webgl.force-enabled':false,'extensions.blocklist.enabled':true});
 export function firefoxPolicy(options={},platform=process.platform,env=process.env){
- const scoped=platform==='win32'&&env.GITHUB_ACTIONS==='true'&&env.RUNNER_OS==='Windows'&&env.GITHUB_REPOSITORY==='Robinlee0929/chinese-chess-training'&&env.GITHUB_EVENT_NAME==='pull_request'&&env.GITHUB_REF==='refs/pull/29/merge'&&env.GITHUB_HEAD_REF==='qa/ai-independent-release-gate'&&env.QA_FIREFOX_WARP==='1';
- const opts=env.GITHUB_ACTIONS==='true'?{...options,headless:false}:{...options};
- if(scoped){
-  for(const name of ['firefoxUserPrefs','env','executablePath','ignoreDefaultArgs','proxy','ignoreHTTPSErrors'])assert(options[name]===undefined,'Unapproved Firefox option: '+name);
-  assert(!options.args?.length,'Unapproved Firefox launch arguments');
-  opts.firefoxUserPrefs={...WARP_PREFS};
- }
- const configuration={scope:scoped?'PR29_WINDOWS_HOSTED_EPHEMERAL':'UNCHANGED_DEFAULT',headless:opts.headless??true,preferences:scoped?{...WARP_PREFS}:{},graphicsBlocklistOverrideRequested:opts.firefoxUserPrefs?.['webgl.force-enabled']===true};
- const digest=createHash('sha256').update(JSON.stringify(configuration)).digest('hex');
- return{scoped,options:opts,configuration,digest};
+ for(const name of ['firefoxUserPrefs','env','executablePath','ignoreDefaultArgs','proxy','ignoreHTTPSErrors'])assert(options[name]===undefined,'Unapproved Firefox option: '+name);assert(!options.args?.length,'Unapproved Firefox launch arguments');
+ const opts={...options,headless:env.GITHUB_ACTIONS==='true'?false:options.headless??true,firefoxUserPrefs:{...STANDARD_PREFS}};
+ const configuration={scope:'STANDARD_NO_OVERRIDE',headless:opts.headless,preferences:{...STANDARD_PREFS},graphicsBlocklistOverrideRequested:false};
+ return{scoped:true,options:opts,configuration,digest:createHash('sha256').update(JSON.stringify(configuration)).digest('hex')};
+}
+export function verifyFirefoxProtocol(raw,preferences=STANDARD_PREFS){
+ const rows=raw.split(/\r?\n/).flatMap(line=>{const i=line.indexOf('{');if(i<0)return[];try{return[{line,json:JSON.parse(line.slice(i))}];}catch{return[];}});
+ const i=rows.findIndex(r=>r.json.method==='Browser.enable'&&JSON.stringify(Object.fromEntries((r.json.params?.userPrefs||[]).map(x=>[x.name,x.value])))===JSON.stringify(preferences));assert(i>=0,'Exact Firefox preference request missing');const sent=rows[i].json;assert(rows.slice(i+1).some(r=>r.line.includes('RECV')&&r.json.id===sent.id&&!r.json.error),'Firefox preference acknowledgement missing');return{preferences,request:sent,acknowledged:true,mechanism:'Browser.enable request plus matched Firefox acknowledgement'};
 }
 export function assertWebGL2(result,requireWARP=false){
  assert.equal(result.available,true,'Required WebGL2 context unavailable: '+JSON.stringify(result.creationErrors||[]));

@@ -8,9 +8,9 @@ try{
  }
  for(const[name,engine]of Object.entries({chromium,firefox})){
   const row={engine:name,status:'RUNNING'};proof.browsers.push(row);let browser;
-  try{browser=await engine.launch({headless:true});row.version=browser.version();row.headless=!(name==='firefox'&&process.env.GITHUB_ACTIONS==='true');
+  try{browser=await engine.launch({headless:true});row.version=browser.version();if(name==='firefox')assert.equal(row.version,'157.0');row.headless=!(name==='firefox'&&process.env.GITHUB_ACTIONS==='true');
    if(process.platform==='linux'&&name==='chromium'){const p=await browser.newPage();await p.goto('chrome://sandbox');const status=await p.locator('body').innerText();assert(/Layer 1 Sandbox\s+Namespace/.test(status),status);assert(/PID namespaces\s+Yes/.test(status),status);assert(/Network namespaces\s+Yes/.test(status),status);assert(/Seccomp-BPF sandbox\s+Yes/.test(status),status);row.sandboxStatus=status;await p.close();}
-   row.negativeControl=await webglUnavailableControl(browser);const page=await browser.newPage();row.webgl=await probeWebGL2(page);assertWebGL2(row.webgl,name==='firefox'&&policy.scoped);await page.close();row.status='PASS';
+   row.negativeControl=await webglUnavailableControl(browser);const page=await browser.newPage();row.webgl=await probeWebGL2(page);assertWebGL2(row.webgl);await page.close();row.status='PASS';
   }catch(error){row.status='FAIL';row.error=error.message;if(error.firefoxEvidence)row.firefoxEvidence=error.firefoxEvidence;throw error;}
   finally{if(browser)await browser.close();console.log(JSON.stringify(row));}
  }
