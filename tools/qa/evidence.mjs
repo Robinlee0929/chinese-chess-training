@@ -12,7 +12,10 @@ export function statsFromLog(text,kind){const s=Object.fromEntries([...text.matc
 export function selectedSuites(mode,out){const core=coreSuites(),browser=[['build',['tools/qa/build.mjs',path.join(out,'site')],'command'],...browserSuites(path.join(out,'site'),out)];if(mode==='full')return [...core,...browser];if(mode==='browser')return browser;const ids=mode==='negative'?['oracle','gate-negative','thinking-core']:mode==='quick'?['rules','root-core','cache-version','oracle','gate-negative','security']:[];assert(ids.length,'Unknown mode');return core.filter(x=>ids.includes(x[0]));}
 export function captureArtifacts(out,id){const roots=id==='build'?['site','site-source']:fs.existsSync(path.join(out,id))?[id]:[];return Object.fromEntries(roots.flatMap(dir=>walk(path.join(out,dir)).map(n=>dir+'/'+n)).sort().map(n=>[n,hash(fs.readFileSync(path.join(out,n)))]));}
 export function inspectEvidence(out,{expectedSource,expectedRunId,now=Date.now(),requireFull=true,sealed=true}={}){try{
- const report=json(path.join(out,'report.json')),ctx=json(path.join(out,'run-context.json')),source=json(path.join(out,'source-manifest.json'));
+ const report=json(path.join(out,'report.json'));
+ assert(!report.evidenceClass?.includes('DIAGNOSTIC')&&!report.classification?.includes('DIAGNOSTIC'),'Diagnostic evidence forbidden in formal Release Gate');
+ assert(!report.graphicsBlocklistOverride || report.graphicsBlocklistOverride==='NOT_APPLIED','Graphics blocklist override forbidden in formal Release Gate');
+ const ctx=json(path.join(out,'run-context.json')),source=json(path.join(out,'source-manifest.json'));
  assert.equal(report.schema,2);assert(/^[a-f0-9-]{36}$/.test(report.runId));assert.equal(report.runId,expectedRunId,'Unexpected/stale run ID');assert.equal(ctx.runId,report.runId);assert.equal(ctx.started,report.started);assert.equal(ctx.mode,report.mode);
  assert(expectedSource,'Current source identity required');assert(same(report.source.manifest,source));assert.equal(hash(JSON.stringify(source)),report.source.manifestDigest);
  for(const k of ['commit','manifestDigest','dirty']){assert.equal(report.source[k],expectedSource[k],'Current source mismatch: '+k);assert.equal(ctx.source[k],report.source[k],'Execution source mismatch: '+k);}
@@ -36,7 +39,7 @@ assert.equal(report.results.length,plan.length);assert.equal(new Set(report.resu
    if(id==='import-browser')assert(positives.some(x=>/Firefox imports/.test(x.name)),'Firefox import missing');
   }
  }
- for(const n of ['node-network.jsonl',...(['full','browser'].includes(report.mode)?['browser-network.jsonl']:[])]){const lines=fs.readFileSync(path.join(out,n),'utf8').trim().split(/\r?\n/);assert(lines.length&&lines[0]);for(const l of lines){const entry=JSON.parse(l);assert(entry&&typeof entry.type==='string');}}
+ for(const n of ['node-network.jsonl',...(['full','browser'].includes(report.mode)?['browser-network.jsonl']:[])]){const lines=fs.readFileSync(path.join(out,n),'utf8').trim().split(/\r?\n/);assert(lines.length&&lines[0]);for(const l of lines){const entry=JSON.parse(l);assert(entry&&typeof entry.type==='string');assert(!entry.evidenceClass?.includes('DIAGNOSTIC')&&!entry.policy?.graphicsBlocklistOverrideRequested&&entry.policy?.preferences?.['webgl.force-enabled']!==true,'Diagnostic graphics override forbidden in formal Release Gate');}}
  const actual=walk(out).filter(n=>n!=='evidence-manifest.json');assert(same([...needed].sort(),actual),'Missing or unexpected evidence files');if(sealed)assert(verifyEvidence(out),'Manifest verification failed');
  return{valid:true,errors:[],report,files:[...needed].sort()};
 }catch(e){return{valid:false,errors:[e.message]};}}

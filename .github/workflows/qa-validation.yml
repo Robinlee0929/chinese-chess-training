@@ -1,34 +1,36 @@
-name: QA independence (validation only)
+name: QA graphics diagnostic only (task006)
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened]
+    types: [synchronize]
 permissions:
   contents: read
 concurrency:
   group: qa-independence-${{ github.event.pull_request.number }}
   cancel-in-progress: false
 jobs:
-  qa:
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/ai-independent-release-gate' && github.event.pull_request.number == 29
-    name: QA (${{ matrix.os }})
+  diagnostic:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/ai-independent-release-gate' && github.event.pull_request.number == 29 && github.run_attempt == 1
+    name: Diagnostic ${{ matrix.scenario }} (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2022]
+        include:
+          - os: windows-2022
+            scenario: A
+          - os: windows-2025
+            scenario: B
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 90
+    timeout-minutes: 15
     defaults:
       run:
         shell: bash
     env:
       QA_EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
-      QA_RISK: HIGH
-      BUNDLE_FROZEN: 'true'
-      QA_NATIVE_RUBY: '1'
-      QA_FIREFOX_WARP: ${{ matrix.os == 'windows-2022' && '1' || '0' }}
+      QA_DIAGNOSTIC_SCENARIO: ${{ matrix.scenario }}
+      QA_DIAGNOSTIC_RUNNER: ${{ matrix.os }}
     steps:
-      - name: Preserve exact committed file bytes
+      - name: Preserve exact committed bytes
         run: |
           git config --global core.autocrlf false
           git config --global core.eol lf
@@ -40,68 +42,31 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22.23.2'
-      - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1
-        with:
-          ruby-version: '3.2.3'
-          bundler: '2.4.19'
-      - name: Initialize isolated paths
+      - name: Isolated diagnostic paths
         env:
           QA_RUNNER_TEMP: ${{ runner.temp }}
         run: |
-          node --input-type=module -e "import fs from 'node:fs'; import path from 'node:path'; for(const [k,n] of Object.entries({QA_OUTPUT:'qa-full',QA_ARTIFACT:'qa-upload',QA_CONTROL_OUTPUT:'qa-controls',BUNDLE_PATH:'qa-gems'}))fs.appendFileSync(process.env.GITHUB_ENV,k+'='+path.join(process.env.QA_RUNNER_TEMP,n).replaceAll(String.fromCharCode(92),'/')+'\n');"
-      - name: Install locked Node dependencies
-        run: npm ci --prefix tools/qa
-      - name: Install required browsers
-        working-directory: tools/qa
-        run: npx playwright install --with-deps chromium firefox
-      - name: Install locked Ruby dependencies
-        run: bundle install --gemfile tools/qa/Gemfile
-      - name: Select browser under existing operating-system policy
+          node --input-type=module -e "import fs from 'node:fs';import path from 'node:path';const dir=path.join(process.env.QA_RUNNER_TEMP,'graphics-diagnostic');fs.mkdirSync(dir);for(const [k,v]of Object.entries({QA_DIAGNOSTIC_OUTPUT:dir,QA_DIAGNOSTIC_UPLOAD:dir+'-upload',QA_NETWORK_LOG:path.join(dir,'node-network.jsonl'),QA_BROWSER_NETWORK_LOG:path.join(dir,'browser-network.jsonl')}))fs.appendFileSync(process.env.GITHUB_ENV,k+'='+v.replaceAll(String.fromCharCode(92),'/')+'\n');"
+      - name: Install same locked Firefox
         run: |
-          if [ "$RUNNER_OS" = "Linux" ]; then
-            CHROME_PATH=/opt/google/chrome/chrome
-            test -x "$CHROME_PATH"
-          else
-            CHROME_PATH="$(cd tools/qa && node --input-type=module -e "import {chromium} from 'playwright'; console.log(chromium.executablePath())")"
-          fi
-          printf 'CHROME_PATH=%s\n' "$CHROME_PATH" >> "$GITHUB_ENV"
-      - name: Validate graphics policy and negative controls
-        run: node --test tools/qa/firefox-policy-test.mjs | tee "$QA_CONTROL_OUTPUT-graphics-controls.log"
-      - name: Check sandboxed browser launch
+          npm ci --prefix tools/qa
+          cd tools/qa
+          npx playwright install firefox
+      - name: Preserve policy controls and prove diagnostic PASS cannot become formal PASS
+        run: node --test tools/qa/firefox-policy-test.mjs tools/qa/diagnostic-gate-test.mjs tools/qa/evidence-test.mjs | tee "$QA_DIAGNOSTIC_OUTPUT/controls.log"
+      - name: One effective preflight only
         env:
           DEBUG: pw:browser,pw:protocol
-        run: |
-          if [ "$RUNNER_OS" = "Linux" ]; then
-            xvfb-run --auto-servernum --server-args="-screen 0 1920x1200x24 -nolisten tcp" node tools/qa/ci/browser-preflight.mjs 2>&1 | tee "$QA_CONTROL_OUTPUT-browser-preflight.log"
-          else
-            node tools/qa/ci/browser-preflight.mjs 2>&1 | tee "$QA_CONTROL_OUTPUT-browser-preflight.log"
-          fi
-      - name: Run all 26 required suites
-        env:
-          DEBUG: pw:browser
-        run: |
-          if [ "$RUNNER_OS" = "Linux" ]; then
-            xvfb-run --auto-servernum --server-args="-screen 0 1920x1200x24 -nolisten tcp" node tools/qa/run.mjs full
-          else
-            node tools/qa/run.mjs full
-          fi
-      - name: Verify real Gate, fault exit and AI network evidence
-        run: node tools/qa/ci/verify-run.mjs
-      - name: Validate and archive complete evidence
+        run: node --import ./tools/qa/no-ai-network.mjs tools/qa/ci/graphics-diagnostic.mjs 2>&1 | tee "$QA_DIAGNOSTIC_OUTPUT/preflight.log"
+      - name: Verify effective preferences and formal Gate rejection; seal diagnostic evidence
         if: always()
-        run: |
-          RUN_ID="$(node --input-type=module -e "import fs from 'node:fs'; console.log(JSON.parse(fs.readFileSync(process.env.QA_OUTPUT+'/report.json')).runId)")"
-          node tools/qa/artifact.mjs "$QA_OUTPUT" "$QA_ARTIFACT" --run-id "$RUN_ID"
-          node tools/qa/ci/verify-run.mjs --archive-controls
-      - name: Preserve raw diagnostics separately from valid evidence
-        if: always()
-        run: node tools/qa/ci/verify-run.mjs --diagnostics
+        run: node tools/qa/ci/graphics-diagnostic.mjs --archive
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
-          name: qa-${{ matrix.os }}-${{ github.event.pull_request.head.sha }}
+          name: diagnostic-${{ matrix.scenario }}-${{ matrix.os }}-${{ github.event.pull_request.head.sha }}
           path: |
-            ${{ runner.temp }}/qa-upload/*.tar.gz
-            ${{ runner.temp }}/qa-upload/*.sha256
+            ${{ runner.temp }}/graphics-diagnostic-upload/*.tar.gz
+            ${{ runner.temp }}/graphics-diagnostic-upload/*.sha256
           if-no-files-found: error
-# Validation only. No deployment permissions, secrets, environment, or deployment steps.
+# Not a Release Gate. No deployment, secrets, GPU runner or security-policy changes.

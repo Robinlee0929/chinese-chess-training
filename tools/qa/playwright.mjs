@@ -16,4 +16,4 @@ export const firefox={...realFirefox,launch:async options=>{
   proof.status='PASS';audit({type:'launch',engine:'firefox',headless:false,...proof});const result=await instrument(browser),originalClose=browser.close.bind(browser);browser={close:originalClose};result.close=close;return result;
  }catch(error){proof.status='FAIL';proof.error=error.message;try{await close();}catch(cleanup){proof.cleanupError=cleanup.message;}audit({type:'launch-failed',engine:'firefox',...proof});error.firefoxEvidence=proof;throw error;}
 }};
-export {webkit};
+export {webkit, instrument as instrumentBrowser};
