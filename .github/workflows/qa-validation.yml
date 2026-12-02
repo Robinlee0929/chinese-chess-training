@@ -75,6 +75,8 @@ jobs:
           else
             node tools/qa/ci/browser-preflight.mjs 2>&1 | tee "$QA_CONTROL_OUTPUT-browser-preflight.log"
           fi
+      - name: Verify actual Firefox settings before full QA
+        run: node tools/qa/ci/browser-preflight.mjs --verify
       - name: Record actual tool versions
         run: node tools/qa/platform-bundle.mjs --tools
       - name: Run all 26 required suites

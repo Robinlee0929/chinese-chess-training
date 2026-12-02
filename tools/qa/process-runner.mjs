@@ -3,10 +3,10 @@ import {spawn,spawnSync} from 'node:child_process';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function processInfo(pid){try{const s=fs.readFileSync('/proc/'+pid+'/stat','utf8');const fields=s.slice(s.lastIndexOf(')')+2).split(' ');return{pid:+pid,state:fields[0],parent:+fields[1],group:+fields[2],start:fields[19]};}catch{return null;}}
 export function linuxGroup(group){if(process.platform!=='linux')return[];return fs.readdirSync('/proc').filter(n=>/^\d+$/.test(n)).map(processInfo).filter(p=>p?.group===group&&p.state!=='Z'&&p.state!=='X');}
-export async function runProcess(command,args,{cwd,env=process.env,timeoutMs=600000,graceMs=1000,killWaitMs=2000,onData=()=>{}}={}){
+export async function runProcess(command,args,{cwd,env=process.env,timeoutMs=600000,graceMs=1000,killWaitMs=2000,onData=()=>{},onSpawn=()=>{}}={}){
  const linux=process.platform==='linux',started=Date.now();let code=null,signal=null,closed=false,error=null,timedOut=false;const observed=new Map();
  const child=spawn(command,args,{cwd,env,windowsHide:true,detached:linux,stdio:['ignore','pipe','pipe']});
- child.on('error',e=>{error=e.message;});child.on('close',(c,s)=>{code=c;signal=s;closed=true;});for(const stream of[child.stdout,child.stderr])stream?.on('data',onData);
+ onSpawn(child.pid);child.on('error',e=>{error=e.message;});child.on('close',(c,s)=>{code=c;signal=s;closed=true;});for(const stream of[child.stdout,child.stderr])stream?.on('data',onData);
  const collect=()=>{if(linux&&child.pid){for(const p of linuxGroup(child.pid))observed.set(p.pid,p);for(const name of fs.readdirSync('/proc').filter(n=>/^\d+$/.test(n))){const p=processInfo(name);if(p&&observed.has(p.parent))observed.set(p.pid,p);}}};
  const alive=()=>linux?[...observed.values()].map(p=>{const q=processInfo(p.pid);return q?.start===p.start&&!['Z','X'].includes(q.state)?q:null;}).filter(Boolean):[];
  while(!closed&&Date.now()-started<timeoutMs){collect();await sleep(25);}collect();timedOut=!closed;
