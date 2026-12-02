@@ -1,5 +1,5 @@
-import { createCustomGameRoot, createMutableCustomGamePosition, validateCustomPlayPosition } from './custom-position-play.js?v=356f6af929';
-import { customPositionErrorMessage } from './custom-position-coordinator.js?v=356f6af929';
+import { createCustomGameRoot, createMutableCustomGamePosition, validateCustomPlayPosition } from './custom-position-play.js?v=6a4ad6174a';
+import { customPositionErrorMessage } from './custom-position-coordinator.js?v=6a4ad6174a';
 
 // One dialog owns one operation generation and one originating game/editor.
 // Host callbacks keep the existing game/renderer lifecycle in main.js.
