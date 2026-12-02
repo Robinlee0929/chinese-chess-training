@@ -19,3 +19,5 @@ Hosted 來源以實際 GitHub Run/Job、Provider Artifact digest、下載 ZIP �
 tools/qa/findings.json 的必要未解缺陷不能由選用供應商或補充報告抹除。HIGH 風險保留有限且獨立的明確棋規 Oracle；它不是全功能引擎 Oracle，範圍以 oracle-fixtures.json 為準。原 Gemini 驗證器缺少將帥照面及己方被將判定，不能替代完整必要驗收。
 
 任何 FAIL、BLOCKED、NOT_RUN、缺證、過期、錯 SHA、單平台或圖形覆寫均維持 HOLD。不得修改品質標準取得 PASS。Owner 的發布核准不可覆蓋其他必要失敗。PR 保持 Draft，合併/部署需另外授權。
+
+Owner 後續明確核准整合 PR31 的 b59944ea833cac8b5889d82ed7f8e96764ab3fb2；若 main 再變、衝突無法安全處理或需要修改產品邏輯，停止回報。所有 PR31 新增回歸為必要測試，外部 AI 選用不會豁免教練產品的品質驗收。

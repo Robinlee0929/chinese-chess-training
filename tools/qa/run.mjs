@@ -13,7 +13,8 @@ report.findings=[...knownFindings,...supplemental];if(new Set(report.findings.ma
 
 async function run(id,args,kind='tap'){
  const begin=new Date(),t=performance.now(),logFile=path.join(out,id+'.log'),log=fs.createWriteStream(logFile,{flags:'wx'});let text='',timedOut=false,error=null;
- const timeoutMs=process.env.GITHUB_ACTIONS==='true'&&kind==='browser'?1805000:600000;
+ // PR31 adds 3,600 native selections and original coach mutations to this existing suite.
+ const timeoutMs=id==='runtime-contract'?1805000:process.env.GITHUB_ACTIONS==='true'&&kind==='browser'?1805000:600000;
  console.log(JSON.stringify({suiteStart:id,timeoutMs,started:begin.toISOString()}));
  const execution=await runProcess(process.execPath,args,{cwd:root,env,timeoutMs,onData:b=>{text+=b;log.write(b);if(kind==='browser'&&process.env.GITHUB_ACTIONS==='true')process.stdout.write(b);}});const {exitCode}=execution;timedOut=execution.timedOut;error=execution.error;await new Promise(r=>log.end(r));
  const stats=statsFromLog(text,kind);

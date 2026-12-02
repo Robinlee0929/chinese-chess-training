@@ -13,3 +13,5 @@ Windows：執行 tools/qa/run-windows-qa.ps1，附Owner執行授權；證據標�
 已知限制：Windows2022 WARP僅圖形覆寫診斷成功，Windows2025標準預檢失敗；停止Hosted Windows圖形研究。Task006所有證據保留，不作正式PASS。Local來源需要Owner信任操作者；GitHub來源以服務metadata核對。有限Oracle不是完整棋規引擎。外部AI報告為選用，已知必要缺陷仍阻擋。
 
 一般開發者、人類或替代AI皆使用相同Repository、鎖檔與入口，不需要人工傳ZIP才能執行平常測試。正式結果只採當次新SHA證據；本文件與歷史報告都不能補足未執行項目。
+
+本候選基準更新依 Owner 後續授權為 b59944ea833cac8b5889d82ed7f8e96764ab3fb2。須附 MAIN_INTEGRATION_VERIFICATION、69檔保留證據、PR31回歸與新舊案例對照。舊基準 df2b02d39ae12291e6b513408aadee4ebd7f4c8f 的26組PASS/入口清理FAIL僅歷史證據，不能補新SHA。產品Coach預設OFF/Cache6a4ad6174a保持新main內容，ON只本機合成。

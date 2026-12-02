@@ -22,3 +22,5 @@ Task006/007：診斷分類、圖形覆寫及 runtime 強制偏好被正式 Gate 
 聯合 X01 正向與 X02–X16 負向控制共用 assessPair，以子程序確認 Exit0/1。合成 fixture 明確標記為契約單元測試，不能充當產品證據；正式 CLI 另直接向GitHub驗證下載來源。
 
 本次允許轉錄 Owner 的 LOCAL_FALLBACK_EXECUTION 授權，禁止自行建立 Owner 最終發布核准。先前 gate-cli 的 Owner 核准格式仍由 Owner 自行控制，不能以 fallback authorization 代用。PR29保持Draft；品質通過只提出合併審查建議，不自行Merge/Deploy/Push main/變更Branch Protection。
+
+PR31 新增必要證據：runtime-contract/production-coach/summary.json；原Chrome三組全部完成、至少59個原正向/20個有效負控，加Firefox至少2個OFF/ON真Worker案例。正式Gate檢查來源雜湊、實際執行、無缺漏/無負控存活；E15–E18透過重綁雜湊後的失敗證據證明不能只靠舊56個棋盤CASE放行。Node28與13變異納入ai-difficulty，保留全部原測試。

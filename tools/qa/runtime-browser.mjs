@@ -1,3 +1,4 @@
+import {productionCoachRegression} from './production-coach-browser.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import fs from 'node:fs/promises';
@@ -5,7 +6,7 @@ import path from 'node:path';
 import {chromium,firefox} from './playwright.mjs';
 import {waitForSettledBoard} from './browser-ready.mjs';
 const site=path.resolve(process.argv[2]),out=path.resolve(process.argv[3]);await fs.mkdir(out,{recursive:false});
-const results=[],errors=[],warnings=[],networkErrors=[],httpErrors=[],workerEvidence=[];
+const negative=[];const results=[],errors=[],warnings=[],networkErrors=[],httpErrors=[],workerEvidence=[];
 const prefix='/chinese-chess-training/';
 const server=createServer(async(req,res)=>{try{const u=new URL(req.url,'http://localhost');if(u.pathname==='/favicon.ico'){res.writeHead(204);res.end();return;}assert(u.pathname.startsWith(prefix));const p=path.resolve(site,u.pathname.slice(prefix.length)||'index.html');assert(p.startsWith(site+path.sep));res.writeHead(200,{'Content-Type':({'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.jpg':'image/jpeg'})[path.extname(p)]||'application/octet-stream','Cache-Control':'no-store'});res.end(await fs.readFile(p));}catch{res.writeHead(404);res.end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${server.address().port}${prefix}`;
@@ -37,4 +38,5 @@ if(width===1440)for(const level of['easy','medium','hard'])await check('real Wor
 await p.screenshot({path:path.join(out,label+'.png')});
 }catch(e){results.push({name:label,engine,status:'FAIL',error:e.stack,state:await state(p).catch(()=>null),workers:await p.evaluate(()=>qaWorkers).catch(()=>null)});await p.screenshot({path:path.join(out,label+'-failure.png')}).catch(()=>{});}finally{await ctx.close();}}
 }finally{await browser.close();}}
-}finally{await new Promise(r=>server.close(r));const status=results.some(r=>r.status!=='PASS')||errors.length||networkErrors.length||httpErrors.length?'FAIL':'PASS';await fs.writeFile(path.join(out,'result.json'),JSON.stringify({status,results,errors,warnings,networkErrors,httpErrors,workerEvidence,settlingEvidence,oracle:'explicit standard board, coordinate replay and enumerated opening replies'},null,2));console.log(JSON.stringify({status,checks:results.length,failures:results.filter(r=>r.status!=='PASS')}));process.exitCode=status==='PASS'?0:1;}
+try{const coach=await productionCoachRegression({site,out,offURL:url});results.push(...coach.cases);negative.push(...coach.negative);}catch(e){results.push({name:'PR31 production coach regression',engine:'both',status:'FAIL',error:e.stack});}
+}finally{await new Promise(r=>server.close(r));const status=results.some(r=>r.status!=='PASS')||errors.length||networkErrors.length||httpErrors.length?'FAIL':'PASS';await fs.writeFile(path.join(out,'result.json'),JSON.stringify({status,results,negative,errors,warnings,networkErrors,httpErrors,workerEvidence,settlingEvidence,oracle:'explicit standard board, coordinate replay and enumerated opening replies'},null,2));console.log(JSON.stringify({status,checks:results.length,failures:results.filter(r=>r.status!=='PASS')}));process.exitCode=status==='PASS'?0:1;}
