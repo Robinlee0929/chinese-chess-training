@@ -105,6 +105,7 @@ async function serve(site, list) {
 try {
   const on = out + '/source-on', off = out + '/source-off';
   const tree = exportBlobs(on);
+  const immutableSource = manifest(on);
   write('source-manifest.json', { sha, tree });
   for (const expected of approved.runtime) {
     const actual = tree.find(r => r.name === expected.name);
@@ -120,6 +121,7 @@ try {
   assert.equal(negatives.status, 'PASS');
   assert.equal(negatives.negative.length, 13);
   assert(negatives.negative.every(r => r.importSucceeded && r.initializationSucceeded && r.detected));
+  assert.deepEqual(manifest(on), immutableSource, 'NODE_TEST_CHANGED_SOURCE');
   const before = manifest(on);
   await command('cache-readonly', process.execPath, ['tools/bump-cache.mjs', '--check'], on);
   assert.deepEqual(manifest(on), before, 'READONLY_CHECK_CHANGED_BYTES');
@@ -152,7 +154,9 @@ try {
     ['viewport-chrome', 'viewport-browser-test.mjs', [onURL], 14, 8],
     ['off-on-chrome', 'release-gate-browser-test.mjs', [offURL, onURL], 11, 5]
   ]) {
-    await command(name, process.execPath, ['staging/production-ai-coach/' + script, ...urls, out + '/' + name], on);
+    const args = ['staging/production-ai-coach/' + script, ...urls, out + '/' + name];
+    if (name === 'coach-chrome') args.push(offURL); // Existing suite requires ON, output, OFF.
+    await command(name, process.execPath, args, on);
     const result = JSON.parse(fs.readFileSync(out + '/' + name + '/results.json'));
     assert.equal(result.status, 'PASS');
     assert.equal((result.positive || result.results).length, expectedPositive);
@@ -160,7 +164,7 @@ try {
     assert(result.negative.every(r => r.detected &&
       (name === 'viewport-chrome' ? r.initialized && r.imported : r.initializationSucceeded && r.importSucceeded)));
   }
-  assert.deepEqual(manifest(on), before, 'TEST_CHANGED_SOURCE');
+  assert.deepEqual(manifest(on), immutableSource, 'TEST_CHANGED_SOURCE');
   write('RESULT.json', { status: 'PASS', sha, base: process.env.QA_BASE_SHA, cache: approved.cache, offCache: '30d455397b', runtimeUnchanged: true,
     overlappingSuitesNotSummed: true, artifact: 80, runtime: 76,
     deployment: 'NOT_AUTHORIZED', rows });
