@@ -1,0 +1,1506 @@
+{
+  "schemaVersion": 1,
+  "authority": "C2_STATUS.md",
+  "documentationBaseCommit": "1752a449b33bffa04f24679efe2c6f9909fcf296",
+  "documentationCommitBinding": {
+    "method": "Current PR32 HEAD plus external SOURCE_BINDING.json; no self-referential commit hash embedded",
+    "externalPath": "C:/Users/Robin/AppData/Local/Temp/chess-pr32-doc-remediation-20261204/SOURCE_BINDING.json",
+    "independentReview": "C:/Users/Robin/AppData/Local/Temp/chess-pr32-doc-remediation-20261204/INDEPENDENT_DOCUMENTATION_REVIEW.md"
+  },
+  "publishedProduction": {
+    "commit": "b59944ea833cac8b5889d82ed7f8e96764ab3fb2",
+    "enabled": false,
+    "cache": "6a4ad6174a",
+    "release": "PR31 OFF-only already published"
+  },
+  "candidateRuntime": {
+    "sourceCommit": "1752a449b33bffa04f24679efe2c6f9909fcf296",
+    "tree": "7407c53f8d83b391fb55ae9a88a986de50d49192",
+    "enabled": true,
+    "cache": "6f3287c158",
+    "artifactFiles": 80,
+    "runtimeFiles": 76,
+    "productionPublished": false
+  },
+  "isolatedOffControl": {
+    "derivedFrom": "1752a449b33bffa04f24679efe2c6f9909fcf296",
+    "commit": null,
+    "enabled": false,
+    "cache": "30d455397b",
+    "artifactFiles": 80,
+    "runtimeFiles": 76,
+    "published": false,
+    "serverOverlay": false
+  },
+  "documentationOnly": {
+    "productTestsRerun": false,
+    "jekyllRebuilt": false,
+    "productLogicChanged": false,
+    "cacheChanged": false,
+    "historicalEvidenceRewritten": false,
+    "indexSelfHash": "Stored externally after commit to avoid recursion"
+  },
+  "currentDocuments": [
+    {
+      "name": "staging/production-ai-coach/DESIGN.md",
+      "bytes": 7093,
+      "gitBlobOID": "52c39e977032e64b7d8b88a93d2f7046ea5abf73",
+      "sha256": "c6ccf83554281cf6bbdf11171411b69f4a330504b8adbc1f2d3db4609eae428a"
+    },
+    {
+      "name": "staging/production-ai-coach/OWNER_UAT.md",
+      "bytes": 5107,
+      "gitBlobOID": "2c1566ea228ec170fb8d423353418077f9b211de",
+      "sha256": "63c7f96c23946b1879ddad5339d325974018fa73b621073682849729ea91dd5d"
+    },
+    {
+      "name": "staging/production-ai-coach/RELEASE_PLAN.md",
+      "bytes": 6406,
+      "gitBlobOID": "b7b71567c02a0067a896477548655dc72c3faa57",
+      "sha256": "c41a86d979661b0d387ce5dadee5a5ec4ba9cc50bb348a09437c6dcf860c0cec"
+    },
+    {
+      "name": "staging/production-ai-coach/C2_STATUS.md",
+      "bytes": 6823,
+      "gitBlobOID": "18f7001d67fa47f845e8778cc673904e512a3132",
+      "sha256": "efcb335ec20b9cb1d21bfa1841300d2884f5966904e6407516f32ee54282c396"
+    }
+  ],
+  "historicalC1": [
+    {
+      "name": "staging/production-ai-coach/TEST_REPORT.md",
+      "sourceCommit": "1752a449b33bffa04f24679efe2c6f9909fcf296",
+      "alsoIdenticalAt": "b59944ea833cac8b5889d82ed7f8e96764ab3fb2",
+      "gitBlobOID": "121c9a387c7096ea9a757937c8bcd1a3996e979d",
+      "bytes": 10276,
+      "sha256": "3b2a15e683978d3bf12589f8cd63f3f9e38bf8303bb9b5b560e3a66ba66adc9e",
+      "scope": "C-1 historical evidence; original SHA, flags, failures and conclusions unchanged"
+    },
+    {
+      "name": "staging/production-ai-coach/INDEPENDENT_REVIEW.md",
+      "sourceCommit": "1752a449b33bffa04f24679efe2c6f9909fcf296",
+      "alsoIdenticalAt": "b59944ea833cac8b5889d82ed7f8e96764ab3fb2",
+      "gitBlobOID": "87f74c21f7731a0628dbea1c9988e27177b60e2b",
+      "bytes": 10988,
+      "sha256": "b4b74852e92fea3d9605e1df074f65b389d3ca20faff6fcd15322aad9c60315a",
+      "scope": "C-1 historical evidence; original SHA, flags, failures and conclusions unchanged"
+    },
+    {
+      "name": "staging/production-ai-coach/EVIDENCE_INDEX.json",
+      "sourceCommit": "1752a449b33bffa04f24679efe2c6f9909fcf296",
+      "alsoIdenticalAt": "b59944ea833cac8b5889d82ed7f8e96764ab3fb2",
+      "gitBlobOID": "486fd7268361674123d5bd7b212c89c6e5014202",
+      "bytes": 10169,
+      "sha256": "ab0fc6341ad3cb5d2e8b3744f9f65a054e9f56e5fc3bbb1024468fb9c573d24e",
+      "scope": "C-1 historical evidence; original SHA, flags, failures and conclusions unchanged"
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "C2R original index",
+      "path": "C:/Users/Robin/AppData/Local/Temp/chess-u3-01c2r-20261202/EVIDENCE_INDEX.json",
+      "bytes": 227763,
+      "sha256": "189edeb47af352a4480d6467f501d1e2b375cfa7723b82ed482ec6a082e9e1b4",
+      "runtimeSourceCommit": "1752a449b33bffa04f24679efe2c6f9909fcf296",
+      "originalOutcome": "BLOCKED at original first Chrome connection failure",
+      "availability": "Owner-local external evidence, not uploaded GitHub attachments"
+    },
+    {
+      "kind": "DIAG-01 original index",
+      "path": "C:/Users/Robin/AppData/Local/Temp/chess-u3-01c2r-diag-20261203/EVIDENCE_INDEX.json",
+      "bytes": 26493,
+      "sha256": "5a5c1574524d857ce36afc25d68146e253b1a0e3ebee9bfcf64cf45729f8c0ee",
+      "runtimeSourceCommit": "1752a449b33bffa04f24679efe2c6f9909fcf296",
+      "originalOutcome": "BLOCKED at original Worker context2 resource failure",
+      "availability": "Owner-local external evidence, not uploaded GitHub attachments"
+    },
+    {
+      "kind": "DIAG-02 original index",
+      "path": "C:/Users/Robin/AppData/Local/Temp/chess-u3-01c2r-diag02-20261203/EVIDENCE_INDEX.json",
+      "bytes": 10705,
+      "sha256": "f5001bed3d47ff5410ddd167a6fa9bb2fbc7a3353aa907b6b818a430bb462821",
+      "runtimeSourceCommit": "1752a449b33bffa04f24679efe2c6f9909fcf296",
+      "originalOutcome": "Draft technical gate complete with historical notes",
+      "availability": "Owner-local external evidence, not uploaded GitHub attachments"
+    },
+    {
+      "kind": "Node executions",
+      "path": "C:/Users/Robin/AppData/Local/Temp/chess-u3-01c2r-20261202/tests/node-results.json",
+      "bytes": 3557,
+      "sha256": "095c7225f03ea4a92aa0e75bf3f938e0bc88b6b625fda8ad8111549e0fa42f91",
+      "runtimeSourceCommit": "1752a449b33bffa04f24679efe2c6f9909fcf296",
+      "originalOutcome": "667 baseline,28 coach,16 cache; tests not rerun for docs",
+      "availability": "Owner-local external evidence, not uploaded GitHub attachments"
+    },
+    {
+      "kind": "Cache controls",
+      "path": "C:/Users/Robin/AppData/Local/Temp/chess-u3-01c2r-20261202/tests/cache-negative-frozen.json",
+      "bytes": 1580,
+      "sha256": "c6d9bb7cc37911ec41ef38e05fabf9fa4a2584290da0a1e7e55ad8f42c710471",
+      "runtimeSourceCommit": "1752a449b33bffa04f24679efe2c6f9909fcf296",
+      "originalOutcome": "3 behavioral controls",
+      "availability": "Owner-local external evidence, not uploaded GitHub attachments"
+    },
+    {
+      "kind": "Chrome progress",
+      "path": "C:/Users/Robin/AppData/Local/Temp/chess-u3-01c2r-diag-20261203/tests/chrome-progress.json",
+      "bytes": 1702,
+      "sha256": "8d88b48d2f47dc3e6e59a357d5cf06cd1ca0f65e0f1dbd44bd0cf3a91f9c5d81",
+      "runtimeSourceCommit": "1752a449b33bffa04f24679efe2c6f9909fcf296",
+      "originalOutcome": "34/14/11 and associated controls",
+      "availability": "Owner-local external evidence, not uploaded GitHub attachments"
+    },
+    {
+      "kind": "Worker supplement",
+      "path": "C:/Users/Robin/AppData/Local/Temp/chess-u3-01c2r-diag02-20261203/WORKER_GATE_V2.json",
+      "bytes": 575,
+      "sha256": "7fa390d1693b97026c4a7647883544011b50ab27b8a29026c5d8dc264d065987",
+      "runtimeSourceCommit": "1752a449b33bffa04f24679efe2c6f9909fcf296",
+      "originalOutcome": "9/9 actual execution",
+      "availability": "Owner-local external evidence, not uploaded GitHub attachments"
+    },
+    {
+      "kind": "Independent technical review",
+      "path": "C:/Users/Robin/AppData/Local/Temp/chess-u3-01c2r-diag02-20261203/reports/INDEPENDENT_DIAG02_REVIEW.md",
+      "bytes": 13431,
+      "sha256": "645a2a961cbcc9e56c936fa51eae324789059ee7ea459a28a6cf73c38794e3d3",
+      "runtimeSourceCommit": "1752a449b33bffa04f24679efe2c6f9909fcf296",
+      "originalOutcome": "PASS_WITH_HISTORICAL_ENVIRONMENT_NOTES",
+      "availability": "Owner-local external evidence, not uploaded GitHub attachments"
+    },
+    {
+      "kind": "Automated A-F report",
+      "path": "C:/Users/Robin/AppData/Local/Temp/chess-pr32-automated-uat-20261204/AUTOMATED_UAT_REPORT.md",
+      "bytes": 12422,
+      "sha256": "068280fa87251dc1800dba8b74a815200d94744795cb0a2b9c37d330e2d4eb8f",
+      "runtimeSourceCommit": "1752a449b33bffa04f24679efe2c6f9909fcf296",
+      "originalOutcome": "PR32_AUTOMATED_UAT_PASS",
+      "availability": "Owner-local external evidence, not uploaded GitHub attachments"
+    },
+    {
+      "kind": "Automated A-F results",
+      "path": "C:/Users/Robin/AppData/Local/Temp/chess-pr32-automated-uat-20261204/RESULTS_COMBINED.json",
+      "bytes": 681136,
+      "sha256": "abe1af2f34be4653466a149e58fa38c054d805d75bc4ee3a60992f4ccfade2da",
+      "runtimeSourceCommit": "1752a449b33bffa04f24679efe2c6f9909fcf296",
+      "originalOutcome": "A-F PASS on original runtime",
+      "availability": "Owner-local external evidence, not uploaded GitHub attachments"
+    },
+    {
+      "kind": "Automated A-F index",
+      "path": "C:/Users/Robin/AppData/Local/Temp/chess-pr32-automated-uat-20261204/EVIDENCE_INDEX.json",
+      "bytes": 19004,
+      "sha256": "454ae3e881da4cb3950c173f8bd05876340f212d4e318e8d2e8e48338e0368ed",
+      "runtimeSourceCommit": "1752a449b33bffa04f24679efe2c6f9909fcf296",
+      "originalOutcome": "Preserves probe failure and later continuation",
+      "availability": "Owner-local external evidence, not uploaded GitHub attachments"
+    },
+    {
+      "kind": "Final audit before documentation fix",
+      "path": "C:/Users/Robin/AppData/Local/Temp/chess-pr32-final-audit-20261204/FINAL_PRE_RELEASE_AUDIT.md",
+      "bytes": 16869,
+      "sha256": "04ac8b304e7cae9477b3c7aff427f0dcdeafada562cad4d01d60eba793c6f65b",
+      "runtimeSourceCommit": "1752a449b33bffa04f24679efe2c6f9909fcf296",
+      "originalOutcome": "PR32_FINAL_PRE_RELEASE_AUDIT_BLOCKED: technical evidence PASS, stale docs; original unchanged",
+      "availability": "Owner-local external evidence, not uploaded GitHub attachments"
+    },
+    {
+      "kind": "Final audit source/artifact index",
+      "path": "C:/Users/Robin/AppData/Local/Temp/chess-pr32-final-audit-20261204/SOURCE_AND_ARTIFACT_INDEX.json",
+      "bytes": 260301,
+      "sha256": "d18aed05ba95a0f8b910825bcc76795a5700780858987d4867496ff0b5afbced",
+      "runtimeSourceCommit": "1752a449b33bffa04f24679efe2c6f9909fcf296",
+      "originalOutcome": "Raw bytes and prior evidence revalidated",
+      "availability": "Owner-local external evidence, not uploaded GitHub attachments"
+    },
+    {
+      "kind": "Owner three-screen evidence",
+      "path": "C:/Users/Robin/AppData/Local/Temp/chess-pr32-final-audit-20261204/UAT_EVIDENCE_SUMMARY.md",
+      "bytes": 3890,
+      "sha256": "6eeea0a7a290c77069703780590c8472311c5c6dd66d5057a0e6bf72912ff6b3",
+      "runtimeSourceCommit": "1752a449b33bffa04f24679efe2c6f9909fcf296",
+      "originalOutcome": "Human UAT remains PENDING",
+      "availability": "Owner-local external evidence, not uploaded GitHub attachments"
+    }
+  ],
+  "originalOnRuntime": [
+    {
+      "name": "LICENSE",
+      "bytes": 1111,
+      "oid": "d0c315ff439e6ae91d38aa7f803bd1c2a83109ea",
+      "sha256": "bfdb26e4b6dd3a5640d4c8d0e42008b420e80684dba54e33a6e3c350503e56f9"
+    },
+    {
+      "name": "ai-coach-config.js",
+      "bytes": 207,
+      "oid": "c11f195d7d9e176150d029aff6694764f64d1222",
+      "sha256": "34d4533bc2c68f0b79a9c43436b5a00fdd35470f3126fc6fe115d421ddfc5ce4"
+    },
+    {
+      "name": "ai-coach-contract.js",
+      "bytes": 5279,
+      "oid": "459650662f61264eb5b773e2f6a6f13cba1a6b10",
+      "sha256": "f7ae42bb89bfb5b0ad847813794b0b9a844d433d94a8474bd529c890d4473f6a"
+    },
+    {
+      "name": "ai-coach-controller.js",
+      "bytes": 2496,
+      "oid": "71dd2664ee58680aaa1378754c811c34c720226f",
+      "sha256": "8b5ed1c1c36d730521e6ab94b25b5aeb25cb3993f35f8743f110e23af243e3a7"
+    },
+    {
+      "name": "ai-coach-framing.js",
+      "bytes": 2958,
+      "oid": "6fc82eee50ab9cd80b1af504a5208b705e5c0764",
+      "sha256": "59e7d04386908712b16e9c6d8c8fc24e36e2b567f8f1c18d9bc7d3541a6a841c"
+    },
+    {
+      "name": "ai-coach-ui.js",
+      "bytes": 7741,
+      "oid": "3e19886ae2005874edd2b1a2353c48a062878a60",
+      "sha256": "19a6dfcd34e9f648ef14f583ba5b7be1ae226bc156b04f23b0932cd5362b184a"
+    },
+    {
+      "name": "ai-coach-worker.js",
+      "bytes": 873,
+      "oid": "24463d8e474692284dab78291223730a7c812492",
+      "sha256": "9cbdfb28f77ac60ab865b350fda8e8f2ca3f0e720a56b768d986007d169f13aa"
+    },
+    {
+      "name": "ai-experimental-b.js",
+      "bytes": 24374,
+      "oid": "d97eb48f33b87b5e06dd720d19123d5fe7616b4a",
+      "sha256": "c61ae1aaf5a0b4394fb57dae533b7843c1d5d868ba700662b1befdfd97c8ee8b"
+    },
+    {
+      "name": "ai-worker.js",
+      "bytes": 4122,
+      "oid": "3010fbe529c2eb7be027b70039497f094850b136",
+      "sha256": "9af83703477f47ed3619f47e40194aa3438f59d93abcdc694210f4f9a4330a08"
+    },
+    {
+      "name": "ai.js",
+      "bytes": 24233,
+      "oid": "8233cce42d96dfaca16d4b8b51ea1919a62cb677",
+      "sha256": "1a385e2650ade37efbf428d402ad99d049d2662ab36645a4a5692a9c1f35884c"
+    },
+    {
+      "name": "apple-touch-icon.png",
+      "bytes": 30305,
+      "oid": "34934a47d36ec31f685dd460e0097794b38b4809",
+      "sha256": "5c6e39b510410194afbaf667789a6e4ed493c73f08068713b7ba089c260e4191"
+    },
+    {
+      "name": "board-appearance-store.js",
+      "bytes": 3210,
+      "oid": "248127f2b99b21b7efbef8fcf9d2e01c396ae09d",
+      "sha256": "240041fc1ad292c1e08c88367409ffc82977837c53c56562623dcd0381567156"
+    },
+    {
+      "name": "board-appearance-ui.js",
+      "bytes": 6629,
+      "oid": "335bece4a9be708c9e8424757723a058d7e8b16e",
+      "sha256": "560a9488bdcc1287df5392c4a42dd658bbd6a49ef35234dcda20a3daf978f655"
+    },
+    {
+      "name": "board-appearance.js",
+      "bytes": 17881,
+      "oid": "91eaaf13c52166c9d4066b6bfaa6974482fdc515",
+      "sha256": "ef7e5b6580e18f3bb3228cfcfb4cc931d30c030a65add1366969ed129526e682"
+    },
+    {
+      "name": "coach-model-profile-preference.js",
+      "bytes": 1093,
+      "oid": "0b37cc6d264d7acb1f9b5b2427e8869fe69e3049",
+      "sha256": "4783447d5c215f545e780aff3fd081fc6638c6cd5ebe8fcf86b52df7281f51c4"
+    },
+    {
+      "name": "css/style.css",
+      "bytes": 66646,
+      "oid": "67606fb3f2cd8f3e82ecc4f743cd89dce33828bd",
+      "sha256": "26706c15e3a2fff8c4a79da7a824ad75bc8571bd6dd0b81932d3dbdd45df3911"
+    },
+    {
+      "name": "custom-position-coordinator.js",
+      "bytes": 4769,
+      "oid": "560e972c120e03562aad65a711fba89444ebf9fe",
+      "sha256": "5ab5e93cfbb7e99567271ffc181fefaebc4395324c7bfb5efc2e2b4a824c22ae"
+    },
+    {
+      "name": "custom-position-idb.js",
+      "bytes": 25381,
+      "oid": "0b17df88ab3e5bc3418c806248122c870bb25662",
+      "sha256": "d3e6df26cb59ef41c7be3677c32f990aa5221a7f28c6ca26d10897d3a75fb25b"
+    },
+    {
+      "name": "custom-position-migration-state.js",
+      "bytes": 7857,
+      "oid": "57ce6be3618ed299c671c569e07b95ae032fcc89",
+      "sha256": "e08087a0ae620deaad52312bb31d4376421fdb7bc173d9301b1c2f4ed6afcd07"
+    },
+    {
+      "name": "custom-position-migration.js",
+      "bytes": 12239,
+      "oid": "61e8b6d52684dfd85b8170d309ec9f9b7c945dd7",
+      "sha256": "fc8a1db931ba5686e31e29dbceeda067cc54e814050ee4439dfdcf5971753ecc"
+    },
+    {
+      "name": "custom-position-play.js",
+      "bytes": 5083,
+      "oid": "2826754f99359fb6aa7fa929dc1119e18f7602bb",
+      "sha256": "cbbd6fe47b82204949c95e9dd9d3ae0a53a553889c16cb154d140e26c22d3491"
+    },
+    {
+      "name": "custom-position-repository.js",
+      "bytes": 16439,
+      "oid": "b3548a5d9d3940ac9591fc3100c4e1e71dc0b35d",
+      "sha256": "3723ed794eb5eccf6917eedfc01bb543fb235e81186ac33e53afd4686664669a"
+    },
+    {
+      "name": "custom-position-store.js",
+      "bytes": 15251,
+      "oid": "363d3ebca6e3d7db5c3a4dc4314568cf0b2e6fe7",
+      "sha256": "ec7a3fbd517da7aff888a7cf0f2a5e5f53884e78aac5612fcb8086177b8d8d8f"
+    },
+    {
+      "name": "docs/assets/mate-puzzle-editor.png",
+      "bytes": 357796,
+      "oid": "3720f6e35bd91c814dadfee422fe37faa87b77d1",
+      "sha256": "015eec968c50f383490f1e8a6cec3fd91002ed4900887a5d3fee88534f5516b8"
+    },
+    {
+      "name": "favicon.ico",
+      "bytes": 9369,
+      "oid": "6cbdf950fd9c77b67fed69523f9a069874be760e",
+      "sha256": "f23a1b543bf4e9a6e14e1d2a9b559a63a966a2441eabe318969de204e171725a"
+    },
+    {
+      "name": "game-analysis.js",
+      "bytes": 10076,
+      "oid": "026a6341fe00dee41db1901cab9405ac9881cad3",
+      "sha256": "52ecd724868c87a3f6faa56cfd247ce4bb8bda7cd273374a80f1574c7bf6c087"
+    },
+    {
+      "name": "game-live-review-handoff.js",
+      "bytes": 12016,
+      "oid": "86b143ae7c1a1df541c3a8b37c28a0b5f960e61f",
+      "sha256": "6cb2d66a55cc9d5e42a505f44fd1aaad3f2b05c580b375fe9f3ecc16837c60af"
+    },
+    {
+      "name": "game-record-store.js",
+      "bytes": 7904,
+      "oid": "47d91146da7d42f05c1d6abaf87bee43c4711f6d",
+      "sha256": "7cc46c5dbfd63a6c17a33bb7115e25fec7fa2cf34bc76682830b99f3da34f465"
+    },
+    {
+      "name": "game-record.js",
+      "bytes": 19099,
+      "oid": "6a6767910eda4855cd4db5a6be1a5218ab4e1322",
+      "sha256": "a6717f4a2dd77ec78ff1bc103ecabf8865f666da9ffbe9aa43ff99b612a1083a"
+    },
+    {
+      "name": "game-review-ai.js",
+      "bytes": 6102,
+      "oid": "186f8ff47c5869ffee87fbfccee549b461667260",
+      "sha256": "4a0b25d96d3d4b9fb398902d201b31a6a0f864611c7b828e2071f3b51dab61c5"
+    },
+    {
+      "name": "game-review-coach.js",
+      "bytes": 22932,
+      "oid": "a9a873d4ae95ac12490355ff4bf2f652c5f7f392",
+      "sha256": "2b91097761eccc4d091eff0143fe5c7291ee1743a4c8867b677efbce4224fbd6"
+    },
+    {
+      "name": "game-review-continuation.js",
+      "bytes": 2044,
+      "oid": "58ebcb5290b964eabbbeb8f25a47c4a61296bb71",
+      "sha256": "d2adca87e3fb2d9f09128e7e75a094e5c547308367dfdacee26bcd7cc3b910f5"
+    },
+    {
+      "name": "game-review-evidence.js",
+      "bytes": 11127,
+      "oid": "337cf897ce301ade992ebd14ac6d40230656a0c2",
+      "sha256": "93597ecb1652b6c481534e7851cc394c0422968bebe37d576e2ed6297475dd54"
+    },
+    {
+      "name": "game-review-puzzle-handoff.js",
+      "bytes": 1007,
+      "oid": "8b8d371fd7f5fc5fa351572d28e43bde832c0190",
+      "sha256": "de09e920bbad6f14f81f86a39ec156f675a643f0475935655e54eb833740886f"
+    },
+    {
+      "name": "game-review-teaching.js",
+      "bytes": 16454,
+      "oid": "3d53782e72f77be4b24d468aa4a4a97affb18314",
+      "sha256": "d221dfa26b896012dfcfb74772dd9665c4f2aebe5dfd2e8b86d184566748b61b"
+    },
+    {
+      "name": "game-review.js",
+      "bytes": 4873,
+      "oid": "bc7d19687955e1c446ef9d6b452dac5f30d2d7b8",
+      "sha256": "73ad05e52a103372fd68f749ef75abb4899a20cb6c4afdb93d7b5ebfbca84f57"
+    },
+    {
+      "name": "game-teaching-mode.js",
+      "bytes": 5659,
+      "oid": "354f82a30820ab09a64e6351f16cdcc83d8befc0",
+      "sha256": "b30eda45754d500f1ad0065186245f2f0fff92ef6c76ab8aacc908817426b790"
+    },
+    {
+      "name": "game-transfer/contract.js",
+      "bytes": 1012,
+      "oid": "4cdce6d8aeae3bcbd0920bc3b30cad2c47a1b734",
+      "sha256": "1c8e29fced87863d4a980e8abc69400a5ab8fd81313c5b3229b48bf071ab0136"
+    },
+    {
+      "name": "game-transfer/export-controller.js",
+      "bytes": 4551,
+      "oid": "d0cd72aa9f4cc8f64dd78da2fc90b275dd901d8f",
+      "sha256": "1491e1666125e9694c7e1a008b0bca39c3f50e2f288cabd8012c5d2ead54c226"
+    },
+    {
+      "name": "game-transfer/export-format.js",
+      "bytes": 2539,
+      "oid": "0877ec1cdedb5add2c4a412e9494f9c65c47ce53",
+      "sha256": "c016c82f3f50637fd4fa1375e823ba4a002eb1d0b18705ed70e72970af9b7865"
+    },
+    {
+      "name": "game-transfer/export-source.js",
+      "bytes": 5770,
+      "oid": "9dca827c5e3fa4a4f07645a98cd657912e1d5f94",
+      "sha256": "7c40ea77a1f9b1be10e8cde6a886018a671bbac8292c6f5823b4fd935813a152"
+    },
+    {
+      "name": "game-transfer/export-ui.js",
+      "bytes": 5329,
+      "oid": "256647f173e2e375ed457b927b3bb894f9af8af1",
+      "sha256": "5e7dfb7f042f33cdc8ce5064d460e4adf7c5820f69491285a7b953a9a9ae4722"
+    },
+    {
+      "name": "game-transfer/game-transfer.js",
+      "bytes": 7189,
+      "oid": "03cf14fbca35cc7dfc7f0b8bd7e11170aaff4f67",
+      "sha256": "b01c8a6572b57e1df77219fd4041ed7dfdcf91f1da0f888d1399ee642643d5be"
+    },
+    {
+      "name": "game-transfer/import-controller.js",
+      "bytes": 5082,
+      "oid": "c964e0b8d38276ad2e4e10361662115732f1ea9a",
+      "sha256": "4ef0f026033b6fe7e4ac5c8ada9358fc3cc2d683cc1e597b49e7dcf37119de76"
+    },
+    {
+      "name": "game-transfer/import-ui.js",
+      "bytes": 5485,
+      "oid": "432f72890f06e7a9db81541e07774cb6553c8120",
+      "sha256": "3a5bf32826edd0ee59789e431f540d6c1ef74222a7537296fa95375e8ac2c353"
+    },
+    {
+      "name": "game-transfer/imported-review.js",
+      "bytes": 3155,
+      "oid": "302b9ea5e6cb1d0eaa3ae2aec135365aaf0ffe62",
+      "sha256": "65fffb7d8c2351bae58eb114c3523bcce6861f08323cf84978ab4483af231b82"
+    },
+    {
+      "name": "game-transfer/strict-json.js",
+      "bytes": 4545,
+      "oid": "6c00360b34525d8379d0b94bfde900791d73a467",
+      "sha256": "52dca89e83c6bef3f742ed72c7bed9e9d1db097d004537d3f97af5dd644c5219"
+    },
+    {
+      "name": "game-transfer/validation-worker.js",
+      "bytes": 982,
+      "oid": "61c85d442b2a66662585e7ba7021b2d4bf8ab89b",
+      "sha256": "840c8b82fbf0dc2194b59b1709f95c12c4b234efc6895a936a985455be5f84e9"
+    },
+    {
+      "name": "game-transfer/worker-client.js",
+      "bytes": 5150,
+      "oid": "ead0a5db6a661ef9e384d05655733edddedb34f8",
+      "sha256": "2a03abd60f3b2a1deac6f57033fdc4aa043c10b6fe90483e7f4a4753b209f2cb"
+    },
+    {
+      "name": "game-transfer/worker-protocol.js",
+      "bytes": 9402,
+      "oid": "00e1b376786f7c4785e15d5d3491516516c49b4f",
+      "sha256": "2884c94cac9a3ccbfaa95665904a680936c88832f09f0d5fb991bfcfb4485421"
+    },
+    {
+      "name": "game.js",
+      "bytes": 9708,
+      "oid": "a95b752c443123d9ad4da4abaae4771913a40dc6",
+      "sha256": "5e9088cd7dec9da391642f24fd26c3f8457e8568bfe76c8aecbcd30b6c1fcec6"
+    },
+    {
+      "name": "index.html",
+      "bytes": 61247,
+      "oid": "3cc04e4669d91348de9eaecbda8408ac09a253fe",
+      "sha256": "12bbd22053af228bbd5dadce625cbed12c973fcbb99d5c2fb669d633b06bf574"
+    },
+    {
+      "name": "main.js",
+      "bytes": 287417,
+      "oid": "502461612525628b73a90120a468e367bc66fecc",
+      "sha256": "c61fc802544925edfcf7845fc5a315731da26d29c707a72e3556bfb037e7b66d"
+    },
+    {
+      "name": "new-game-confirmation.js",
+      "bytes": 6212,
+      "oid": "c933ee533725d1761adaae1d1993f92810a04055",
+      "sha256": "b4c4ecc6a2c2b1721cf2e104a85da3147abf5f6ee136279cad601821670fc325"
+    },
+    {
+      "name": "og-image.jpg",
+      "bytes": 96227,
+      "oid": "7b8868d9baac17535c1c07545dc2514c59f1a7fd",
+      "sha256": "a860b5eb72588a5122b1de9d30346599b628cd37a3b86a0d9ef171583980a01b"
+    },
+    {
+      "name": "piece-glyph-orientation.js",
+      "bytes": 4452,
+      "oid": "e60e76af30d47e084d6946d046c24c956b3933cb",
+      "sha256": "87f5f1c90500179745dfa9939ee25f877e6a6b83c80f883cc8e2c903d75473c7"
+    },
+    {
+      "name": "piece-hit-recovery.js",
+      "bytes": 4678,
+      "oid": "dc53763b1fb875e6a4c24d79b924f9b64f9ebccc",
+      "sha256": "ff52370c8334b8d4233ca1b79bcc5c45b67e8792f6f2da777d89fdf7c4deadd9"
+    },
+    {
+      "name": "pointer-safety.js",
+      "bytes": 4648,
+      "oid": "4cc121eed4a3f7e63cad32b0d064615fcd16a49b",
+      "sha256": "1fcb09064a80b7bb8b0e3e0c4aa632e6ba4fb63d8e8f1be121de96a21fdd3392"
+    },
+    {
+      "name": "puzzle-analytics.js",
+      "bytes": 12765,
+      "oid": "13db668c92ff56a098639d2882a40ac19e4becce",
+      "sha256": "a152185bcc68a38d1c0889b199e9536609d4905d2d761fae4fdc1eefb1123b9b"
+    },
+    {
+      "name": "puzzle-domain.js",
+      "bytes": 10035,
+      "oid": "bb6138bf456a438f70697ee427e76b55877735b6",
+      "sha256": "1e2f1257e31c66d86655ed16684ad04f60007c8e1501a77ec49228d296e337d2"
+    },
+    {
+      "name": "puzzle-editor.js",
+      "bytes": 5764,
+      "oid": "3123c78a613f752c73e030bc636401da9b3e9897",
+      "sha256": "80bedc5a0d1c034f184991fe05896f7b42b278e027d49d16bf0c53aec5c6227f"
+    },
+    {
+      "name": "puzzle-photo-calibration.js",
+      "bytes": 11381,
+      "oid": "65af5ce9963d2bf6b0c31aaa474f1726dd75154a",
+      "sha256": "ce543cf0b3ba3d88ff70e519246ef19a91007f94b63a9b729c2c6282d94a3e47"
+    },
+    {
+      "name": "puzzle-photo-piece-types.js",
+      "bytes": 15637,
+      "oid": "8cadd8469eaeffc66e995aba0e75fd98b1f0b2b2",
+      "sha256": "133f9f1df7938725240f062d7e1ab201aa854abfc1535f4d655397da12574fc0"
+    },
+    {
+      "name": "puzzle-photo-recognition.js",
+      "bytes": 12788,
+      "oid": "936ade52452f5d0df7d4ad3399675387b4664aa9",
+      "sha256": "5f2983ec6a53ab28273c7f98c2798bcf6080adf4289a12dc8a1e6505f4be59b0"
+    },
+    {
+      "name": "puzzle-photo-review.js",
+      "bytes": 9931,
+      "oid": "bb33930ad1822304423e3c27a2212b294e43dc55",
+      "sha256": "3218fa22839f65e30e957ca2421548b32b2c288a323a40c3200613ed18f1f51f"
+    },
+    {
+      "name": "puzzle-photo.js",
+      "bytes": 3901,
+      "oid": "8e1a72bd6c3a10e10491332aa2cd1f20c45cd5f5",
+      "sha256": "7ebbeda6660bf141b26054dca59739b704f1892869e7709f2a719ca3be68957a"
+    },
+    {
+      "name": "puzzle-practice.js",
+      "bytes": 11756,
+      "oid": "bea325b711f83312d5cfacb77a367816cc5087b3",
+      "sha256": "351ffeebe844b05f1e64bd9ef3ecf0045a82b602c3b1f353deb4e18c6633b403"
+    },
+    {
+      "name": "puzzle-recorder.js",
+      "bytes": 8687,
+      "oid": "a2840fb3b6f014bce2196578654096f744259273",
+      "sha256": "9c9ecd50e2c4b3aec9e33cb447cdab627a9b476c3c80612ffff1306278e9b15a"
+    },
+    {
+      "name": "puzzle-store.js",
+      "bytes": 15827,
+      "oid": "99350b660a19e1ad283a45b869086e3d95af063d",
+      "sha256": "b7ff5e699f6eb6cd22c5be2024ab2c37207cb2df4eb13c3d50a0806e22053229"
+    },
+    {
+      "name": "puzzle-transfer.js",
+      "bytes": 7814,
+      "oid": "0df0a2d3a4905d4c0e9a1807c177972a762df997",
+      "sha256": "a8d43887fb57b2cbdd7c469472830346dfc1a136b1403df82aec24670af695a3"
+    },
+    {
+      "name": "review-coach-connectivity.js",
+      "bytes": 8827,
+      "oid": "98799b9ba2aa944bc8951a92ce6a02c87dbdc664",
+      "sha256": "fb6cbb30477fb05f07ec55197df425e663cee66d5e46c7bf19f2bf9a27c2c779"
+    },
+    {
+      "name": "review-coach-staging-bootstrap.js",
+      "bytes": 411,
+      "oid": "6f0ae25294e54d33bf7a6016517596258e68c35e",
+      "sha256": "2dfb8cb3832d60c8bbb151dc162a2b93c2e45a187b015bfedeb63b68aa10c0cd"
+    },
+    {
+      "name": "saved-position-async-session.js",
+      "bytes": 17977,
+      "oid": "256cfd0c9258d5a798fdb36d8ee500097ea83cf5",
+      "sha256": "6f2f3afcf74e152da1fc3837efb401f954cb001f6426f49ac4e0519e910ff02a"
+    },
+    {
+      "name": "saved-position-session.js",
+      "bytes": 7218,
+      "oid": "d69f64e0adff685256f1c06202beee77a2ed014b",
+      "sha256": "62ba60e1e416542df1d7464f9d907d28f6ded26d571864e02444a69d680e54ab"
+    },
+    {
+      "name": "saved-position-ui.js",
+      "bytes": 11582,
+      "oid": "9419ef4704d069843a3ce22fc7109f2af4c43825",
+      "sha256": "3d19515045889282edb208e6d14751245044d5e14f9a4ed73a8fe4b52bdbd190"
+    },
+    {
+      "name": "terminal-overlay-focus.js",
+      "bytes": 2789,
+      "oid": "68cc67e3a37b1ec4f2beec6977eb797d9be3b920",
+      "sha256": "cb65b515a6c83b2fe3b10d64fef75fcb832731bcfc969a649e224e62fe347738"
+    }
+  ],
+  "originalOnArtifact": [
+    {
+      "name": "LICENSE",
+      "sha256": "bfdb26e4b6dd3a5640d4c8d0e42008b420e80684dba54e33a6e3c350503e56f9",
+      "bytes": 1111
+    },
+    {
+      "name": "README.md",
+      "sha256": "acdeac0a0afe82cd83af63656c50ba8faf728c46603c7b82982c87b9fdd448ae",
+      "bytes": 47207
+    },
+    {
+      "name": "ai-coach-config.js",
+      "sha256": "34d4533bc2c68f0b79a9c43436b5a00fdd35470f3126fc6fe115d421ddfc5ce4",
+      "bytes": 207
+    },
+    {
+      "name": "ai-coach-contract.js",
+      "sha256": "f7ae42bb89bfb5b0ad847813794b0b9a844d433d94a8474bd529c890d4473f6a",
+      "bytes": 5279
+    },
+    {
+      "name": "ai-coach-controller.js",
+      "sha256": "8b5ed1c1c36d730521e6ab94b25b5aeb25cb3993f35f8743f110e23af243e3a7",
+      "bytes": 2496
+    },
+    {
+      "name": "ai-coach-framing.js",
+      "sha256": "59e7d04386908712b16e9c6d8c8fc24e36e2b567f8f1c18d9bc7d3541a6a841c",
+      "bytes": 2958
+    },
+    {
+      "name": "ai-coach-ui.js",
+      "sha256": "19a6dfcd34e9f648ef14f583ba5b7be1ae226bc156b04f23b0932cd5362b184a",
+      "bytes": 7741
+    },
+    {
+      "name": "ai-coach-worker.js",
+      "sha256": "9cbdfb28f77ac60ab865b350fda8e8f2ca3f0e720a56b768d986007d169f13aa",
+      "bytes": 873
+    },
+    {
+      "name": "ai-experimental-b.js",
+      "sha256": "c61ae1aaf5a0b4394fb57dae533b7843c1d5d868ba700662b1befdfd97c8ee8b",
+      "bytes": 24374
+    },
+    {
+      "name": "ai-worker.js",
+      "sha256": "9af83703477f47ed3619f47e40194aa3438f59d93abcdc694210f4f9a4330a08",
+      "bytes": 4122
+    },
+    {
+      "name": "ai.js",
+      "sha256": "1a385e2650ade37efbf428d402ad99d049d2662ab36645a4a5692a9c1f35884c",
+      "bytes": 24233
+    },
+    {
+      "name": "apple-touch-icon.png",
+      "sha256": "5c6e39b510410194afbaf667789a6e4ed493c73f08068713b7ba089c260e4191",
+      "bytes": 30305
+    },
+    {
+      "name": "assets/css/style.css",
+      "sha256": "38ec41b2a4c4765872f17ff3b131f560da97704113ee4f7dc884a643c8628fca",
+      "bytes": 76559
+    },
+    {
+      "name": "board-appearance-store.js",
+      "sha256": "240041fc1ad292c1e08c88367409ffc82977837c53c56562623dcd0381567156",
+      "bytes": 3210
+    },
+    {
+      "name": "board-appearance-ui.js",
+      "sha256": "560a9488bdcc1287df5392c4a42dd658bbd6a49ef35234dcda20a3daf978f655",
+      "bytes": 6629
+    },
+    {
+      "name": "board-appearance.js",
+      "sha256": "ef7e5b6580e18f3bb3228cfcfb4cc931d30c030a65add1366969ed129526e682",
+      "bytes": 17881
+    },
+    {
+      "name": "coach-model-profile-preference.js",
+      "sha256": "4783447d5c215f545e780aff3fd081fc6638c6cd5ebe8fcf86b52df7281f51c4",
+      "bytes": 1093
+    },
+    {
+      "name": "css/style.css",
+      "sha256": "26706c15e3a2fff8c4a79da7a824ad75bc8571bd6dd0b81932d3dbdd45df3911",
+      "bytes": 66646
+    },
+    {
+      "name": "custom-position-coordinator.js",
+      "sha256": "5ab5e93cfbb7e99567271ffc181fefaebc4395324c7bfb5efc2e2b4a824c22ae",
+      "bytes": 4769
+    },
+    {
+      "name": "custom-position-idb.js",
+      "sha256": "d3e6df26cb59ef41c7be3677c32f990aa5221a7f28c6ca26d10897d3a75fb25b",
+      "bytes": 25381
+    },
+    {
+      "name": "custom-position-migration-state.js",
+      "sha256": "e08087a0ae620deaad52312bb31d4376421fdb7bc173d9301b1c2f4ed6afcd07",
+      "bytes": 7857
+    },
+    {
+      "name": "custom-position-migration.js",
+      "sha256": "fc8a1db931ba5686e31e29dbceeda067cc54e814050ee4439dfdcf5971753ecc",
+      "bytes": 12239
+    },
+    {
+      "name": "custom-position-play.js",
+      "sha256": "cbbd6fe47b82204949c95e9dd9d3ae0a53a553889c16cb154d140e26c22d3491",
+      "bytes": 5083
+    },
+    {
+      "name": "custom-position-repository.js",
+      "sha256": "3723ed794eb5eccf6917eedfc01bb543fb235e81186ac33e53afd4686664669a",
+      "bytes": 16439
+    },
+    {
+      "name": "custom-position-store.js",
+      "sha256": "ec7a3fbd517da7aff888a7cf0f2a5e5f53884e78aac5612fcb8086177b8d8d8f",
+      "bytes": 15251
+    },
+    {
+      "name": "docs/assets/mate-puzzle-editor.png",
+      "sha256": "015eec968c50f383490f1e8a6cec3fd91002ed4900887a5d3fee88534f5516b8",
+      "bytes": 357796
+    },
+    {
+      "name": "favicon.ico",
+      "sha256": "f23a1b543bf4e9a6e14e1d2a9b559a63a966a2441eabe318969de204e171725a",
+      "bytes": 9369
+    },
+    {
+      "name": "game-analysis.js",
+      "sha256": "52ecd724868c87a3f6faa56cfd247ce4bb8bda7cd273374a80f1574c7bf6c087",
+      "bytes": 10076
+    },
+    {
+      "name": "game-live-review-handoff.js",
+      "sha256": "6cb2d66a55cc9d5e42a505f44fd1aaad3f2b05c580b375fe9f3ecc16837c60af",
+      "bytes": 12016
+    },
+    {
+      "name": "game-record-store.js",
+      "sha256": "7cc46c5dbfd63a6c17a33bb7115e25fec7fa2cf34bc76682830b99f3da34f465",
+      "bytes": 7904
+    },
+    {
+      "name": "game-record.js",
+      "sha256": "a6717f4a2dd77ec78ff1bc103ecabf8865f666da9ffbe9aa43ff99b612a1083a",
+      "bytes": 19099
+    },
+    {
+      "name": "game-review-ai.js",
+      "sha256": "4a0b25d96d3d4b9fb398902d201b31a6a0f864611c7b828e2071f3b51dab61c5",
+      "bytes": 6102
+    },
+    {
+      "name": "game-review-coach.js",
+      "sha256": "2b91097761eccc4d091eff0143fe5c7291ee1743a4c8867b677efbce4224fbd6",
+      "bytes": 22932
+    },
+    {
+      "name": "game-review-continuation.js",
+      "sha256": "d2adca87e3fb2d9f09128e7e75a094e5c547308367dfdacee26bcd7cc3b910f5",
+      "bytes": 2044
+    },
+    {
+      "name": "game-review-evidence.js",
+      "sha256": "93597ecb1652b6c481534e7851cc394c0422968bebe37d576e2ed6297475dd54",
+      "bytes": 11127
+    },
+    {
+      "name": "game-review-puzzle-handoff.js",
+      "sha256": "de09e920bbad6f14f81f86a39ec156f675a643f0475935655e54eb833740886f",
+      "bytes": 1007
+    },
+    {
+      "name": "game-review-teaching.js",
+      "sha256": "d221dfa26b896012dfcfb74772dd9665c4f2aebe5dfd2e8b86d184566748b61b",
+      "bytes": 16454
+    },
+    {
+      "name": "game-review.js",
+      "sha256": "73ad05e52a103372fd68f749ef75abb4899a20cb6c4afdb93d7b5ebfbca84f57",
+      "bytes": 4873
+    },
+    {
+      "name": "game-teaching-mode.js",
+      "sha256": "b30eda45754d500f1ad0065186245f2f0fff92ef6c76ab8aacc908817426b790",
+      "bytes": 5659
+    },
+    {
+      "name": "game-transfer/README.md",
+      "sha256": "9faeebd84768ee510b9e14ccb6c86d174c66488a475ca1eb423fc8ba68375665",
+      "bytes": 10782
+    },
+    {
+      "name": "game-transfer/contract.js",
+      "sha256": "1c8e29fced87863d4a980e8abc69400a5ab8fd81313c5b3229b48bf071ab0136",
+      "bytes": 1012
+    },
+    {
+      "name": "game-transfer/export-controller.js",
+      "sha256": "1491e1666125e9694c7e1a008b0bca39c3f50e2f288cabd8012c5d2ead54c226",
+      "bytes": 4551
+    },
+    {
+      "name": "game-transfer/export-format.js",
+      "sha256": "c016c82f3f50637fd4fa1375e823ba4a002eb1d0b18705ed70e72970af9b7865",
+      "bytes": 2539
+    },
+    {
+      "name": "game-transfer/export-source.js",
+      "sha256": "7c40ea77a1f9b1be10e8cde6a886018a671bbac8292c6f5823b4fd935813a152",
+      "bytes": 5770
+    },
+    {
+      "name": "game-transfer/export-ui.js",
+      "sha256": "5e7dfb7f042f33cdc8ce5064d460e4adf7c5820f69491285a7b953a9a9ae4722",
+      "bytes": 5329
+    },
+    {
+      "name": "game-transfer/game-transfer.js",
+      "sha256": "b01c8a6572b57e1df77219fd4041ed7dfdcf91f1da0f888d1399ee642643d5be",
+      "bytes": 7189
+    },
+    {
+      "name": "game-transfer/import-controller.js",
+      "sha256": "4ef0f026033b6fe7e4ac5c8ada9358fc3cc2d683cc1e597b49e7dcf37119de76",
+      "bytes": 5082
+    },
+    {
+      "name": "game-transfer/import-ui.js",
+      "sha256": "3a5bf32826edd0ee59789e431f540d6c1ef74222a7537296fa95375e8ac2c353",
+      "bytes": 5485
+    },
+    {
+      "name": "game-transfer/imported-review.js",
+      "sha256": "65fffb7d8c2351bae58eb114c3523bcce6861f08323cf84978ab4483af231b82",
+      "bytes": 3155
+    },
+    {
+      "name": "game-transfer/index.html",
+      "sha256": "0b7d16941920e2b3f42cff0f868f023522302c45d068f2424b7a8cf82e5e3a49",
+      "bytes": 20254
+    },
+    {
+      "name": "game-transfer/strict-json.js",
+      "sha256": "52dca89e83c6bef3f742ed72c7bed9e9d1db097d004537d3f97af5dd644c5219",
+      "bytes": 4545
+    },
+    {
+      "name": "game-transfer/validation-worker.js",
+      "sha256": "840c8b82fbf0dc2194b59b1709f95c12c4b234efc6895a936a985455be5f84e9",
+      "bytes": 982
+    },
+    {
+      "name": "game-transfer/worker-client.js",
+      "sha256": "2a03abd60f3b2a1deac6f57033fdc4aa043c10b6fe90483e7f4a4753b209f2cb",
+      "bytes": 5150
+    },
+    {
+      "name": "game-transfer/worker-protocol.js",
+      "sha256": "2884c94cac9a3ccbfaa95665904a680936c88832f09f0d5fb991bfcfb4485421",
+      "bytes": 9402
+    },
+    {
+      "name": "game.js",
+      "sha256": "5e9088cd7dec9da391642f24fd26c3f8457e8568bfe76c8aecbcd30b6c1fcec6",
+      "bytes": 9708
+    },
+    {
+      "name": "index.html",
+      "sha256": "12bbd22053af228bbd5dadce625cbed12c973fcbb99d5c2fb669d633b06bf574",
+      "bytes": 61247
+    },
+    {
+      "name": "main.js",
+      "sha256": "c61fc802544925edfcf7845fc5a315731da26d29c707a72e3556bfb037e7b66d",
+      "bytes": 287417
+    },
+    {
+      "name": "new-game-confirmation.js",
+      "sha256": "b4c4ecc6a2c2b1721cf2e104a85da3147abf5f6ee136279cad601821670fc325",
+      "bytes": 6212
+    },
+    {
+      "name": "og-image.jpg",
+      "sha256": "a860b5eb72588a5122b1de9d30346599b628cd37a3b86a0d9ef171583980a01b",
+      "bytes": 96227
+    },
+    {
+      "name": "piece-glyph-orientation.js",
+      "sha256": "87f5f1c90500179745dfa9939ee25f877e6a6b83c80f883cc8e2c903d75473c7",
+      "bytes": 4452
+    },
+    {
+      "name": "piece-hit-recovery.js",
+      "sha256": "ff52370c8334b8d4233ca1b79bcc5c45b67e8792f6f2da777d89fdf7c4deadd9",
+      "bytes": 4678
+    },
+    {
+      "name": "pointer-safety.js",
+      "sha256": "1fcb09064a80b7bb8b0e3e0c4aa632e6ba4fb63d8e8f1be121de96a21fdd3392",
+      "bytes": 4648
+    },
+    {
+      "name": "puzzle-analytics.js",
+      "sha256": "a152185bcc68a38d1c0889b199e9536609d4905d2d761fae4fdc1eefb1123b9b",
+      "bytes": 12765
+    },
+    {
+      "name": "puzzle-domain.js",
+      "sha256": "1e2f1257e31c66d86655ed16684ad04f60007c8e1501a77ec49228d296e337d2",
+      "bytes": 10035
+    },
+    {
+      "name": "puzzle-editor.js",
+      "sha256": "80bedc5a0d1c034f184991fe05896f7b42b278e027d49d16bf0c53aec5c6227f",
+      "bytes": 5764
+    },
+    {
+      "name": "puzzle-photo-calibration.js",
+      "sha256": "ce543cf0b3ba3d88ff70e519246ef19a91007f94b63a9b729c2c6282d94a3e47",
+      "bytes": 11381
+    },
+    {
+      "name": "puzzle-photo-piece-types.js",
+      "sha256": "133f9f1df7938725240f062d7e1ab201aa854abfc1535f4d655397da12574fc0",
+      "bytes": 15637
+    },
+    {
+      "name": "puzzle-photo-recognition.js",
+      "sha256": "5f2983ec6a53ab28273c7f98c2798bcf6080adf4289a12dc8a1e6505f4be59b0",
+      "bytes": 12788
+    },
+    {
+      "name": "puzzle-photo-review.js",
+      "sha256": "3218fa22839f65e30e957ca2421548b32b2c288a323a40c3200613ed18f1f51f",
+      "bytes": 9931
+    },
+    {
+      "name": "puzzle-photo.js",
+      "sha256": "7ebbeda6660bf141b26054dca59739b704f1892869e7709f2a719ca3be68957a",
+      "bytes": 3901
+    },
+    {
+      "name": "puzzle-practice.js",
+      "sha256": "351ffeebe844b05f1e64bd9ef3ecf0045a82b602c3b1f353deb4e18c6633b403",
+      "bytes": 11756
+    },
+    {
+      "name": "puzzle-recorder.js",
+      "sha256": "9c9ecd50e2c4b3aec9e33cb447cdab627a9b476c3c80612ffff1306278e9b15a",
+      "bytes": 8687
+    },
+    {
+      "name": "puzzle-store.js",
+      "sha256": "b7ff5e699f6eb6cd22c5be2024ab2c37207cb2df4eb13c3d50a0806e22053229",
+      "bytes": 15827
+    },
+    {
+      "name": "puzzle-transfer.js",
+      "sha256": "a8d43887fb57b2cbdd7c469472830346dfc1a136b1403df82aec24670af695a3",
+      "bytes": 7814
+    },
+    {
+      "name": "review-coach-connectivity.js",
+      "sha256": "fb6cbb30477fb05f07ec55197df425e663cee66d5e46c7bf19f2bf9a27c2c779",
+      "bytes": 8827
+    },
+    {
+      "name": "review-coach-staging-bootstrap.js",
+      "sha256": "2dfb8cb3832d60c8bbb151dc162a2b93c2e45a187b015bfedeb63b68aa10c0cd",
+      "bytes": 411
+    },
+    {
+      "name": "saved-position-async-session.js",
+      "sha256": "6f2f3afcf74e152da1fc3837efb401f954cb001f6426f49ac4e0519e910ff02a",
+      "bytes": 17977
+    },
+    {
+      "name": "saved-position-session.js",
+      "sha256": "62ba60e1e416542df1d7464f9d907d28f6ded26d571864e02444a69d680e54ab",
+      "bytes": 7218
+    },
+    {
+      "name": "saved-position-ui.js",
+      "sha256": "3d19515045889282edb208e6d14751245044d5e14f9a4ed73a8fe4b52bdbd190",
+      "bytes": 11582
+    },
+    {
+      "name": "terminal-overlay-focus.js",
+      "sha256": "cb65b515a6c83b2fe3b10d64fef75fcb832731bcfc969a649e224e62fe347738",
+      "bytes": 2789
+    }
+  ],
+  "originalOffArtifact": [
+    {
+      "name": "LICENSE",
+      "sha256": "bfdb26e4b6dd3a5640d4c8d0e42008b420e80684dba54e33a6e3c350503e56f9",
+      "bytes": 1111
+    },
+    {
+      "name": "README.md",
+      "sha256": "acdeac0a0afe82cd83af63656c50ba8faf728c46603c7b82982c87b9fdd448ae",
+      "bytes": 47207
+    },
+    {
+      "name": "ai-coach-config.js",
+      "sha256": "b2b7c053f278b39c5444b694c90af43ef1aafa9366c74d11547d6d047267bee6",
+      "bytes": 208
+    },
+    {
+      "name": "ai-coach-contract.js",
+      "sha256": "1e6bbaf9d51ae1760a99455018cfd4e10c0f71c4d3b822a29070090349d512b4",
+      "bytes": 5279
+    },
+    {
+      "name": "ai-coach-controller.js",
+      "sha256": "ac273b2260a6ce3a82adb90f9520c05f2c30aeb30e88cc310ad538fd4deca642",
+      "bytes": 2496
+    },
+    {
+      "name": "ai-coach-framing.js",
+      "sha256": "59e7d04386908712b16e9c6d8c8fc24e36e2b567f8f1c18d9bc7d3541a6a841c",
+      "bytes": 2958
+    },
+    {
+      "name": "ai-coach-ui.js",
+      "sha256": "e1eebab8fc448df68bc24391bcd1d6a54fca42cbe43504c85e60d88678068548",
+      "bytes": 7741
+    },
+    {
+      "name": "ai-coach-worker.js",
+      "sha256": "2f1d437b77d7d13800c5e4f271f0f9321ea9a6e02337d47a64348739e9337810",
+      "bytes": 873
+    },
+    {
+      "name": "ai-experimental-b.js",
+      "sha256": "3c9117b008bed9e7d6a2ef4f215d1a2c639a2de5a5725d00bee40a48c2f25a87",
+      "bytes": 24374
+    },
+    {
+      "name": "ai-worker.js",
+      "sha256": "e6d1eeea9c1a75791c6ec8eade2deeeaf4ba4d01881467e67a9f9d38801be604",
+      "bytes": 4122
+    },
+    {
+      "name": "ai.js",
+      "sha256": "16a1f6933ebe505c7bd4eea11e13c3b745ab39516db1398e4ac693ad43ad5b7f",
+      "bytes": 24233
+    },
+    {
+      "name": "apple-touch-icon.png",
+      "sha256": "5c6e39b510410194afbaf667789a6e4ed493c73f08068713b7ba089c260e4191",
+      "bytes": 30305
+    },
+    {
+      "name": "assets/css/style.css",
+      "sha256": "38ec41b2a4c4765872f17ff3b131f560da97704113ee4f7dc884a643c8628fca",
+      "bytes": 76559
+    },
+    {
+      "name": "board-appearance-store.js",
+      "sha256": "db04b6fec743a84fa959df6b2ce1de42d5b87dd683b91f5c497bc2bc70a6c685",
+      "bytes": 3210
+    },
+    {
+      "name": "board-appearance-ui.js",
+      "sha256": "e2be5095e3c1fff262df116d993a3f875624d37d1a446973f8f3ef891dd66b83",
+      "bytes": 6629
+    },
+    {
+      "name": "board-appearance.js",
+      "sha256": "ef7e5b6580e18f3bb3228cfcfb4cc931d30c030a65add1366969ed129526e682",
+      "bytes": 17881
+    },
+    {
+      "name": "coach-model-profile-preference.js",
+      "sha256": "6943b59009eaba930ba65ead8e0be6fabc9fcb53d44223655e5d5f16f414cdc9",
+      "bytes": 1093
+    },
+    {
+      "name": "css/style.css",
+      "sha256": "26706c15e3a2fff8c4a79da7a824ad75bc8571bd6dd0b81932d3dbdd45df3911",
+      "bytes": 66646
+    },
+    {
+      "name": "custom-position-coordinator.js",
+      "sha256": "001ecfce072571694428e99aaace5b7bdefef0f18e90728b2cafed3c9b1d8261",
+      "bytes": 4769
+    },
+    {
+      "name": "custom-position-idb.js",
+      "sha256": "12fdd2d566c1675e83e9390cef1e5f9144e365f5e46731dd02d12baaaecd2fcf",
+      "bytes": 25381
+    },
+    {
+      "name": "custom-position-migration-state.js",
+      "sha256": "6fc13fa542ffed5620096d37471d1ecdae9835c0970ecc3388a0333773e09e15",
+      "bytes": 7857
+    },
+    {
+      "name": "custom-position-migration.js",
+      "sha256": "b32d4ffd2bf901848dab396d80cfcae9adc61947d2d8d296eb4ad2d14bebab78",
+      "bytes": 12239
+    },
+    {
+      "name": "custom-position-play.js",
+      "sha256": "d45306b214b96f16ae9835d7cd6020d48514c95e3b8d417c39f27806d9cc6356",
+      "bytes": 5083
+    },
+    {
+      "name": "custom-position-repository.js",
+      "sha256": "29adb85f02f3791369b9df6077baab2fc8a9cf01cdb252bac2afa0de783e3101",
+      "bytes": 16439
+    },
+    {
+      "name": "custom-position-store.js",
+      "sha256": "3d7761a103660d14b28fd375029466b206c8267b9d2a70e42c9570432ef71301",
+      "bytes": 15251
+    },
+    {
+      "name": "docs/assets/mate-puzzle-editor.png",
+      "sha256": "015eec968c50f383490f1e8a6cec3fd91002ed4900887a5d3fee88534f5516b8",
+      "bytes": 357796
+    },
+    {
+      "name": "favicon.ico",
+      "sha256": "f23a1b543bf4e9a6e14e1d2a9b559a63a966a2441eabe318969de204e171725a",
+      "bytes": 9369
+    },
+    {
+      "name": "game-analysis.js",
+      "sha256": "5fe1426b05021100b9de7caf42c48e0455efe7b788aaff3534473f8cf6dc9e46",
+      "bytes": 10076
+    },
+    {
+      "name": "game-live-review-handoff.js",
+      "sha256": "8ac2ce4e0041a89dfaa6ada4a3f68403a9f96d75bf6c9ea42f11b64bcf2caa28",
+      "bytes": 12016
+    },
+    {
+      "name": "game-record-store.js",
+      "sha256": "f3bd461492a9e46c66f09750acecfcc872b0ad8ec8d3ce6844f18f670649bc09",
+      "bytes": 7904
+    },
+    {
+      "name": "game-record.js",
+      "sha256": "4ad530c7ee0fd956ebe150205e86310d29ee288279635eaa83145ac92bca7656",
+      "bytes": 19099
+    },
+    {
+      "name": "game-review-ai.js",
+      "sha256": "42183aab024c634de4af81c29c29fdb5d89ffc287dd886cf9208eeab20f6d2e4",
+      "bytes": 6102
+    },
+    {
+      "name": "game-review-coach.js",
+      "sha256": "2b91097761eccc4d091eff0143fe5c7291ee1743a4c8867b677efbce4224fbd6",
+      "bytes": 22932
+    },
+    {
+      "name": "game-review-continuation.js",
+      "sha256": "7065be2f1f4c977ddbeab5b12f099a65caa5407fc16df9816418ec664a7b6596",
+      "bytes": 2044
+    },
+    {
+      "name": "game-review-evidence.js",
+      "sha256": "c156ee5b65eff5440661576176b75595124b17f971e283be15d38ad51565a522",
+      "bytes": 11127
+    },
+    {
+      "name": "game-review-puzzle-handoff.js",
+      "sha256": "aab3ffa571025f1f255bfd09b1a1fc7e8a5eb575bdd1270e252544a4e98ab025",
+      "bytes": 1007
+    },
+    {
+      "name": "game-review-teaching.js",
+      "sha256": "d221dfa26b896012dfcfb74772dd9665c4f2aebe5dfd2e8b86d184566748b61b",
+      "bytes": 16454
+    },
+    {
+      "name": "game-review.js",
+      "sha256": "bfa7e468ab01c14fef7fd2765351d0a510c1c7defead9a657d0a485499815e30",
+      "bytes": 4873
+    },
+    {
+      "name": "game-teaching-mode.js",
+      "sha256": "41f360168f358863141c5cfd7d3b6f047663fe638320978e3f21016f10488515",
+      "bytes": 5659
+    },
+    {
+      "name": "game-transfer/README.md",
+      "sha256": "9faeebd84768ee510b9e14ccb6c86d174c66488a475ca1eb423fc8ba68375665",
+      "bytes": 10782
+    },
+    {
+      "name": "game-transfer/contract.js",
+      "sha256": "1c8e29fced87863d4a980e8abc69400a5ab8fd81313c5b3229b48bf071ab0136",
+      "bytes": 1012
+    },
+    {
+      "name": "game-transfer/export-controller.js",
+      "sha256": "165d2fbc541c0b935ae984f8dd20809336d8b0d89e36a3381e404af49a174455",
+      "bytes": 4551
+    },
+    {
+      "name": "game-transfer/export-format.js",
+      "sha256": "6f74e963e05e530da4e1ebbd50d10463236da185067c175e59212909defbbccb",
+      "bytes": 2539
+    },
+    {
+      "name": "game-transfer/export-source.js",
+      "sha256": "81b9597d4c12e9b8e39167c74283607d2e804b40da64a1b0c5dd7af6596bab14",
+      "bytes": 5770
+    },
+    {
+      "name": "game-transfer/export-ui.js",
+      "sha256": "aa78173891b42d36130676d8274c1169acfe11f83f5d5d92472adcd930f42557",
+      "bytes": 5329
+    },
+    {
+      "name": "game-transfer/game-transfer.js",
+      "sha256": "0f8700c169725210264b784211847355c89564be8dbb0f845cb032c2074a70b9",
+      "bytes": 7189
+    },
+    {
+      "name": "game-transfer/import-controller.js",
+      "sha256": "66d993be23c637c2785788530a8afe0694f77daf9aa84653855aee7395da7a82",
+      "bytes": 5082
+    },
+    {
+      "name": "game-transfer/import-ui.js",
+      "sha256": "2cbe58f406e11e14c4df369a92eaf12ae846a62bed2e1fa0c2595ce5396a5aac",
+      "bytes": 5485
+    },
+    {
+      "name": "game-transfer/imported-review.js",
+      "sha256": "916a429a9d4e07dd8dfa368507c76090ea6be1983e15fb50227ed8295411227c",
+      "bytes": 3155
+    },
+    {
+      "name": "game-transfer/index.html",
+      "sha256": "0b7d16941920e2b3f42cff0f868f023522302c45d068f2424b7a8cf82e5e3a49",
+      "bytes": 20254
+    },
+    {
+      "name": "game-transfer/strict-json.js",
+      "sha256": "c23564f65458a26cdb6f18510849d90572d95833301d879776fa3182af3a561c",
+      "bytes": 4545
+    },
+    {
+      "name": "game-transfer/validation-worker.js",
+      "sha256": "afc2ae7d97c49515fb03485a18ef4accd1b6f8a38c43f72e5235bcb8fc2304e7",
+      "bytes": 982
+    },
+    {
+      "name": "game-transfer/worker-client.js",
+      "sha256": "ba25229a7439fde08f75bd007f938045d71d3ebbab7252af6b0be2e823f9465a",
+      "bytes": 5150
+    },
+    {
+      "name": "game-transfer/worker-protocol.js",
+      "sha256": "41d9d1c9c849188cb25dfa690f8318cfa457fb7c193705d9fdac7d9e456709d8",
+      "bytes": 9402
+    },
+    {
+      "name": "game.js",
+      "sha256": "5e9088cd7dec9da391642f24fd26c3f8457e8568bfe76c8aecbcd30b6c1fcec6",
+      "bytes": 9708
+    },
+    {
+      "name": "index.html",
+      "sha256": "a142cc5543048a7d18679f92d641c8603d31531d8a6a25a81e65382657e779ff",
+      "bytes": 61247
+    },
+    {
+      "name": "main.js",
+      "sha256": "84a01b8b762158f2f557a7d349e7f741f3d136cd0679b167166c2c3b5223d935",
+      "bytes": 287417
+    },
+    {
+      "name": "new-game-confirmation.js",
+      "sha256": "affdf3936d1fbc148019f8188572169d968819866e39f4fb450d2f47cde00616",
+      "bytes": 6212
+    },
+    {
+      "name": "og-image.jpg",
+      "sha256": "a860b5eb72588a5122b1de9d30346599b628cd37a3b86a0d9ef171583980a01b",
+      "bytes": 96227
+    },
+    {
+      "name": "piece-glyph-orientation.js",
+      "sha256": "87f5f1c90500179745dfa9939ee25f877e6a6b83c80f883cc8e2c903d75473c7",
+      "bytes": 4452
+    },
+    {
+      "name": "piece-hit-recovery.js",
+      "sha256": "ff52370c8334b8d4233ca1b79bcc5c45b67e8792f6f2da777d89fdf7c4deadd9",
+      "bytes": 4678
+    },
+    {
+      "name": "pointer-safety.js",
+      "sha256": "1fcb09064a80b7bb8b0e3e0c4aa632e6ba4fb63d8e8f1be121de96a21fdd3392",
+      "bytes": 4648
+    },
+    {
+      "name": "puzzle-analytics.js",
+      "sha256": "a152185bcc68a38d1c0889b199e9536609d4905d2d761fae4fdc1eefb1123b9b",
+      "bytes": 12765
+    },
+    {
+      "name": "puzzle-domain.js",
+      "sha256": "ac1181bf1697b4ad4c26e00ac0d23e0ab8f8f948cfd11a219c7b5b278e3039f1",
+      "bytes": 10035
+    },
+    {
+      "name": "puzzle-editor.js",
+      "sha256": "4ccb61bda9673b34e9648cef0950e08c100de0ed72be2f32af6c2d41dcfb37fb",
+      "bytes": 5764
+    },
+    {
+      "name": "puzzle-photo-calibration.js",
+      "sha256": "ce543cf0b3ba3d88ff70e519246ef19a91007f94b63a9b729c2c6282d94a3e47",
+      "bytes": 11381
+    },
+    {
+      "name": "puzzle-photo-piece-types.js",
+      "sha256": "133f9f1df7938725240f062d7e1ab201aa854abfc1535f4d655397da12574fc0",
+      "bytes": 15637
+    },
+    {
+      "name": "puzzle-photo-recognition.js",
+      "sha256": "299b5c0a1282ac4e47bc30e689c2db4dcc7dbc712a8a703a86add465634c3938",
+      "bytes": 12788
+    },
+    {
+      "name": "puzzle-photo-review.js",
+      "sha256": "37ab2fa9cc08a676526cf9cd530e32d7d00eadc789581ccba7e98d3dadcd89ec",
+      "bytes": 9931
+    },
+    {
+      "name": "puzzle-photo.js",
+      "sha256": "7ebbeda6660bf141b26054dca59739b704f1892869e7709f2a719ca3be68957a",
+      "bytes": 3901
+    },
+    {
+      "name": "puzzle-practice.js",
+      "sha256": "a27be92763fa6103e64f42691b8a857f10d7663f9f387c48835341e6f099523a",
+      "bytes": 11756
+    },
+    {
+      "name": "puzzle-recorder.js",
+      "sha256": "d38a1852f73fd40630d7faf00fb9d67b6bee525f12d1ed221ec767aac936d0bc",
+      "bytes": 8687
+    },
+    {
+      "name": "puzzle-store.js",
+      "sha256": "edf12f3165292494191cf4ba78a223fe0821eacb343b9671d30946a172468926",
+      "bytes": 15827
+    },
+    {
+      "name": "puzzle-transfer.js",
+      "sha256": "054bd15278f6fe30606380705d6a518779f0e9ca1880fd4520426d213d057fc3",
+      "bytes": 7814
+    },
+    {
+      "name": "review-coach-connectivity.js",
+      "sha256": "0041d6c9d620a445c7b1e625fe82b6649bef043fe481470d2877ad5a80c20a67",
+      "bytes": 8827
+    },
+    {
+      "name": "review-coach-staging-bootstrap.js",
+      "sha256": "3cde8ff96995360566318174a327bb9051fa49717091d33ab0e76b360180575f",
+      "bytes": 411
+    },
+    {
+      "name": "saved-position-async-session.js",
+      "sha256": "9df958257d98b56badb4a1f93de8be385339d0f9a78cc030aa7e5f9d4fb604ff",
+      "bytes": 17977
+    },
+    {
+      "name": "saved-position-session.js",
+      "sha256": "c09f8a331c6902d353d2663ee3004a42bcd5358139f570f348698b1d28201375",
+      "bytes": 7218
+    },
+    {
+      "name": "saved-position-ui.js",
+      "sha256": "31afbd330936ac1d7d890b40dc8a440d7e4a37e9ee7a5e547cdb58546df181eb",
+      "bytes": 11582
+    },
+    {
+      "name": "terminal-overlay-focus.js",
+      "sha256": "cb65b515a6c83b2fe3b10d64fef75fcb832731bcfc969a649e224e62fe347738",
+      "bytes": 2789
+    }
+  ],
+  "artifactProvenance": {
+    "onManifest": "C:/Users/Robin/AppData/Local/Temp/chess-u3-01c2r-diag02-20261203/ARTIFACT_ON_MANIFEST.json",
+    "onManifestSHA256": "dcc7ceccdc3bf59ebea6eaf43ea77dde18d22ffbc8915cbbbdadb4b30379018a",
+    "offManifest": "C:/Users/Robin/AppData/Local/Temp/chess-u3-01c2r-diag02-20261203/ARTIFACT_OFF_MANIFEST.json",
+    "offManifestSHA256": "13150f397f1ca8e4306261a488b2ba44cf98442ec6eedf55c7803c479f4544cc",
+    "metadataNote": "Old artifacts retain their original build_revision H. A future build at a docs/merge commit may update non-Runtime Primer metadata; old whole Artifact is not relabeled."
+  },
+  "restrictions": {
+    "OWNER_C2_HUMAN_UAT": "PENDING",
+    "CHILD_UAT": "NOT_RUN",
+    "TEACHER_UAT": "NOT_RUN",
+    "MERGE_AUTHORIZED": "NO",
+    "DEPLOY_AUTHORIZED": "NO",
+    "PRODUCTION_ENABLE_AUTHORIZED": "NO",
+    "RESOURCE_DIAGNOSIS": "RECOVERED_CAUSE_UNCONFIRMED",
+    "PR29QAReused": false,
+    "PR29OldQAEarliestExpiryTaipei": "2026-12-03T14:28:28+08:00"
+  }
+}
