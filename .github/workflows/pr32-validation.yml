@@ -16,11 +16,13 @@ jobs:
     env:
       QA_EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
       QA_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-      QA_OUTPUT: ${{ runner.temp }}/pr32-evidence
       BUNDLE_GEMFILE: ${{ github.workspace }}/tools/pr32-ci/Gemfile
-      BUNDLE_PATH: ${{ runner.temp }}/pr32-gems
       BUNDLE_FROZEN: 'true'
     steps:
+      - name: Initialize runner-local evidence and dependency paths
+        run: |
+          echo "QA_OUTPUT=$RUNNER_TEMP/pr32-evidence" >> "$GITHUB_ENV"
+          echo "BUNDLE_PATH=$RUNNER_TEMP/pr32-gems" >> "$GITHUB_ENV"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.event.pull_request.head.sha }}
