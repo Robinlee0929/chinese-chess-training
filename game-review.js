@@ -4,7 +4,7 @@ import {
   replaySessionGameRecord,
   createGameTimeline,
   replayGameTimeline,
-} from './game-record.js?v=6a4ad6174a';
+} from './game-record.js?v=6f3287c158';
 
 export const GAME_REVIEW_INITIAL_PLY = 'last';
 
