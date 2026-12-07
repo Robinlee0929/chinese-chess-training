@@ -6,7 +6,7 @@ Current authority: [C2_STATUS.md](C2_STATUS.md) and [C2_EVIDENCE_INDEX.json](C2_
 | --- | --- | --- | --- |
 | Published Production / main | b59944ea833cac8b5889d82ed7f8e96764ab3fb2 (PR #31 OFF-only release) | boolean false | 6a4ad6174a |
 | PR #32 ON runtime | 1752a449b33bffa04f24679efe2c6f9909fcf296 | boolean true | 6f3287c158 |
-| Corrected-tool isolated OFF control | Same-candidate derived test source; not a separate committed or published version | boolean false | 30d455397b |
+| Corrected-tool isolated OFF control | Local OFF commit fd07db3b1380eda4acc3a4a0b6900cd706f8129e; not pushed or published | boolean false | 30d455397b |
 
 The genuine ON and derived OFF Jekyll artifacts each contain 80 files / 76 Runtime assets. The ON candidate is unmerged, undeployed and not enabled in Production. Documentation-only commits are bound to unchanged Runtime through the C-2 index and external closeout; they do not relabel old tests as newly executed.
 
@@ -51,4 +51,6 @@ The initial integration used a static main import for config. Injected 404 and m
 
 ## Limits
 
-Finite search is not optimality or a full variation proof. Existing pinned Three.js CDN imports remain external and unchanged. Chrome tests use isolated synthetic data and simulated touch, not real-device or screen-reader validation. OWNER_C2_HUMAN_UAT=PENDING; CHILD_UAT=NOT_RUN; TEACHER_UAT=NOT_RUN. Teaching effectiveness, other browsers, full keyboard board operation, true BFCache and long-term performance remain untested. RESOURCE_DIAGNOSIS=RECOVERED_CAUSE_UNCONFIRMED; historical ERR_NO_BUFFER_SPACE is not a proven permanent fix. Static release changes require reload; there is no live remote kill switch. Merging this true candidate to Pages source main may activate it automatically; Release HOLD is not a deployment lock. See [RELEASE_PLAN.md](RELEASE_PLAN.md).
+Finite search is not optimality or a full variation proof. Existing pinned Three.js CDN imports remain external and unchanged. Chrome tests use isolated synthetic data and simulated touch, not real-device or screen-reader validation. OWNER_C2_HUMAN_UAT=PASS_OWNER_REPORTED (Owner report dated 2026-12-04; not independent or educational validation); CHILD_UAT=NOT_RUN; TEACHER_UAT=NOT_RUN. Teaching effectiveness, other browsers, full keyboard board operation, true BFCache and long-term performance remain untested. RESOURCE_DIAGNOSIS=RECOVERED_CAUSE_UNCONFIRMED; historical ERR_NO_BUFFER_SPACE is not a proven permanent fix. Static release changes require reload; there is no live remote kill switch. Merging this true candidate to Pages source main may activate it automatically; Release HOLD is not a deployment lock. See [RELEASE_PLAN.md](RELEASE_PLAN.md).
+
+2026-12-07 evidence synchronization changes only current documentation. No runtime, tests, Cache or workflow change. Source/CI/protection binding and durable recovery material are indexed by C2_STATUS.md and C2_EVIDENCE_INDEX.json.

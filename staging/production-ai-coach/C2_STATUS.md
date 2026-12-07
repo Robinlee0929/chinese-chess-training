@@ -1,75 +1,74 @@
 # PR #32 — C-2 ON 候選權威狀態
 
-日期：2026-12-04（Asia/Taipei）。本文件、[C2_EVIDENCE_INDEX.json](C2_EVIDENCE_INDEX.json)、[OWNER_UAT.md](OWNER_UAT.md)、[RELEASE_PLAN.md](RELEASE_PLAN.md) 及 [DESIGN.md](DESIGN.md) 描述目前 C-2 候選。C-1 原始報告只描述其歷史版本，不得當作目前設定。
+更新：2026-12-07（Asia/Taipei）。現行文件為本檔、[C2_EVIDENCE_INDEX.json](C2_EVIDENCE_INDEX.json)、[OWNER_UAT.md](OWNER_UAT.md)、[RELEASE_PLAN.md](RELEASE_PLAN.md)、[DESIGN.md](DESIGN.md)。本輪只同步文件與證據；不修改產品、測試、Cache 或 Workflow。
 
-## 三個不可混用的版本
+## 版本與發布權限
 
 | 狀態 | 來源 | AI_COACH_ENABLED | Cache | Artifact |
 | --- | --- | --- | --- | --- |
-| 正式 Production / main | `b59944ea833cac8b5889d82ed7f8e96764ab3fb2`，PR31 OFF-only 已發布 | boolean false | `6a4ad6174a` | 歷史 OFF 正式產物；保留舊文字 token 問題說明 |
-| PR32 真正 ON 候選 Runtime | `1752a449b33bffa04f24679efe2c6f9909fcf296`，tree `7407c53f8d83b391fb55ae9a88a986de50d49192` | boolean true | `6f3287c158` | 真 ON Jekyll Safe Build，80檔／76 Runtime |
-| 修正工具後隔離 OFF 對照 | 同候選派生 false 與重算 Cache；無獨立 Commit SHA | boolean false | `30d455397b` | 真 OFF 測試建置80檔／76 Runtime；未發布 |
+| Production / main | b59944ea833cac8b5889d82ed7f8e96764ab3fb2，PR31 已發布 OFF-only | false | 6a4ad6174a | 歷史正式 OFF |
+| PR32 真正 ON Runtime | 原驗收 1752a449b33bffa04f24679efe2c6f9909fcf296；本輪文件起點 f1de815fbc9ac10b6f044db65cb45cf58a9993a5 | true | 6f3287c158 | 80 檔／76 Runtime |
+| 獨立未發布 OFF 回復候選 | fd07db3b1380eda4acc3a4a0b6900cd706f8129e，codex/pr32-off-recovery，本機未 Push | false | 30d455397b | 真 OFF 80 檔／76 Runtime |
 
-PR32 未合併、未部署、未啟用正式功能。新文件 Commit 只處理文件：產品、測試、Cache及76 Runtime Git Blob必須與原Runtime SHA完全一致。當前文件 HEAD 由 [PR #32](https://github.com/Robinlee0929/chinese-chess-training/pull/32) 及本輪工作樹外 `SOURCE_BINDING.json` 記錄，避免將自身尚未生成的 Commit SHA 寫入文件而造成自我引用。C2_EVIDENCE_INDEX保存內容雜湊，不宣稱測試曾於文件新SHA重新執行。
+PR32 保持 Draft，未合併、未部署。76 Runtime 原始 Git Blob OID／SHA-256 必須與原驗收版本一致。文件自身不能包含其尚未生成的 Commit；實際最終 HEAD、新 HEAD CI、文件 Hash 與獨立審查由外部 FINAL_SYNC_REPORT.md／SOURCE_BINDING.json 和 PR32 說明記錄。不得用 f1de815fbc9ac10b6f044db65cb45cf58a9993a5 的成功 Check 充當新 Commit 成功。
 
-## 現行技術證據
+## Owner、孩子與老師
 
-以下對應原Runtime SHA `1752a449b33bffa04f24679efe2c6f9909fcf296`；文件修復只重新核對來源與Hash，不重新執行完整產品測試，也不把文件修改稱為產品修復。
+Owner 於 **2026-12-04** 親自回報三項通過：AI 參考走法有實際幫助；文字及藍金標記容易理解；原本 3D 棋盤操作符合預期。這是 Owner 回報，非 Codex 獨立驗證；不證明孩子理解、老師認可或教學成效。
 
-| 證據 | 原執行結果 | 本次處理 |
-| --- | --- | --- |
-| 原27套Node | 667 PASS／0 FAIL／0 skipped | 原腳本、輸出及Runtime重新綁定 |
-| 教練Node／負控 | 28 PASS／13有效 | 同來源證據保留 |
-| Cache測試／負控 | 16 PASS／3有效 | 同來源證據保留；不寫入Cache |
-| 教練Chrome／負控 | 34 PASS／7有效 | 同Runtime與實際腳本Hash核對 |
-| Viewport／負控 | 14組PASS／8有效，8尺寸×5視角×90＝3600原生交點選取 | 同來源證據保留，幾何屬套件內覆蓋 |
-| OFF／ON／負控 | 11 PASS／5有效 | 真ON與修正工具後真OFF，不是overlay |
-| Worker補驗 | 9/9 PASS | DIAG-02實際單次Chrome補驗；舊失敗不改寫 |
-| A～F自動化UAT | 全部PASS，19命名結果列 | 同Runtime真Chrome原始證據保留；不是Owner人工PASS |
-| Jekyll／AST | ON/OFF各80 Artifact／76 Runtime；66模組141邊 | 原始建置與唯讀核對；文件修復未冒稱重新建置 |
-| 原獨立技術審查 | PASS_WITH_HISTORICAL_ENVIRONMENT_NOTES | 同H原報告與Hash保留；另作文件一致性複審 |
-
-套件有重疊，不能累加為獨立覆蓋數。負控只有匯入、初始化成功後的行為檢出才有效。NO_CHECKS_REPORTED 不等於 GitHub CI PASS。PR29的26/26、1611/1611未移用；舊QA最早於2026-12-03 14:28:28台北到期，若未來需用，須依原規則另行整合與同SHA驗證。
-
-## 原始證據與歷史報告
-
-以下三份 C-1 檔案保持原始 Git Blob、SHA-256、版本及結論，不改成 C-2 PASS。其 config=false、模擬ON、舊Cache及舊Base描述均為歷史，不是目前操作指示：
-
-- [C-1 TEST_REPORT.md](TEST_REPORT.md)
-- [C-1 INDEPENDENT_REVIEW.md](INDEPENDENT_REVIEW.md)
-- [C-1 EVIDENCE_INDEX.json](EVIDENCE_INDEX.json)
-
-Owner 本機保存的 C-2 證據位於工作樹外，非 GitHub 附件；精確路徑、原始執行SHA與SHA-256見C2_EVIDENCE_INDEX：
-
-- [C-2R原始證據索引](C:/Users/Robin/AppData/Local/Temp/chess-u3-01c2r-20261202/EVIDENCE_INDEX.json)
-- [DIAG-01原始證據索引](C:/Users/Robin/AppData/Local/Temp/chess-u3-01c2r-diag-20261203/EVIDENCE_INDEX.json)
-- [DIAG-02獨立技術審查](C:/Users/Robin/AppData/Local/Temp/chess-u3-01c2r-diag02-20261203/reports/INDEPENDENT_DIAG02_REVIEW.md)
-- [A～F AUTOMATED_UAT_REPORT.md](C:/Users/Robin/AppData/Local/Temp/chess-pr32-automated-uat-20261204/AUTOMATED_UAT_REPORT.md)
-- [A～F RESULTS_COMBINED.json](C:/Users/Robin/AppData/Local/Temp/chess-pr32-automated-uat-20261204/RESULTS_COMBINED.json)
-- [文件修復前最終發布審查](C:/Users/Robin/AppData/Local/Temp/chess-pr32-final-audit-20261204/FINAL_PRE_RELEASE_AUDIT.md)
-- [本輪文件修復結案及來源綁定目錄](C:/Users/Robin/AppData/Local/Temp/chess-pr32-doc-remediation-20261204/)
-
-修復前最終發布審查的 `PR32_FINAL_PRE_RELEASE_AUDIT_BLOCKED` 原檔及Hash保留。其技術核對PASS、文件狀態阻擋與Owner PENDING分開。只有本輪獨立文件複審與來源核對通過，才可另報文件阻擋解除；不能改寫舊報告，也不能推論正式ON已獲授權。
-
-staging被Jekyll整體排除。文件新Commit不會改變正式Runtime位元組；若日後按新SHA建置，非Runtime的Primer build_revision可能更新，須明確比對，不把舊完整Artifact改標新SHA。正式發布仍須核對實際Merge／Workflow／Deployment／Artifact版本。
-
-## 真人狀態與尚餘發布 Gate
-
-```text
-OWNER_C2_HUMAN_UAT=PENDING
+OWNER_C2_HUMAN_UAT=PASS_OWNER_REPORTED
 CHILD_UAT=NOT_RUN
 TEACHER_UAT=NOT_RUN
+
+## CI 與實際執行範圍
+
+已核對的先前 Hosted [Run 47316991179](https://github.com/Robinlee0929/chinese-chess-training/actions/runs/47316991179)：HEAD f1de815fbc9ac10b6f044db65cb45cf58a9993a5，Base b59944ea833cac8b5889d82ed7f8e96764ab3fb2，validate SUCCESS。以下是該 Run 實際執行，不是只看綠色 Check。
+
+| Gate | 該 Hosted Run 實際結果 |
+| --- | --- |
+| 原27套 Node | 667 PASS／0 FAIL／0 skipped |
+| 教練 Node／負控 | 28 PASS／13 有效 |
+| Cache 測試／readonly check | 16 PASS；6f3287c158，來源不變 |
+| 教練 Chrome／負控 | 34 PASS／7 有效 |
+| Viewport Chrome／負控 | 14 組 PASS／8 有效；8尺寸×5視角×90＝3600 次交點選取，屬套件內覆蓋 |
+| OFF／ON Chrome／負控 | 11 PASS／5 有效；真正 ON/OFF 建置 |
+| Jekyll／依賴／Artifact | ON/OFF 各80檔／76 Runtime；完整依賴、Git bytes、缺 Worker 負控 PASS |
+
+新文件 Commit 必須觸發並完成自己的完整 Hosted validate；本檔不預先宣稱尚未完成的 Run PASS。最終報告須列新 Run ID、HEAD、測試輸出與 Artifact digest。Workflow 僅 contents:read，沒有 Production secrets、pages:write、部署步驟；PR32 文件 Push 不等於正式 Pages 發布。NO_CHECKS_REPORTED 不等於 CI PASS；目前已有上述真實 Check。
+
+套件重疊，不累加獨立案例。舊 QA ZIP 因預設隱藏檔排除，source-on/off 各缺 .github/workflows/pr32-validation.yml、.gitignore、coach-api/.dev.vars.example 三個來源副本；Git Blob 補充檔另存，沒有補寫原 ZIP。80 個網站檔及76 Runtime完整。原 ZIP digest fae5baa27587632400e807e00c57ffd0003cc8173e72eea4eca4b1ec38790b88；GitHub 保留至2026-12-18，已保留本機副本。新 ZIP 必須另核對。Action Node20棄用警告與 Hosted強制Node24原紀錄保留，不代表產品測試失敗。
+
+## 沿用且重新綁定的證據
+
+| 項目 | 原執行／本輪意義 |
+| --- | --- |
+| Worker 9/9 | DIAG-02、原 Runtime 1752a449…的單次真 Chrome 補驗；不是 Hosted 重新執行 |
+| A～F 自動化 UAT | 同原 Runtime 真 Chrome，19命名結果列全PASS；不是 Owner 人工回報或 Hosted 重跑 |
+| 原 Cache 3 項負控 | 保留原始執行；不是本輪 Hosted 新執行 |
+| 資源穩定性 | 12輪 Context／3項初始化後負控，原始結果與19筆資源採樣保留；本輪不重跑 |
+| pointerSafety 獨立修復 | 本機 7e2123d694f7f46fd1849b2336b90259903e0c03，test-only、未整合PR32／未Push；47與667分開執行，不加總 |
+| OFF 回復驗證 | fd07db3…原執行 Node667／教練28／負控13、真3D對弈與正常AI一次回覆、URL／儲存旗標不能啟用、完整Artifact；本輪保存及驗Hash不冒稱重新跑產品 |
+
+PR29 Draft HEAD 3bcad5407bc76a8cf51f15a3e9b1020d6d22f64c 的26/26、1611/1611未移用；舊QA最早2026-12-03 14:28:28台北到期，需獨立重新授權整合與同SHA驗證。
+
+## OFF 保存與可重建條件
+
+耐久本機位置（非 Temp、非 GitHub 附件）：C:/Users/Robin/.codex/visualizations/2026/11/20/01a1f7cf-acae-7db2-b05e-faff05428688/pr32-final-evidence-sync-20261207
+
+PRESERVATION_MANIFEST.json 對應原 risk evidence 2802 檔及原索引／sidecar，全部原 bytes 保留。preserved-risk/off/ 含原316檔Git來源與Manifest、80檔 OFF_ARTIFACT.tar、建置／瀏覽器紀錄。RECOVERY_FULL.bundle 為包含前置歷史的自足封存；原 LOCAL_CANDIDATES.bundle 依賴74093前置Commit，原檔亦保留。OFF_PRESERVATION.md 記錄完整Hash、驗證及不依賴舊工作樹的重建步驟。
+
+舊 off/build.sh 硬綁Temp、WSL gems與特定Git工作樹，僅是歷史執行證據，不能當作可攜復原腳本。重建需 Git、原始Blob、鎖定Node／Ruby／Bundler／github-pages依賴、repository子路徑及明確 build_revision；新建置非Runtime metadata須逐項比較。禁止用LF/CRLF正規化強迫一致。保存消除「只依賴Temp」問題，但不是異機備份／資料保留服務；仍需Owner自行備份與發布前重核Hash／環境／main。任何未來OFF發布仍須新授權及當時必要Gate。
+
+## 原始歷史、風險與最後 Gate
+
+[C-1 TEST_REPORT.md](TEST_REPORT.md)、[INDEPENDENT_REVIEW.md](INDEPENDENT_REVIEW.md)、[EVIDENCE_INDEX.json](EVIDENCE_INDEX.json) 保留原Git Blob、執行SHA及結論。舊 C2 BLOCKED、96 PASS／1 FAIL pointerSafety、外部fixture9 PASS、初始化逾時、Chrome探針誤點、Cache／Jekyll／CRLF／環境時序與HTTP503、首次CI設定／argv及驗證器失敗全部保留，沒有改寫成PASS。
+
+RESOURCE_DIAGNOSIS=RECOVERED_CAUSE_UNCONFIRMED。12輪未重現不等於根因解決；採樣耗時及低可用記憶體限制保留。真機觸控、輔助科技、完整鍵盤下棋、其他瀏覽器、真實BFCache、長期效能與教學成效未驗證。原 no-sandbox／SwiftShader 測試限制不隱去，後續使用不含 no-sandbox／unsafe 覆寫的Chrome，只支持其實際範圍，未另證明OS sandbox enforcement。
+
+最終文件HEAD需要自己的完整CI、Runtime不變、保護檢查與獨立審查；之後才具備請Owner針對精確版本另行核准發布的條件。本任務不授權發布。PR32為true，合併到main可能自動Pages部署；Release HOLD不是部署鎖。靜態OFF不是即時遠端Kill Switch，停用需完整OFF來源、重算Cache、Artifact、審查及授權；已開ON分頁可能需reload。
+
 MERGE_AUTHORIZED=NO
 DEPLOY_AUTHORIZED=NO
 PRODUCTION_ENABLE_AUTHORIZED=NO
-```
 
-Owner尚需判斷：參考走法是否有幫助、文字及藍金標記是否清楚、原本棋盤操作是否符合預期。Codex三畫面展示及A～F不能代填。真機觸控、輔助科技、完整鍵盤下棋、其他瀏覽器、真實BFCache、長期資源／效能與教學成效仍未驗證。
-
-文件修復後仍需：最終文件Commit與未變Runtime綁定、獨立文件複審、Owner三項回報、重新鎖定PR/main與必要Gate，再取得包含可能Pages自動啟用的正式ON授權。這些不是默認已完成的Gate。PR32為true；合併到main可能自動部署。Release HOLD不是部署鎖，靜態OFF不是即時遠端Kill Switch；停用／回復須完整OFF來源、重算Cache、建置、審查與授權。
-
-## 必須保留的歷史與限制
-
-RESOURCE_DIAGNOSIS=RECOVERED_CAUSE_UNCONFIRMED。ERR_NO_BUFFER_SPACE根因未證實；後續成功不是永久修復。保留pointerSafety額外96 PASS／1 FAIL及外部fixture9 PASS、初始化逾時、Chrome探針誤點、Cache／Jekyll／CRLF／時序與HTTP503原紀錄；不刪除、skip、弱化斷言或覆寫失敗。原no-sandbox／SwiftShader／BFCache測試環境限制不等於正式安全隔離證明。
-
-PR21維持BLOCKED_PRODUCTION_ACCEPTANCE。Issue22維持OPEN、不重試HTTP。PR29、PR28、PR30保持Draft；不得修改其他工作樹、Snapshot、QA_HANDOFF或Branch Protection。本次只授權文件Commit、正常Push及同一Draft PR的必要說明更新，不授權Merge、Deploy、Rollback或Production Enable。
+PR21原驗收維持BLOCKED_PRODUCTION_ACCEPTANCE，Issue22 OPEN且不重試HTTP。PR28／29／30保持Draft；其他工作樹、Snapshot、QA_HANDOFF及Branch Protection不變。

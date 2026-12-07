@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | 正式 Production / main `b59944ea833cac8b5889d82ed7f8e96764ab3fb2` | boolean `false`；`6a4ad6174a` | PR #31 已發布的 OFF-only 版本 |
 | PR #32 ON runtime `1752a449b33bffa04f24679efe2c6f9909fcf296` | boolean `true`；`6f3287c158` | 真正 ON Jekyll Artifact，80 檔／76 Runtime；未合併、未部署、未正式啟用 |
-| 修正工具後隔離 OFF 對照 | boolean `false`；`30d455397b` | 同候選派生測試建置，不是另一個已提交或已發布版本 |
+| 修正工具後隔離 OFF 對照 | boolean `false`；`30d455397b` | 獨立本機 OFF Commit `fd07db3b1380eda4acc3a4a0b6900cd706f8129e`；未 Push／未發布，保存與重建條件見 C2_STATUS |
 
 ON 預覽：[http://127.0.0.1:64870/chinese-chess-training/](http://127.0.0.1:64870/chinese-chess-training/)。OFF 對照：[http://127.0.0.1:64871/chinese-chess-training/](http://127.0.0.1:64871/chinese-chess-training/)。只在已準備的本機使用；兩個 Server 僅綁 127.0.0.1，以核准 Artifact 白名單供檔，不公開 Repository 或 staging。
 
@@ -33,7 +33,7 @@ The native Owner Chrome window must use viewport:null so CSS size follows the re
 7. Repeat at a narrow phone-sized and landscape window. Report tap accuracy, panel scrolling and whether the explanation hides necessary board content.
 8. 若自然遇到無結果、錯誤或逾時，應顯示「這次沒有完成可靠的搜尋」等訊息，不編造走法，棋盤仍可自行操作。故障與過期回覆已由隔離自動化測試驗證；Owner 不需要修改產品、延長 Timeout、調整安全設定或在原預覽注入故障。
 
-## 已完成自動化與尚待人工確認
+## 已完成自動化與 Owner 回報
 
 Codex 的同 runtime A～F 自動化 PASS 保存在 Owner 本機、工作樹外，並非 GitHub 附件：
 
@@ -43,16 +43,18 @@ Codex 的同 runtime A～F 自動化 PASS 保存在 Owner 本機、工作樹外�
 
 Hash 與原執行 SHA 見 C2_EVIDENCE_INDEX。其他電腦未必可讀這些本機路徑；缺證據時不可猜測 PASS。前輪展示「傌八進七」不是固定答案或最佳著；Codex 操作不能代替 Owner 理解與接受度。
 
-Owner 尚需回答三項：
+Owner 已於 **2026-12-04** 親自回報以下三項均通過；這是 Owner 自述，非 Codex 獨立驗證：
 
-1. AI 參考走法是否有實際幫助？
-2. 文字及藍金標記是否容易理解？
-3. 原本棋盤操作是否符合預期？
+1. AI 參考走法有實際幫助。
+2. 文字及藍金標記容易理解。
+3. 原本 3D 棋盤操作符合預期。
 
 ```text
-OWNER_C2_HUMAN_UAT=PENDING
+OWNER_C2_HUMAN_UAT=PASS_OWNER_REPORTED
 CHILD_UAT=NOT_RUN
 TEACHER_UAT=NOT_RUN
 ```
 
 可記錄完成／未完成、需協助之處、卡住畫面、文字問題及建議優先級。PR #30 的 Owner 接受度屬歷史；A～F、三畫面展示及本次文件修復都不能擴張為 Owner／孩子／老師 UAT 或教學成效 PASS。歷史資源問題保持 RECOVERED_CAUSE_UNCONFIRMED。本文件不授權 Merge、Deploy、Rollback 或正式啟用。
+
+2026-12-07 文件同步只記錄上述回報，不重新執行人工 UAT。A～F 與 Worker 9/9 是原候選同 Runtime 的保留證據，不是 Hosted CI 重新執行。新文件 Commit 的 CI、來源與證據綁定見 C2_STATUS／外部 FINAL_SYNC_REPORT；孩子、老師及教學成效仍未驗證。

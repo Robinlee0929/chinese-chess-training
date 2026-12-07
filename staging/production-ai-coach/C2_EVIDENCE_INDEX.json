@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "authority": "C2_STATUS.md",
-  "documentationBaseCommit": "1752a449b33bffa04f24679efe2c6f9909fcf296",
+  "documentationBaseCommit": "f1de815fbc9ac10b6f044db65cb45cf58a9993a5",
   "documentationCommitBinding": {
-    "method": "Current PR32 HEAD plus external SOURCE_BINDING.json; no self-referential commit hash embedded",
-    "externalPath": "C:/Users/Robin/AppData/Local/Temp/chess-pr32-doc-remediation-20261204/SOURCE_BINDING.json",
-    "independentReview": "C:/Users/Robin/AppData/Local/Temp/chess-pr32-doc-remediation-20261204/INDEPENDENT_DOCUMENTATION_REVIEW.md"
+    "method": "Final PR HEAD plus external SOURCE_BINDING.json; avoid self-referential commit hash",
+    "externalPath": "C:/Users/Robin/.codex/visualizations/2026/11/20/01a1f7cf-acae-7db2-b05e-faff05428688/pr32-final-evidence-sync-20261207/SOURCE_BINDING.json",
+    "independentReview": "C:/Users/Robin/.codex/visualizations/2026/11/20/01a1f7cf-acae-7db2-b05e-faff05428688/pr32-final-evidence-sync-20261207/review/FINAL_INDEPENDENT_REVIEW.md"
   },
   "publishedProduction": {
     "commit": "b59944ea833cac8b5889d82ed7f8e96764ab3fb2",
@@ -24,17 +24,24 @@
   },
   "isolatedOffControl": {
     "derivedFrom": "1752a449b33bffa04f24679efe2c6f9909fcf296",
-    "commit": null,
+    "commit": "fd07db3b1380eda4acc3a4a0b6900cd706f8129e",
     "enabled": false,
     "cache": "30d455397b",
     "artifactFiles": 80,
     "runtimeFiles": 76,
     "published": false,
-    "serverOverlay": false
+    "serverOverlay": false,
+    "branch": "codex/pr32-off-recovery",
+    "parent": "74093e71053a94dca0682f095a3ac31cec3afe13",
+    "pushed": false,
+    "durableRoot": "C:/Users/Robin/.codex/visualizations/2026/11/20/01a1f7cf-acae-7db2-b05e-faff05428688/pr32-final-evidence-sync-20261207",
+    "fullGitBundle": "RECOVERY_FULL.bundle",
+    "artifact": "preserved-risk/off/OFF_ARTIFACT.tar",
+    "rebuildConditions": "OFF_PRESERVATION.md; full review and authorization before future release"
   },
   "documentationOnly": {
-    "productTestsRerun": false,
-    "jekyllRebuilt": false,
+    "productTestsRerun": "No local product rerun for document edits; fresh Hosted full Gate is required separately and recorded at its actual HEAD",
+    "jekyllRebuilt": "Fresh Hosted genuine ON/OFF build required at final document HEAD; old artifacts retain old metadata",
     "productLogicChanged": false,
     "cacheChanged": false,
     "historicalEvidenceRewritten": false,
@@ -43,27 +50,27 @@
   "currentDocuments": [
     {
       "name": "staging/production-ai-coach/DESIGN.md",
-      "bytes": 7093,
-      "gitBlobOID": "52c39e977032e64b7d8b88a93d2f7046ea5abf73",
-      "sha256": "c6ccf83554281cf6bbdf11171411b69f4a330504b8adbc1f2d3db4609eae428a"
+      "bytes": 7414,
+      "gitBlobOID": "28ab84718012f800d549b0018edc4959239c6728",
+      "sha256": "aa32b2b88017feb6dee171028bb1b3babeb35af99507000b296f1aa86a0f6469"
     },
     {
       "name": "staging/production-ai-coach/OWNER_UAT.md",
-      "bytes": 5107,
-      "gitBlobOID": "2c1566ea228ec170fb8d423353418077f9b211de",
-      "sha256": "63c7f96c23946b1879ddad5339d325974018fa73b621073682849729ea91dd5d"
+      "bytes": 5545,
+      "gitBlobOID": "bb2994463a5d00bdbdd10b1617d1b6a6f5362d71",
+      "sha256": "ed2055d36cc7a695750f446853344e8130eeea290b482bd2548e09bedb8ffa55"
     },
     {
       "name": "staging/production-ai-coach/RELEASE_PLAN.md",
-      "bytes": 6406,
-      "gitBlobOID": "b7b71567c02a0067a896477548655dc72c3faa57",
-      "sha256": "c41a86d979661b0d387ce5dadee5a5ec4ba9cc50bb348a09437c6dcf860c0cec"
+      "bytes": 8025,
+      "gitBlobOID": "499759fcb652890969c76d217cbf386d979d5e64",
+      "sha256": "42aba35e55153855f947282799142b7c9afda46858a4c221ad8bae45b403676c"
     },
     {
       "name": "staging/production-ai-coach/C2_STATUS.md",
-      "bytes": 6823,
-      "gitBlobOID": "18f7001d67fa47f845e8778cc673904e512a3132",
-      "sha256": "efcb335ec20b9cb1d21bfa1841300d2884f5966904e6407516f32ee54282c396"
+      "bytes": 7362,
+      "gitBlobOID": "bab1f41e5013fc281468130dcb35e5f45082d987",
+      "sha256": "637fe5bba6b1ad2e90e5f01de43ed795961bc2b626e8b2d3ac141681bb1498e6"
     }
   ],
   "historicalC1": [
@@ -1493,7 +1500,7 @@
     "metadataNote": "Old artifacts retain their original build_revision H. A future build at a docs/merge commit may update non-Runtime Primer metadata; old whole Artifact is not relabeled."
   },
   "restrictions": {
-    "OWNER_C2_HUMAN_UAT": "PENDING",
+    "OWNER_C2_HUMAN_UAT": "PASS_OWNER_REPORTED",
     "CHILD_UAT": "NOT_RUN",
     "TEACHER_UAT": "NOT_RUN",
     "MERGE_AUTHORIZED": "NO",
@@ -1502,5 +1509,107 @@
     "RESOURCE_DIAGNOSIS": "RECOVERED_CAUSE_UNCONFIRMED",
     "PR29QAReused": false,
     "PR29OldQAEarliestExpiryTaipei": "2026-12-03T14:28:28+08:00"
-  }
+  },
+  "historicalDocumentationBaseCommit": "1752a449b33bffa04f24679efe2c6f9909fcf296",
+  "synchronization": {
+    "dateTaipei": "2026-12-07",
+    "initialHead": "f1de815fbc9ac10b6f044db65cb45cf58a9993a5",
+    "scope": "Only five current C2 documents; no Runtime/test/cache/workflow changes",
+    "finalHeadBinding": "C:/Users/Robin/.codex/visualizations/2026/11/20/01a1f7cf-acae-7db2-b05e-faff05428688/pr32-final-evidence-sync-20261207/SOURCE_BINDING.json",
+    "finalCIAndReview": "C:/Users/Robin/.codex/visualizations/2026/11/20/01a1f7cf-acae-7db2-b05e-faff05428688/pr32-final-evidence-sync-20261207/FINAL_SYNC_REPORT.md",
+    "preservationManifest": "C:/Users/Robin/.codex/visualizations/2026/11/20/01a1f7cf-acae-7db2-b05e-faff05428688/pr32-final-evidence-sync-20261207/PRESERVATION_MANIFEST.json",
+    "historicalEvidenceNotRewritten": true
+  },
+  "ownerUAT": {
+    "status": "PASS_OWNER_REPORTED",
+    "reportedDate": "2026-12-04",
+    "attribution": "Owner report; not Codex-independent verification or educational outcome",
+    "confirmations": [
+      "AI reference moves helpful",
+      "Wording and blue/gold markers understandable",
+      "Original 3D board operation meets expectations"
+    ]
+  },
+  "previousIsolatedOffControl": {
+    "derivedFrom": "1752a449b33bffa04f24679efe2c6f9909fcf296",
+    "commit": null,
+    "enabled": false,
+    "cache": "30d455397b",
+    "artifactFiles": 80,
+    "runtimeFiles": 76,
+    "published": false,
+    "serverOverlay": false,
+    "scope": "Original H-derived control, retained historical provenance"
+  },
+  "priorHostedCI": {
+    "run": 47316991179,
+    "head": "f1de815fbc9ac10b6f044db65cb45cf58a9993a5",
+    "status": "SUCCESS",
+    "actual": {
+      "node": 667,
+      "coachNode": 28,
+      "cache": 16,
+      "coachNodeNegative": 13,
+      "coachChrome": 34,
+      "coachChromeNegative": 7,
+      "viewportChrome": 14,
+      "viewportNegative": 8,
+      "offOn": 11,
+      "offOnNegative": 5,
+      "artifactsEach": 80,
+      "runtimeEach": 76
+    },
+    "notRerun": [
+      "Worker9/9",
+      "A-F19",
+      "resource12/3",
+      "originalCache3Mutants"
+    ],
+    "artifactDigest": "fae5baa27587632400e807e00c57ffd0003cc8173e72eea4eca4b1ec38790b88"
+  },
+  "newDocumentHeadCI": {
+    "required": true,
+    "statusAtDocumentationCommit": "PENDING; no future success asserted",
+    "finalExternalRecord": "C:/Users/Robin/.codex/visualizations/2026/11/20/01a1f7cf-acae-7db2-b05e-faff05428688/pr32-final-evidence-sync-20261207/CI_POST_VERIFY.json"
+  },
+  "resourceStability": {
+    "rounds": 12,
+    "negativeControls": 3,
+    "status": "NOT_REPRODUCED",
+    "diagnosis": "RECOVERED_CAUSE_UNCONFIRMED",
+    "rerunThisDocumentationTask": false
+  },
+  "pointerSafety": {
+    "commit": "7e2123d694f7f46fd1849b2336b90259903e0c03",
+    "branch": "codex/pr32-pointer-safety-fixture",
+    "integratedIntoPR32": false,
+    "pushed": false,
+    "originalFailurePreserved": true
+  },
+  "evidenceSynchronization": [
+    {
+      "path": "C:/Users/Robin/.codex/visualizations/2026/11/20/01a1f7cf-acae-7db2-b05e-faff05428688/pr32-final-evidence-sync-20261207/PRESERVATION_MANIFEST.json",
+      "sha256": "bbc2b9e79d9889421af8a5917c8389ca93b5facfeb28e1a30e474d08d112b72a"
+    },
+    {
+      "path": "C:/Users/Robin/.codex/visualizations/2026/11/20/01a1f7cf-acae-7db2-b05e-faff05428688/pr32-final-evidence-sync-20261207/RUNTIME_INITIAL.json",
+      "sha256": "ba097d12e3b5d4aadeb8f6bfb59339df584466cca2a3d224f1300b3a57f6c82a"
+    },
+    {
+      "path": "C:/Users/Robin/.codex/visualizations/2026/11/20/01a1f7cf-acae-7db2-b05e-faff05428688/pr32-final-evidence-sync-20261207/preserved-risk/EVIDENCE_INDEX.json",
+      "sha256": "c9c66a2512e8e3974258df553c8731ba776b0e53974fe6460e5ce75afea4e841"
+    },
+    {
+      "path": "C:/Users/Robin/.codex/visualizations/2026/11/20/01a1f7cf-acae-7db2-b05e-faff05428688/pr32-final-evidence-sync-20261207/OFF_PRESERVATION.md",
+      "sha256": "9741c1941e86179926f752a0b6a2c7f458d210247b700ad5b318aa145ad20777"
+    },
+    {
+      "path": "C:/Users/Robin/.codex/visualizations/2026/11/20/01a1f7cf-acae-7db2-b05e-faff05428688/pr32-final-evidence-sync-20261207/OFF_PRESERVATION_VERIFY.json",
+      "sha256": "670efc8ff563b8d7bba49ff806ce02a0a27e5670c26c64b15457eeee0916bee1"
+    },
+    {
+      "path": "C:/Users/Robin/.codex/visualizations/2026/11/20/01a1f7cf-acae-7db2-b05e-faff05428688/pr32-final-evidence-sync-20261207/RECOVERY_FULL.bundle",
+      "sha256": "38bcdd69a924a4d9bc539622fb115aaa74f7bc2cbc605a4e742c5749306b44e3"
+    }
+  ]
 }
