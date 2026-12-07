@@ -1,6 +1,16 @@
-# U3-01C-1 — production-capable original 3D coach
+# U3-01C-2 — original 3D coach ON candidate design
 
-Base: bec21475f82a676e96e1487f0421f3101a7e78d1. Prototype: PR #30 dcfec9da5c8940241945bebcfbfaf20229e72f85. This separate branch leaves PR #30 and PR #28 Draft. No release or production activation is authorized.
+Current authority: [C2_STATUS.md](C2_STATUS.md) and [C2_EVIDENCE_INDEX.json](C2_EVIDENCE_INDEX.json). PR #32 is a genuine ON candidate, not the former C-1 synthetic ON preview. This documentation change does not modify the product or authorize a release.
+
+| State | Source | AI_COACH_ENABLED | Cache |
+| --- | --- | --- | --- |
+| Published Production / main | b59944ea833cac8b5889d82ed7f8e96764ab3fb2 (PR #31 OFF-only release) | boolean false | 6a4ad6174a |
+| PR #32 ON runtime | 1752a449b33bffa04f24679efe2c6f9909fcf296 | boolean true | 6f3287c158 |
+| Corrected-tool isolated OFF control | Local OFF commit fd07db3b1380eda4acc3a4a0b6900cd706f8129e; not pushed or published | boolean false | 30d455397b |
+
+The genuine ON and derived OFF Jekyll artifacts each contain 80 files / 76 Runtime assets. The ON candidate is unmerged, undeployed and not enabled in Production. Documentation-only commits are bound to unchanged Runtime through the C-2 index and external closeout; they do not relabel old tests as newly executed.
+
+Historical lineage: C-1 Base bec21475f82a676e96e1487f0421f3101a7e78d1; PR #30 prototype dcfec9da5c8940241945bebcfbfaf20229e72f85. PR #30, #28 and #29 remain Draft. The original C-1 reports retain their historical source and conclusions.
 
 ## Scope and module mapping
 
@@ -13,7 +23,7 @@ The existing Three.js board, world coordinates, original Session, legal-move aut
 | coach-worker.mjs | ai-coach-worker.js |
 | preview.mjs | ai-coach-ui.js |
 | framing.mjs | ai-coach-framing.js |
-| loopback/query opt-in | ai-coach-config.js: AI_COACH_ENABLED=false |
+| loopback/query opt-in | ai-coach-config.js: release-controlled boolean; true in C-2 candidate, false in published main |
 
 All production modules use .js because existing Jekyll excludes all .mjs and staging. Tests and reports stay under this excluded directory. No exclude setting is relaxed.
 
@@ -35,10 +45,12 @@ Root main.js adds only optional adapter hooks, a guarded asynchronous loader and
 
 ## Cache and failure behavior
 
-All six modules are root .js files, so the unchanged tools/bump-cache.mjs includes their contents in the cache cohort. Index, main, dynamic imports, Worker URLs and Worker imports receive the same version. The existing tool canonicalizes EOL only for version computation; Artifact acceptance compares original Git Blob buffers, not normalized text. Changing the flag also changes the version. CSS/rules/AI code are not rewritten to accommodate tests.
+All six modules are root .js files in the cache cohort. The C-2R correction to tools/bump-cache.mjs uses syntax-aware dependency handling and manages the former named piece-glyph-orientation token as well as hexadecimal tokens. Index, main, dynamic imports, Worker URLs and Worker imports receive the same version. Old managed tokens are excluded from the version hash; readonly --check rejects inconsistent managed URLs. EOL canonicalization is only for version computation; Artifact acceptance compares original Git Blob buffers, not normalized text. Changing the flag also changes the version. This documentation remediation does not edit the generator, use its write mode, change Cache or rewrite CSS/rules/AI code.
 
 The initial integration used a static main import for config. Injected 404 and missing export prevented all board initialization (P2). Original source-v1, screenshots and failure JSON are retained externally. The final dynamic loader fixes this; tests require actual normal player/opponent moves and preservation of an already played Session after a delayed config failure. A mutant that resets the Session in the failure handler must be detected by a behavior assertion.
 
 ## Limits
 
-Finite search is not optimality or a full variation proof. Existing pinned Three.js CDN imports remain external and unchanged. Chrome tests use isolated synthetic data and simulated touch, not real-device or screen-reader validation. Child/teacher UAT, teaching effectiveness, other browsers, full keyboard board operation, true BFCache and long-term performance remain untested. Static release changes require reload; there is no live remote kill switch. See RELEASE_PLAN.md.
+Finite search is not optimality or a full variation proof. Existing pinned Three.js CDN imports remain external and unchanged. Chrome tests use isolated synthetic data and simulated touch, not real-device or screen-reader validation. OWNER_C2_HUMAN_UAT=PASS_OWNER_REPORTED (Owner report dated 2026-12-04; not independent or educational validation); CHILD_UAT=NOT_RUN; TEACHER_UAT=NOT_RUN. Teaching effectiveness, other browsers, full keyboard board operation, true BFCache and long-term performance remain untested. RESOURCE_DIAGNOSIS=RECOVERED_CAUSE_UNCONFIRMED; historical ERR_NO_BUFFER_SPACE is not a proven permanent fix. Static release changes require reload; there is no live remote kill switch. Merging this true candidate to Pages source main may activate it automatically; Release HOLD is not a deployment lock. See [RELEASE_PLAN.md](RELEASE_PLAN.md).
+
+2026-12-07 evidence synchronization changes only current documentation. No runtime, tests, Cache or workflow change. Source/CI/protection binding and durable recovery material are indexed by C2_STATUS.md and C2_EVIDENCE_INDEX.json.

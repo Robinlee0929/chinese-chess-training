@@ -21,6 +21,23 @@ async function visibleTarget(p){
  assert(changed>8,'CAPTURE_TARGET_VISIBLE_PIXELS '+changed);return changed;
 }
 async function ask(p){await p.locator('#btnCoach').click();await p.waitForFunction(()=>__chess.aiCoach.status==='ready');return p.evaluate(()=>__chess.aiCoach);}
+// A completed, validated candidate can synchronously clear ready when the mutant calls doMove.
+// Wait for execution evidence, not elapsed time or the transient coach status. Preconditions
+// run outside the mutation-detection catch: failure/timeout/missing execution must fail the suite.
+async function prepareAutomaticMoveProbe(p){
+ const before=await state(p);
+ await p.evaluate(()=>{const w=window.__automaticMoveWitness={entered:0,completed:0};document.querySelector('#btnCoach').addEventListener('click',()=>{w.requestMs=performance.now();},{capture:true,once:true});});
+ await p.locator('#btnCoach').click();
+ await p.waitForFunction(()=>window.__automaticMoveWitness?.completed||__chess.aiCoach.status==='error',null,{timeout:10000});
+ const execution=await p.evaluate(()=>window.__automaticMoveWitness);
+ if(execution.entered!==1||execution.completed!==1||execution.candidate?.facts?.legal!==true||execution.candidate?.evidence?.kind!=='ENGINE_SEARCH_EVIDENCE')throw Error('AUTOMATIC_MOVE_EXECUTION_NOT_CONFIRMED');
+ assert.equal(execution.before,before,'MUTANT_PRE_MOVE_SOURCE');
+ assert(execution.requestMs<=execution.beforeMs&&execution.beforeMs<=execution.afterMs,'MUTANT_EVENT_ORDER');
+ const from=JSON.parse(execution.before),to=JSON.parse(execution.after);
+ assert.equal(to.history.length,from.history.length+1,'MUTANT_MOVE_RECORDED');
+ assert.notDeepEqual(to.board,from.board,'MUTANT_BOARD_CHANGED');
+ return{before,execution};
+}
 try{
  const c=await browser.newContext(),p=await c.newPage(),requested=[];p.on('request',r=>requested.push(r.url()));await p.goto(process.argv[4]);await idle(p);assert.equal(await p.locator('#aiCoachPanel').count(),0);assert(!requested.some(x=>/ai-coach-(?!config)/.test(x)));record('default OFF: no UI, import, Worker or hidden suggestion');await c.close();
  for(const[width,height]of[[320,568],[375,812],[390,844],[844,390],[1440,1000]]){
@@ -61,14 +78,15 @@ try{
   {name:'capture-marker-occluded',file:'ai-coach-ui.js',from:"kind==='from'?.54:.56,kind==='from'?.66:.70",to:"kind==='from'?.54:.18,kind==='from'?.66:.33",probe:async p=>{await p.evaluate(b=>__chess.resetTo(b,'red'),captureBoard());await idle(p);const v=await ask(p);assert(v.candidate.facts.capture);await visibleTarget(p);}},
   {name:'focus-to-body',file:'ai-coach-ui.js',from:'button.disabled=!v.available;',to:"button.disabled=!v.available||v.status==='loading';",probe:async p=>{await p.locator('#btnCoach').focus();await p.keyboard.press('Enter');await p.waitForFunction(()=>__chess.aiCoach.status!=='idle');assert.equal(await p.evaluate(()=>document.activeElement.id),'btnCoach','SEARCH_FOCUS');}},
   {name:'automatic-request',file:'ai-coach-ui.js',from:'coach.sync();',to:'coach.sync();coach.request();',probe:async p=>{await p.waitForTimeout(500);assert.equal((await p.evaluate(()=>__chess.aiCoach)).candidate,null,'NO_UNREQUESTED_ANSWER');}},
-  {name:'automatic-move',file:'ai-coach-ui.js',from:'if(v.candidate){const c=v.candidate,f=c.facts;',to:'if(v.candidate){const c=v.candidate,f=c.facts;window.__chess.doMove(c.move.from,c.move.to);',probe:async p=>{const b=await state(p);await p.locator('#btnCoach').click();await p.waitForTimeout(600);assert.equal(await state(p),b,'NO_AUTO_MOVE');}},
+  {name:'automatic-move',file:'ai-coach-ui.js',from:'if(v.candidate){const c=v.candidate,f=c.facts;',to:"if(v.candidate){const c=v.candidate,f=c.facts;const w=window.__automaticMoveWitness;w.entered++;w.candidate=c;w.beforeMs=performance.now();w.before=JSON.stringify({board:__chess.board,history:__chess.history,turn:__chess.turn,session:__chess.normalGameRecordSession});window.__chess.doMove(c.move.from,c.move.to);w.after=JSON.stringify({board:__chess.board,history:__chess.history,turn:__chess.turn,session:__chess.normalGameRecordSession});w.afterMs=performance.now();w.completed++;",prepare:prepareAutomaticMoveProbe,expectedAssertion:'NO_AUTO_MOVE',probe:async(p,prepared)=>{assert.equal(await state(p),prepared.before,'NO_AUTO_MOVE');}},
   {name:'wrong-3d-coordinate',file:'ai-coach-ui.js',from:'mesh.position.set(v.x,.04,v.z);',to:'mesh.position.set(v.x+1,.04,v.z);',probe:async p=>{const v=await ask(p);assert(v.markers.every(m=>m.position.x===m.c-4),'MARKER_COORDINATES');}},
   {name:'stale-marker-after-close',file:'ai-coach-ui.js',from:'if(!move)return;',to:'if(!move)return;',replace:body=>body.replace('for(const mesh of [...group.children])','for(const mesh of (move?[...group.children]:[]))'),probe:async p=>{await ask(p);await p.locator('#btnCoachClose').click();assert.equal((await p.evaluate(()=>__chess.aiCoach)).markers.length,0,'CLEAR_MARKERS');}},
   {name:'persist-coach-answer',file:'ai-coach-ui.js',from:'if(v.candidate){const c=v.candidate,f=c.facts;',to:"if(v.candidate){const c=v.candidate,f=c.facts;localStorage.setItem('coach-mutant','answer');",probe:async p=>{const before=await p.evaluate(()=>({...localStorage}));await ask(p);assert.equal(await p.evaluate(()=>localStorage.getItem('coach-mutant')),null,'NO_COACH_STORAGE_INJECTED_KEY');}},
  ];
  for(const m of mutants){let imported=false,initialized=false,detected=false,reason='';const{ctx,p}=await page(undefined,async ctx=>{await ctx.route('**/'+m.file+'?*',async route=>{const response=await route.fetch();let body=await response.text();assert(body.includes(m.from));body=m.replace?m.replace(body):body.replace(m.from,m.to);await route.fulfill({response,body});imported=true;});});initialized=await p.locator('#btnCoach').count()===1;
-  try{await m.probe(p);}catch(e){if(e.code!=='ERR_ASSERTION')throw e;detected=true;reason=e.message;}
-  negative.push({name:m.name,importSucceeded:imported,initializationSucceeded:initialized,detected,reason});assert(detected,m.name+' survived');await ctx.close();
+  const prepared=m.prepare?await m.prepare(p):null;
+  try{await m.probe(p,prepared);}catch(e){if(e.code!=='ERR_ASSERTION'||(m.expectedAssertion&&!e.message.startsWith(m.expectedAssertion)))throw e;detected=true;reason=e.message;}
+  negative.push({name:m.name,importSucceeded:imported,initializationSucceeded:initialized,detected,reason,...(prepared?{execution:prepared.execution}:{})});assert(detected,m.name+' survived');await ctx.close();
  }
  fs.writeFileSync(out+'/results.json',JSON.stringify({status:'PASS',browser:browser.version(),positive:results,negative,errors,sourceHashes:Object.fromEntries(['main.js','ai-coach-contract.js','ai-coach-controller.js','ai-coach-ui.js','ai-coach-worker.js','ai-coach-framing.js'].map(f=>[f,createHash('sha256').update(fs.readFileSync(f)).digest('hex')]))},null,2));console.log(JSON.stringify({positive:results.length,negative:negative.length,errors}));
 }catch(e){fs.writeFileSync(out+'/failure.json',JSON.stringify({error:e.stack,results,negative,errors},null,2));throw e;}finally{await browser.close();}

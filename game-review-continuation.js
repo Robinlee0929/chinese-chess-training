@@ -1,5 +1,5 @@
-import { RED, BLACK } from './game.js?v=6a4ad6174a';
-import { createGameTimeline } from './game-record.js?v=6a4ad6174a';
+import { RED, BLACK } from './game.js?v=6f3287c158';
+import { createGameTimeline } from './game-record.js?v=6f3287c158';
 
 const DIFFICULTIES = new Set(['easy', 'medium', 'hard']);
 
