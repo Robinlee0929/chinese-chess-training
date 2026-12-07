@@ -1,0 +1,899 @@
+{
+  "provenance": "Owner-controlled, explicit coordinate expectations; no product rule function generates expected answers. Bounded regression oracle, not a complete independent engine.",
+  "cases": [
+    {
+      "id": "facing-exposed",
+      "rule": "將帥照面",
+      "pieces": [
+        [
+          0,
+          4,
+          "K",
+          "red"
+        ],
+        [
+          9,
+          4,
+          "K",
+          "black"
+        ],
+        [
+          5,
+          4,
+          "R",
+          "red"
+        ]
+      ],
+      "to": [
+        5,
+        5
+      ],
+      "legal": false,
+      "from": [
+        5,
+        4
+      ]
+    },
+    {
+      "id": "facing-block-preserved",
+      "rule": "將帥照面",
+      "pieces": [
+        [
+          0,
+          4,
+          "K",
+          "red"
+        ],
+        [
+          9,
+          4,
+          "K",
+          "black"
+        ],
+        [
+          5,
+          4,
+          "R",
+          "red"
+        ]
+      ],
+      "to": [
+        6,
+        4
+      ],
+      "legal": true,
+      "from": [
+        5,
+        4
+      ]
+    },
+    {
+      "id": "self-check-unrelated",
+      "rule": "己方被將軍",
+      "pieces": [
+        [
+          0,
+          4,
+          "K",
+          "red"
+        ],
+        [
+          9,
+          3,
+          "K",
+          "black"
+        ],
+        [
+          4,
+          4,
+          "R",
+          "black"
+        ],
+        [
+          2,
+          0,
+          "R",
+          "red"
+        ]
+      ],
+      "to": [
+        2,
+        1
+      ],
+      "legal": false,
+      "from": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": "escape-by-block",
+      "rule": "解將",
+      "pieces": [
+        [
+          0,
+          4,
+          "K",
+          "red"
+        ],
+        [
+          9,
+          3,
+          "K",
+          "black"
+        ],
+        [
+          4,
+          4,
+          "R",
+          "black"
+        ],
+        [
+          2,
+          0,
+          "R",
+          "red"
+        ]
+      ],
+      "to": [
+        2,
+        4
+      ],
+      "legal": true,
+      "from": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": "escape-by-king",
+      "rule": "解將",
+      "pieces": [
+        [
+          0,
+          4,
+          "K",
+          "red"
+        ],
+        [
+          9,
+          3,
+          "K",
+          "black"
+        ],
+        [
+          4,
+          4,
+          "R",
+          "black"
+        ],
+        [
+          2,
+          0,
+          "R",
+          "red"
+        ]
+      ],
+      "to": [
+        0,
+        5
+      ],
+      "legal": true,
+      "from": [
+        0,
+        4
+      ]
+    },
+    {
+      "id": "exposes-own-king",
+      "rule": "暴露己方將帥",
+      "pieces": [
+        [
+          0,
+          4,
+          "K",
+          "red"
+        ],
+        [
+          9,
+          3,
+          "K",
+          "black"
+        ],
+        [
+          4,
+          4,
+          "R",
+          "black"
+        ],
+        [
+          2,
+          4,
+          "R",
+          "red"
+        ]
+      ],
+      "to": [
+        2,
+        5
+      ],
+      "legal": false,
+      "from": [
+        2,
+        4
+      ]
+    },
+    {
+      "id": "horse-False",
+      "rule": "蹩馬腳",
+      "pieces": [
+        [
+          0,
+          4,
+          "K",
+          "red"
+        ],
+        [
+          9,
+          4,
+          "K",
+          "black"
+        ],
+        [
+          5,
+          4,
+          "P",
+          "red"
+        ],
+        [
+          2,
+          1,
+          "N",
+          "red"
+        ]
+      ],
+      "to": [
+        4,
+        2
+      ],
+      "legal": true,
+      "from": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "elephant-False",
+      "rule": "塞象眼",
+      "pieces": [
+        [
+          0,
+          4,
+          "K",
+          "red"
+        ],
+        [
+          9,
+          4,
+          "K",
+          "black"
+        ],
+        [
+          5,
+          4,
+          "P",
+          "red"
+        ],
+        [
+          2,
+          2,
+          "B",
+          "red"
+        ]
+      ],
+      "to": [
+        4,
+        4
+      ],
+      "legal": true,
+      "from": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "horse-True",
+      "rule": "蹩馬腳",
+      "pieces": [
+        [
+          0,
+          4,
+          "K",
+          "red"
+        ],
+        [
+          9,
+          4,
+          "K",
+          "black"
+        ],
+        [
+          5,
+          4,
+          "P",
+          "red"
+        ],
+        [
+          2,
+          1,
+          "N",
+          "red"
+        ],
+        [
+          3,
+          1,
+          "P",
+          "red"
+        ]
+      ],
+      "to": [
+        4,
+        2
+      ],
+      "legal": false,
+      "from": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "elephant-True",
+      "rule": "塞象眼",
+      "pieces": [
+        [
+          0,
+          4,
+          "K",
+          "red"
+        ],
+        [
+          9,
+          4,
+          "K",
+          "black"
+        ],
+        [
+          5,
+          4,
+          "P",
+          "red"
+        ],
+        [
+          2,
+          2,
+          "B",
+          "red"
+        ],
+        [
+          3,
+          3,
+          "P",
+          "red"
+        ]
+      ],
+      "to": [
+        4,
+        4
+      ],
+      "legal": false,
+      "from": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "cannon-0-screens",
+      "rule": "砲架",
+      "pieces": [
+        [
+          0,
+          4,
+          "K",
+          "red"
+        ],
+        [
+          9,
+          4,
+          "K",
+          "black"
+        ],
+        [
+          5,
+          4,
+          "P",
+          "red"
+        ],
+        [
+          2,
+          0,
+          "C",
+          "red"
+        ],
+        [
+          6,
+          0,
+          "R",
+          "black"
+        ]
+      ],
+      "to": [
+        6,
+        0
+      ],
+      "legal": false,
+      "from": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": "cannon-1-screens",
+      "rule": "砲架",
+      "pieces": [
+        [
+          0,
+          4,
+          "K",
+          "red"
+        ],
+        [
+          9,
+          4,
+          "K",
+          "black"
+        ],
+        [
+          5,
+          4,
+          "P",
+          "red"
+        ],
+        [
+          2,
+          0,
+          "C",
+          "red"
+        ],
+        [
+          6,
+          0,
+          "R",
+          "black"
+        ],
+        [
+          3,
+          0,
+          "P",
+          "red"
+        ]
+      ],
+      "to": [
+        6,
+        0
+      ],
+      "legal": true,
+      "from": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": "cannon-2-screens",
+      "rule": "砲架",
+      "pieces": [
+        [
+          0,
+          4,
+          "K",
+          "red"
+        ],
+        [
+          9,
+          4,
+          "K",
+          "black"
+        ],
+        [
+          5,
+          4,
+          "P",
+          "red"
+        ],
+        [
+          2,
+          0,
+          "C",
+          "red"
+        ],
+        [
+          6,
+          0,
+          "R",
+          "black"
+        ],
+        [
+          3,
+          0,
+          "P",
+          "red"
+        ],
+        [
+          4,
+          0,
+          "P",
+          "red"
+        ]
+      ],
+      "to": [
+        6,
+        0
+      ],
+      "legal": false,
+      "from": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": "cannon-cannot-jump-empty",
+      "rule": "砲架",
+      "pieces": [
+        [
+          0,
+          4,
+          "K",
+          "red"
+        ],
+        [
+          9,
+          4,
+          "K",
+          "black"
+        ],
+        [
+          5,
+          4,
+          "P",
+          "red"
+        ],
+        [
+          2,
+          0,
+          "C",
+          "red"
+        ],
+        [
+          4,
+          0,
+          "P",
+          "red"
+        ]
+      ],
+      "to": [
+        6,
+        0
+      ],
+      "legal": false,
+      "from": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": "elephant-river",
+      "rule": "過河限制",
+      "pieces": [
+        [
+          0,
+          4,
+          "K",
+          "red"
+        ],
+        [
+          9,
+          4,
+          "K",
+          "black"
+        ],
+        [
+          5,
+          4,
+          "P",
+          "red"
+        ],
+        [
+          4,
+          2,
+          "B",
+          "red"
+        ]
+      ],
+      "to": [
+        6,
+        4
+      ],
+      "legal": false,
+      "from": [
+        4,
+        2
+      ]
+    },
+    {
+      "id": "pawn-before-river",
+      "rule": "過河限制",
+      "pieces": [
+        [
+          0,
+          4,
+          "K",
+          "red"
+        ],
+        [
+          9,
+          4,
+          "K",
+          "black"
+        ],
+        [
+          5,
+          4,
+          "P",
+          "red"
+        ],
+        [
+          3,
+          0,
+          "P",
+          "red"
+        ]
+      ],
+      "to": [
+        3,
+        1
+      ],
+      "legal": false,
+      "from": [
+        3,
+        0
+      ]
+    },
+    {
+      "id": "pawn-after-river",
+      "rule": "過河限制",
+      "pieces": [
+        [
+          0,
+          4,
+          "K",
+          "red"
+        ],
+        [
+          9,
+          4,
+          "K",
+          "black"
+        ],
+        [
+          5,
+          4,
+          "P",
+          "red"
+        ],
+        [
+          5,
+          0,
+          "P",
+          "red"
+        ]
+      ],
+      "to": [
+        5,
+        1
+      ],
+      "legal": true,
+      "from": [
+        5,
+        0
+      ]
+    },
+    {
+      "id": "pawn-backward",
+      "rule": "不合法走棋",
+      "pieces": [
+        [
+          0,
+          4,
+          "K",
+          "red"
+        ],
+        [
+          9,
+          4,
+          "K",
+          "black"
+        ],
+        [
+          5,
+          4,
+          "P",
+          "red"
+        ],
+        [
+          5,
+          0,
+          "P",
+          "red"
+        ]
+      ],
+      "to": [
+        4,
+        0
+      ],
+      "legal": false,
+      "from": [
+        5,
+        0
+      ]
+    },
+    {
+      "id": "king-palace",
+      "rule": "九宮限制",
+      "pieces": [
+        [
+          2,
+          3,
+          "K",
+          "red"
+        ],
+        [
+          9,
+          4,
+          "K",
+          "black"
+        ]
+      ],
+      "to": [
+        3,
+        3
+      ],
+      "legal": false,
+      "from": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "advisor-palace",
+      "rule": "九宮限制",
+      "pieces": [
+        [
+          0,
+          4,
+          "K",
+          "red"
+        ],
+        [
+          9,
+          4,
+          "K",
+          "black"
+        ],
+        [
+          5,
+          4,
+          "P",
+          "red"
+        ],
+        [
+          2,
+          3,
+          "A",
+          "red"
+        ]
+      ],
+      "to": [
+        3,
+        4
+      ],
+      "legal": false,
+      "from": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "own-piece-capture",
+      "rule": "不合法吃子",
+      "pieces": [
+        [
+          0,
+          4,
+          "K",
+          "red"
+        ],
+        [
+          9,
+          4,
+          "K",
+          "black"
+        ],
+        [
+          5,
+          4,
+          "P",
+          "red"
+        ],
+        [
+          2,
+          0,
+          "R",
+          "red"
+        ],
+        [
+          2,
+          2,
+          "P",
+          "red"
+        ]
+      ],
+      "to": [
+        2,
+        2
+      ],
+      "legal": false,
+      "from": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": "rook-positive",
+      "rule": "合法走棋",
+      "pieces": [
+        [
+          0,
+          4,
+          "K",
+          "red"
+        ],
+        [
+          9,
+          4,
+          "K",
+          "black"
+        ],
+        [
+          5,
+          4,
+          "P",
+          "red"
+        ],
+        [
+          2,
+          0,
+          "R",
+          "red"
+        ]
+      ],
+      "to": [
+        2,
+        3
+      ],
+      "legal": true,
+      "from": [
+        2,
+        0
+      ]
+    }
+  ]
+}

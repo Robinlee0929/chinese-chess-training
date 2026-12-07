@@ -24,7 +24,7 @@ const server = createServer(async (q, r) => { try {
 } catch { r.writeHead(404); r.end(); } });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const url = `http://127.0.0.1:${server.address().port}/`, browser = await chromium.launch({ channel: 'chrome', headless: true });
-const watchdog = setTimeout(() => void browser.close(), 600000);
+const watchdog = setTimeout(() => void browser.close(), process.env.GITHUB_ACTIONS === 'true' ? 1800000 : 600000);
 const navIds = ['btnGameReviewFirst', 'btnGameReviewPrevious', 'btnGameReviewNext', 'btnGameReviewLast'];
 const idle = p => p.waitForFunction(() => window.__chess && !__chess.busy && !__chess.aiThinking && __chess.pieces.every(m => Math.abs(m.position.y - .18) < .0001));
 const live = p => p.evaluate(() => ({ board: __chess.board, history: __chess.history, turn: __chess.turn, mode: __chess.mode, side: __chess.humanSide, session: __chess.normalGameRecordSession }));

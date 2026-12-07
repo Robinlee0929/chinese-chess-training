@@ -1,0 +1,59 @@
+# DRAFT ONLY. Review and pin action refs to full audited SHAs before activation.
+# No deployment, write permissions, AI accounts, credentials or branch-protection mutation.
+name: Owner portable QA
+on: [workflow_dispatch, pull_request]
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      QA_RUNNER: GitHub Actions Ubuntu
+      QA_RISK: HIGH
+      BUNDLE_FROZEN: 'true'
+    steps:
+      - name: Initialize runner paths
+        env:
+          QA_RUNNER_TEMP: ${{ runner.temp }}
+        run: |
+          echo "QA_OUTPUT=$QA_RUNNER_TEMP/owner-qa-evidence" >> "$GITHUB_ENV"
+          echo "QA_ARTIFACT=$QA_RUNNER_TEMP/owner-qa-artifact" >> "$GITHUB_ENV"
+          echo "GEM_HOME=$QA_RUNNER_TEMP/owner-qa-gems" >> "$GITHUB_ENV"
+          echo "QA_GEM_HOME=$QA_RUNNER_TEMP/owner-qa-gems" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.2'
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2.3'
+          bundler: '2.4.19'
+      - run: npm ci
+        working-directory: tools/qa
+      - run: npx playwright install --with-deps chromium firefox
+        working-directory: tools/qa
+      - name: Install locked Jekyll dependencies
+        run: bundle install --gemfile tools/qa/Gemfile
+      - name: Execute full required QA without AI services
+        working-directory: tools/qa
+        run: |
+          export CHROME_PATH="$(node --input-type=module -e "import {chromium} from 'playwright'; console.log(chromium.executablePath())")"
+          npm run qa:full
+      - name: Validate and archive scanned evidence
+        if: always()
+        run: |
+          RUN_ID="$(node --input-type=module -e "import fs from 'node:fs'; console.log(JSON.parse(fs.readFileSync(process.env.QA_OUTPUT+'/report.json')).runId)")"
+          node tools/qa/artifact.mjs "$QA_OUTPUT" "$QA_ARTIFACT" --run-id "$RUN_ID"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: owner-qa-evidence-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/owner-qa-artifact/*.tar.gz
+            ${{ runner.temp }}/owner-qa-artifact/*.sha256
+          if-no-files-found: error
+# Final Owner approval is separate. A green execution job never authorizes deployment.

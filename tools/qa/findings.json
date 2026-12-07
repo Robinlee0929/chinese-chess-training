@@ -1,0 +1,34 @@
+[
+  {
+    "id": "R1",
+    "required": true,
+    "resolved": true,
+    "source": "CHESS-QA-INDEPENDENCE-002",
+    "resolution": "Targeted implementation in CHESS-QA-INDEPENDENCE-003; required regression and controls must pass independently",
+    "verification": "evidence-test.mjs E01-E14 + full run sealing"
+  },
+  {
+    "id": "R2",
+    "required": true,
+    "resolved": true,
+    "source": "CHESS-QA-INDEPENDENCE-002",
+    "resolution": "Targeted implementation in CHESS-QA-INDEPENDENCE-003; required regression and controls must pass independently",
+    "verification": "actionlint CI expression validation"
+  },
+  {
+    "id": "R3",
+    "required": true,
+    "resolved": true,
+    "source": "CHESS-QA-INDEPENDENCE-002",
+    "resolution": "Targeted implementation in CHESS-QA-INDEPENDENCE-003; required regression and controls must pass independently",
+    "verification": "artifact-test.mjs A01-A05 + actual full-evidence archive roundtrip"
+  },
+  {
+    "id": "R4",
+    "required": true,
+    "resolved": true,
+    "source": "CHESS-QA-INDEPENDENCE-002",
+    "resolution": "Targeted implementation in CHESS-QA-INDEPENDENCE-003; required regression and controls must pass independently",
+    "verification": "process-test.mjs P01-P06 on Windows and WSL"
+  }
+]

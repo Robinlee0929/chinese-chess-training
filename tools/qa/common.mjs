@@ -1,0 +1,10 @@
+import fs from 'node:fs';import path from 'node:path';import {fileURLToPath}from'node:url';import{execFileSync}from'node:child_process';import{createHash}from'node:crypto';
+export const root=path.resolve(fileURLToPath(new URL('../../',import.meta.url)));
+export const hash=b=>createHash('sha256').update(b).digest('hex');
+export const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',windowsHide:true}).trim();
+export function sourceIdentity(){const files=execFileSync('git',['ls-files','-cz','--others','--exclude-standard'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean).sort();const manifest=Object.fromEntries([...new Set(files)].map(p=>[p,hash(fs.readFileSync(path.join(root,p)))]));return{commit:git('rev-parse','HEAD'),branch:git('branch','--show-current'),dirty:git('status','--porcelain=v1').length>0,manifest,manifestDigest:hash(JSON.stringify(manifest))};}
+export function writeJSON(p,v){fs.writeFileSync(p,JSON.stringify(v,null,2)+'\n',{flag:'wx'});}
+export function externalOutput(p){p=path.resolve(p);const rel=path.relative(root,p);if(!rel||(!rel.startsWith('..'+path.sep)&&rel!=='..'&&!path.isAbsolute(rel)))throw Error('QA output must be outside source');return p;}
+export function walk(dir,prefix=''){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>{if(e.isSymbolicLink())throw Error('Evidence symlink rejected');return e.isDirectory()?walk(path.join(dir,e.name),prefix+e.name+'/'):[prefix+e.name];}).sort();}
+export function sealEvidence(out){const files=walk(out).filter(n=>n!=='evidence-manifest.json');writeJSON(path.join(out,'evidence-manifest.json'),Object.fromEntries(files.map(n=>[n,hash(fs.readFileSync(path.join(out,n)))])));}
+export function verifyEvidence(out){try{const m=JSON.parse(fs.readFileSync(path.join(out,'evidence-manifest.json'))),names=walk(out).filter(n=>n!=='evidence-manifest.json');if(JSON.stringify(names)!==JSON.stringify(Object.keys(m).sort()))return false;return names.every(n=>!n.split('/').includes('..')&&hash(fs.readFileSync(path.join(out,n)))===m[n]);}catch{return false;}}

@@ -30,7 +30,7 @@ const server=createServer(async(req,res)=>{
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${server.address().port}${prefix}`;
 const browser=await chromium.launch({headless:true,...(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {channel:'chrome'})});
-const watchdog=setTimeout(()=>void browser.close(),600000);
+const watchdog=setTimeout(()=>void browser.close(),process.env.GITHUB_ACTIONS === 'true' ? 1800000 : 600000);
 const check=async(name,fn)=>{await fn();results.push({name,status:'PASS'});console.log('PASS '+name);};
 const idle=p=>p.waitForFunction(()=>window.__chess && !__chess.busy && !__chess.aiThinking);
 const toolbar=async(p,id)=>{if(!await p.locator(id).isVisible())await p.locator('#btnMore').click();await p.locator(id).click();};
