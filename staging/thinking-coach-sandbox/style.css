@@ -4,3 +4,84 @@
 @media(max-width:620px){body{padding:16px 12px}header{gap:12px;margin-bottom:18px}.identity h1{font-size:23px;letter-spacing:1px}.identity p{font-size:13px}.position-label{display:block;font-size:12px}.position-label select{display:block;min-width:76px;margin-top:3px;padding:8px}.stages{gap:3px;margin-bottom:20px}.stages li{font-size:14px;padding:10px 2px}.workspace{grid-template-columns:minmax(0,1fr);grid-template-areas:"coach" "board" "explore";gap:20px}.coach h2{font-size:18px;margin-bottom:8px}.question{font-size:21px;margin-bottom:12px}.coach label{font-size:14px}.coach textarea{min-height:68px;height:68px}.coach .primary{font-size:15px;min-width:170px}#uncertainty{font-size:12px;margin-top:10px}.turn{font-size:16px}.piece{font-size:clamp(18px,5.5vw,27px);border-width:1.5px}.board-tools{gap:8px;margin-top:12px}.board-tools button{font-size:14px}.exploration h2{font-size:21px}.private-note{font-size:11px}.check{width:100%}.board-lines text{font-size:38px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 .hint-buttons{display:flex;gap:6px;flex-wrap:wrap}.hint-buttons button{flex:1 1 130px;font-size:14px;padding:9px}.guidance-question{font-size:17px;line-height:1.65;margin:14px 0 8px}fieldset{min-width:0;border:1px solid var(--line);border-radius:7px;margin:12px 0;padding:12px;display:flex;flex-wrap:wrap;gap:10px}fieldset label{font-size:13px;flex:1 1 100px}fieldset select{display:block;width:100%;padding:8px}#predict[aria-pressed=true]{background:var(--teal);color:white}#prediction-status{margin-top:8px}#prediction-facts,#reflection-records{margin-top:14px;padding:12px;border-left:3px solid var(--teal);background:#ecf0e7;line-height:1.65;overflow-wrap:anywhere}#prediction-facts h3,#reflection-records h3{margin:0 0 8px;font-size:18px}#reflection-records h4{margin:12px 0 4px;font-size:15px}#reflection-records p{margin-top:5px;font-size:14px}#save-thought{margin-bottom:8px}#challenge label{display:inline-block;font-size:14px;margin:0 12px 8px 0}#challenge-progress{margin:8px 0}#guidance-tools summary{font-weight:600}
+
+/* U3-01B-4: presentation modes; the native board and advanced tools are shared. */
+header{flex-wrap:wrap}.header-controls{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.mode-label{display:flex;align-items:center;gap:8px;font-size:14px;white-space:nowrap}
+.mode-label select{max-width:160px}
+body[data-ui-mode=child] .advanced-only,body[data-ui-mode=advanced] .child-only{display:none!important}
+body[data-ui-mode=child]{max-width:1280px;padding:24px 32px}
+body[data-ui-mode=child] header{padding-bottom:18px;border-bottom:1px solid #aeb7ae;margin-bottom:20px}
+body[data-ui-mode=child] .identity h1{font-size:30px}
+body[data-ui-mode=child] .identity p{display:none}
+.child-steps{list-style:none;counter-reset:step;display:flex;gap:24px;justify-content:center;padding:0;margin:0 0 26px}
+.child-steps li{counter-increment:step;display:flex;align-items:center;gap:10px;font-size:18px;font-weight:650;flex:1;max-width:220px;color:#64716a}
+.child-steps li::before{content:counter(step);display:grid;place-items:center;flex:0 0 36px;height:36px;background:#dedfd6;border-radius:50%;color:#53615b}
+.child-steps li[aria-current]{color:var(--teal)}.child-steps li[aria-current]::before{background:var(--teal);color:white}
+body[data-ui-mode=child] .workspace{grid-template-columns:minmax(0,600px) minmax(250px,1fr);grid-template-rows:auto 1fr auto;grid-template-areas:"board prompt" "board action" "more more";gap:24px 32px}
+#child-prompt{grid-area:prompt;padding:26px 22px 0}
+#child-turn{font-size:30px;font-weight:750;margin-bottom:16px}
+#child-question{font-size:24px;line-height:1.6;font-weight:600;margin:0}
+#child-question::before{display:none}
+#child-action-area{grid-area:action;padding:0 22px;align-self:start}
+#child-action{width:100%;font-size:21px;font-weight:700;min-height:54px}
+body[data-ui-mode=child] .turn,body[data-ui-mode=child] #board-help{display:none}
+body[data-ui-mode=child] #board-scroll{width:100%;overflow-x:auto;overscroll-behavior-x:contain;border-radius:9px;scrollbar-color:#80918b #e7e7dd;scrollbar-width:auto}
+body[data-ui-mode=child] .board-wrap{box-sizing:content-box;width:calc(100% - 2px);min-width:396px;aspect-ratio:9/10}
+body[data-ui-mode=child] .piece{font-size:clamp(25px,3.3vw,36px)}
+body[data-ui-mode=child] .board-tools{gap:10px;margin-top:14px}
+body[data-ui-mode=child] .board-tools button{background:#fffdf8;color:var(--ink);border-color:#80918b;font-size:16px}
+#board-pan{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px}
+#board-pan span{font-size:12px;color:#626e66}#board-pan button{font-size:13px;padding:6px 10px}
+#child-more{grid-area:more;border-top:1px solid #aeb7ae;padding-top:4px;margin:0}
+#child-more>summary{font-size:18px;font-weight:650}
+.child-more-tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#child-branches,#child-visited{display:grid;gap:8px}
+#child-branches{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+#child-visited{max-height:240px;overflow:auto}
+#child-branches button,#child-visited button{text-align:left}
+#child-branches [aria-pressed=true],#child-visited [aria-pressed=true]{background:#e5eee8;border:2px solid var(--teal)}
+#child-help{width:min(520px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+.child-hint-levels{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.child-hint-levels button{flex:1 1 130px;font-size:16px}
+#child-hint-question{font-size:22px;font-weight:600;line-height:1.6}
+#child-facts{border-left:3px solid var(--teal);padding:10px 14px;margin-bottom:16px;background:#ecf0e7;overflow-wrap:anywhere}
+#child-facts p{margin-bottom:10px;font-size:15px}#child-facts h3{font-size:18px}
+#child-help-close{width:100%;font-size:17px}
+#child-next-action{font-size:17px;line-height:1.65;border-left:3px solid var(--teal);padding-left:12px}
+#child-reference,#child-counterexample{width:100%;margin-bottom:16px;min-height:48px}
+#reference-panel{border:2px solid var(--teal);border-radius:10px;padding:12px;margin-bottom:12px;background:#f3f7ed}
+#reference-body p{font-size:15px;line-height:1.6;margin:4px 0 10px}
+.cell[data-reference]{position:relative}
+.cell[data-reference=from]{box-shadow:inset 0 0 0 3px #146d53}
+.cell[data-reference=to]{box-shadow:inset 0 0 0 3px #865500}
+.cell[data-reference]::after{position:absolute;top:0;right:0;font-size:13px;color:#fff;padding:1px 3px;border-radius:3px;background:#146d53;content:'①'}
+.cell[data-reference=to]::after{content:'②';background:#865500}
+#reference-status:focus,#reference-feedback:focus{outline:2px solid #276fc0;outline-offset:3px}
+#child-hint-turn{margin:0 0 10px}#child-hint-next{font-size:16px;line-height:1.6;margin:0 0 18px}
+#child-hint-status{font-size:18px}#child-hint-question:focus,#child-hint-status:focus,#child-facts h3:focus{outline:2px solid #276fc0;outline-offset:4px}
+@media(max-width:1000px){
+  body[data-ui-mode=child]{padding:18px 24px}
+  body[data-ui-mode=child] .workspace{grid-template-columns:minmax(0,1.3fr) minmax(230px,1fr);column-gap:22px}
+  #child-prompt{padding:18px 0 0}#child-action-area{padding:0}
+  #child-turn{font-size:25px}#child-question{font-size:22px}
+}
+@media(max-width:620px){
+  .header-controls{gap:8px}.mode-label{display:block;font-size:12px}.mode-label select{display:block;margin-top:3px;padding:8px;max-width:140px}
+  body[data-ui-mode=child]{padding:14px 12px}
+  body[data-ui-mode=child] header{gap:12px;padding-bottom:12px;margin-bottom:14px}
+  body[data-ui-mode=child] .identity h1{font-size:22px;letter-spacing:0}
+  body[data-ui-mode=child] .header-controls{gap:8px}
+  body[data-ui-mode=child] .mode-label select{max-width:124px;font-size:14px}
+  body[data-ui-mode=child] .position-label select{min-width:56px;font-size:14px}
+  .child-steps{gap:10px;margin-bottom:16px;justify-content:space-between}
+  .child-steps li{font-size:14px;gap:5px;flex:0 1 auto}
+  .child-steps li::before{flex-basis:28px;height:28px}
+  body[data-ui-mode=child] .workspace{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"prompt" "action" "board" "more";gap:14px}
+  #child-prompt{padding:0}#child-turn{font-size:23px;margin-bottom:5px}#child-question{font-size:20px;line-height:1.45}
+  #child-action{font-size:19px;min-height:48px}
+  body[data-ui-mode=child] #notice{font-size:13px;min-height:0}
+  body[data-ui-mode=child] .board-tools{gap:8px;margin-top:10px}
+  body[data-ui-mode=child] footer{margin-top:18px}
+  #child-help{padding:20px}
+}
