@@ -1,5 +1,5 @@
-import { createGameExportController, createGameExportDownload, gameExportErrorMessage } from './export-controller.js?v=6f3287c158';
-import { captureExportSource } from './export-source.js?v=6f3287c158';
+import { createGameExportController, createGameExportDownload, gameExportErrorMessage } from './export-controller.js?v=55caf291f2';
+import { captureExportSource } from './export-source.js?v=55caf291f2';
 
 // Capability handshake: old HTML never receives new handlers; old JS leaves
 // all export buttons hidden/disabled. Missing modules cannot break game startup.
@@ -44,7 +44,7 @@ export function createGameExportUI({ document = globalThis.document, readSource,
         : button.id === 'btnGameExportEnd' ? !source.available || !source.over : false;
       try {
         captureExportSource(source, '2000-01-01T00:00:00.000Z');
-        button.disabled = false; button.title = kind === 'review' ? '匯出完整原對局，不受目前複盤著數影響' : '下載目前已確認的完整走棋進度';
+        button.disabled = false; button.title = kind === 'review' ? '下載完整原對局，或匯出目前複盤著數的 FEN' : '下載完整走棋進度或匯出目前局面 FEN';
       } catch (error) { button.disabled = true; button.title = gameExportErrorMessage(error); }
     }
   }

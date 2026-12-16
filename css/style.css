@@ -2036,6 +2036,55 @@ button.danger { color: #e99a8e; border-color: rgba(192, 83, 69, 0.55); }
 #gameExportStatus { min-height: 3.2em; }
 #gameExportClose { width: 100%; }
 [data-game-export][hidden] { display: none !important; }
+
+/* FEN uses a fixed red-bottom preview, independent of the 3D camera. */
+.fen-tools[hidden], #fenDialog [hidden] { display: none; }
+.fen-tools button, #btnFenPuzzle { min-height: 44px; }
+#btnFenGame { width: 100%; margin-top: 16px; color: var(--gold); }
+#btnFenPuzzle { grid-column: span 2; color: var(--gold); }
+#fenDialog {
+  margin: auto; width: min(480px, calc(100vw - 24px)); max-height: calc(100dvh - 24px);
+  padding: clamp(14px, 4vw, 22px); overflow: auto; overscroll-behavior: contain;
+  color: var(--text); background: var(--panel); border: 1px solid #675038; border-radius: 18px;
+  font-size: 14px; line-height: 1.55; overflow-wrap: anywhere;
+}
+#fenDialog::backdrop { background: rgba(0, 0, 0, .62); }
+#fenDialog h2 { font-size: 20px; letter-spacing: 1px; }
+#fenDialog p { margin: 8px 0; }
+#fenText {
+  display: block; width: 100%; min-height: 5.5em; resize: vertical;
+  padding: 10px; color: var(--text); background: var(--bg); border: 1px solid #735f48;
+  border-radius: 8px; font: 16px/1.4 monospace; overflow-wrap: anywhere;
+}
+#fenText:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+#fenStatus { color: #c1dcb2; }
+#fenStatus.warning { color: #ffb6a6; }
+#fenBoard {
+  display: grid; grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(10, 1fr);
+  width: min(100%, clamp(207px, 35dvh, 288px)); aspect-ratio: 9 / 10;
+  margin: 12px auto; padding: 4px; border-radius: 6px; background: #deb579;
+  color: #261f18; font: bold clamp(14px, 2.25dvh, 19px)/1 serif; isolation: isolate;
+}
+#fenBoard span { display: grid; place-items: center; position: relative; }
+#fenBoard span::before, #fenBoard span::after {
+  content: ""; position: absolute; background: #936c3e; z-index: -2;
+}
+#fenBoard span::before { left: 0; right: 0; height: 1px; }
+#fenBoard span::after { top: 0; bottom: 0; width: 1px; }
+#fenBoard span:nth-child(9n+1)::before { left: 50%; }
+#fenBoard span:nth-child(9n)::before { right: 50%; }
+#fenBoard span:nth-child(-n+9)::after, #fenBoard span:nth-child(n+47):nth-child(-n+53)::after { top: 50%; }
+#fenBoard span:nth-child(n+82)::after, #fenBoard span:nth-child(n+38):nth-child(-n+44)::after { bottom: 50%; }
+#fenBoard span[class] {
+  background: radial-gradient(circle closest-side, #ffe1a5 82%, currentColor 85% 91%, transparent 94%);
+}
+#fenBoard .red { color: #aa2418; }
+#fenReplace { display: flex; align-items: center; gap: 9px; min-height: 44px; cursor: pointer; }
+#fenAcknowledge { width: 21px; height: 21px; flex: none; accent-color: var(--gold); }
+#fenNote { color: #c4b49e; font-size: 13px; }
+.fen-actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; padding-top: 6px; }
+.fen-actions button { min-height: 44px; padding: 8px; }
+#fenApply, #fenCopy { background: var(--gold); color: var(--bg); font-weight: bold; }
 /* Import stays memory-only; the modal scrolls within both supported viewports. */
 #gameImportDialog {
   box-sizing: border-box; margin: auto; width: min(480px, calc(100vw - 24px));

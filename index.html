@@ -69,7 +69,7 @@
   "isBasedOn": "https://github.com/doggy8088/chinese-chess"
 }
 </script>
-<link rel="stylesheet" href="./css/style.css?v=6f3287c158">
+<link rel="stylesheet" href="./css/style.css?v=55caf291f2">
 <script type="importmap">
 {
   "imports": {
@@ -162,6 +162,11 @@
           <p>手動配置棋子與先行方</p>
         </div>
         <span class="editor-badge">局面編輯</span>
+      </div>
+
+      <div class="editor-tools fen-tools" hidden>
+        <button id="btnFenImport" type="button" aria-haspopup="dialog" aria-controls="fenDialog">貼上 FEN</button>
+        <button id="btnFenEditor" type="button" aria-haspopup="dialog" aria-controls="fenDialog">匯出 FEN</button>
       </div>
 
       <section class="editor-section photo-import-entry">
@@ -516,6 +521,7 @@
         <div class="library-detail-actions">
           <button id="btnLibraryDetailPractice" type="button" class="recorder-primary">開始練習</button>
           <button id="btnLibraryDetailExport" type="button">匯出此題</button>
+          <button id="btnFenPuzzle" type="button" hidden aria-haspopup="dialog" aria-controls="fenDialog">匯出起始局面 FEN</button>
           <button id="btnLibraryDetailDelete" type="button" class="danger">刪除</button>
         </div>
       </section>
@@ -586,7 +592,7 @@
           </form>
         </dialog>
         <div class="game-review-actions" aria-label="複盤操作">
-          <button id="btnGameReviewExport" type="button" data-game-export="1" hidden disabled aria-haspopup="dialog" aria-controls="gameExportDialog">匯出整局棋譜</button>
+          <button id="btnGameReviewExport" type="button" data-game-export="1" hidden disabled aria-haspopup="dialog" aria-controls="gameExportDialog">匯出棋譜／FEN</button>
           <button id="btnGameReviewAnalyze" type="button" class="game-analysis-primary">從這裡分析</button>
           <button id="btnGameReviewAiAnalyze" type="button" class="game-review-ai-primary"
             aria-label="分析目前複盤局面" aria-controls="gameReviewAiPanel" aria-busy="false">AI 分析</button>
@@ -759,6 +765,7 @@
   </dialog>
   <dialog id="gameExportDialog" data-game-export-ui="1" aria-labelledby="gameExportHeading" aria-describedby="gameExportSummary">
     <h2 id="gameExportHeading">匯出棋譜</h2>
+    <button id="btnFenGame" type="button" hidden aria-haspopup="dialog" aria-controls="fenDialog">匯出目前局面 FEN</button>
     <p id="gameExportSummary"></p>
     <p>把完整走棋進度下載到裝置，方便閱讀與分享。</p>
     <div class="game-export-formats">
@@ -768,6 +775,24 @@
     <p class="game-export-note">JSON 保留完整棋譜資料，可在「對局紀錄」匯入並複盤。</p>
     <p id="gameExportStatus" role="status" aria-live="polite" aria-atomic="true"></p>
     <button id="gameExportClose" type="button">取消／關閉</button>
+  </dialog>
+
+  <dialog id="fenDialog" aria-labelledby="fenHeading" aria-describedby="fenNote">
+    <h2 id="fenHeading"></h2>
+    <p id="fenSource"></p>
+    <textarea id="fenText" aria-label="FEN 局面文字" rows="3" dir="ltr" spellcheck="false"
+      autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="棋面 w - - 0 1"></textarea>
+    <p id="fenStatus" role="status" aria-live="polite"></p>
+    <div id="fenBoard" role="img" hidden></div>
+    <label id="fenReplace" hidden>
+      <input id="fenAcknowledge" type="checkbox"> 我同意取代目前的編輯草稿及參考照片
+    </label>
+    <p id="fenNote">FEN 只保存棋面與輪走方，載入後計數重設。完整走棋歷史請用棋譜 JSON，答案請用殺局 JSON。FEN 不含練習紀錄。</p>
+    <div class="fen-actions">
+      <button id="fenClose" type="button">取消</button>
+      <button id="fenApply" type="button" disabled>載入編輯器</button>
+      <button id="fenCopy" type="button">複製 FEN</button>
+    </div>
   </dialog>
 
   <dialog id="savedPositionsDialog" aria-labelledby="savedPositionsHeading">
@@ -916,6 +941,6 @@
   <div id="toast" class="hidden" role="status"></div>
 </div>
 
-<script type="module" src="./main.js?v=6f3287c158"></script>
+<script type="module" src="./main.js?v=55caf291f2"></script>
 </body>
 </html>

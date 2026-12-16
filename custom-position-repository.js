@@ -1,5 +1,5 @@
-import { createCustomPositionIDB } from './custom-position-idb.js?v=6f3287c158';
-import { createCustomPositionMigration } from './custom-position-migration.js?v=6f3287c158';
+import { createCustomPositionIDB } from './custom-position-idb.js?v=55caf291f2';
+import { createCustomPositionMigration } from './custom-position-migration.js?v=55caf291f2';
 
 const unavailable = new Set(['IDB_UNAVAILABLE', 'OPEN_BLOCKED', 'SecurityError', 'UnknownError',
   'VersionError', 'QuotaExceededError', 'SUSPENDED', 'STALE_LIFECYCLE', 'DISPOSED']);
