@@ -11,9 +11,16 @@ const out = path.resolve(process.argv[3]);
 const root = path.resolve(fileURLToPath(new URL('../', import.meta.url)));
 assert.ok(out !== root && !out.startsWith(root + path.sep));
 await mkdir(out, { recursive: false });
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : 'playwright');
-const browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true, headless: true });
-const report = { url: url.href, chrome: browser.version(), checks: [], console: [], errors: [] };
+const driver = await import(process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : 'playwright');
+const engine = process.env.FEN_BROWSER || 'chrome';
+assert.ok(['chrome', 'firefox'].includes(engine));
+// Standard Firefox graphics policy from PR #29. Hosted Firefox runs under Xvfb.
+const browser = engine === 'firefox'
+  ? await driver.firefox.launch({ headless: process.env.GITHUB_ACTIONS !== 'true', firefoxUserPrefs: {
+    'webgl.angle.force-warp': false, 'webgl.force-enabled': false, 'extensions.blocklist.enabled': true,
+  } })
+  : await driver.chromium.launch({ channel: 'chrome', chromiumSandbox: true, headless: true });
+const report = { url: url.href, engine, version: browser.version(), [engine]: browser.version(), checks: [], console: [], errors: [] };
 const start = 'rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1';
 const mid = 'r3k2nr/4a4/2n1b2c1/2p3p1p/4p4/2P1P4/P5P1P/1C2B1N2/4A4/RN2K3R b - - 0 1';
 const mate = '3pkp3/9/9/9/9/9/9/3Rp4/9/4K4 w - - 0 1';
@@ -76,7 +83,16 @@ async function hit(r, c) {
   await page.mouse.click(...point);
 }
 async function open(viewport, mutant = '') {
-  const context = await browser.newContext({ viewport, hasTouch: viewport.width < 500, isMobile: viewport.width < 500 });
+  // Firefox supports touch and viewport sizing, but has no Playwright isMobile mode.
+  const context = await browser.newContext({ viewport, hasTouch: viewport.width < 500,
+    ...(engine === 'chrome' ? { isMobile: viewport.width < 500 } : {}) });
+  await context.route('**/*', route => {
+    const target = new URL(route.request().url());
+    if (target.origin === url.origin || target.href.startsWith('https://cdn.jsdelivr.net/npm/three@0.160.0/'))
+      return route.continue();
+    report.errors.push('Unexpected network destination ' + target.origin);
+    return route.abort();
+  });
   await context.addInitScript(() => {
     window.fenQA = { writes: [], clipboard: '', deny: false };
     Object.defineProperty(navigator, 'clipboard', { value: { async writeText(text) {
@@ -96,6 +112,7 @@ async function open(viewport, mutant = '') {
   });
   page = await context.newPage();
   page.setDefaultTimeout(15000);
+  page.on('requestfailed', request => report.console.push(request.url() + ' ' + request.failure()?.errorText));
   page.on('pageerror', e => report.errors.push(e.message));
   page.on('console', m => {
     if (['warning', 'error'].includes(m.type())) report.console.push(m.text());
