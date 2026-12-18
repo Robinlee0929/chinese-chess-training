@@ -69,7 +69,7 @@
   "isBasedOn": "https://github.com/doggy8088/chinese-chess"
 }
 </script>
-<link rel="stylesheet" href="./css/style.css?v=55caf291f2">
+<link rel="stylesheet" href="./css/style.css?v=8f967fdad1">
 <script type="importmap">
 {
   "imports": {
@@ -293,11 +293,12 @@
           <div class="recorder-turn"><span id="practiceTurnDot"></span><span id="practiceTurnText">紅方請走</span></div>
           <div class="practice-stats">
             <span id="practiceProgress">第 1 手</span>
-            <span id="practiceMistakes">錯誤 0 次</span>
+            <span id="practiceMistakes">未符合 0 次</span>
           </div>
           <p id="practiceMessage" class="editor-message" role="status">請走出本題的第一步。</p>
           <p id="practiceHintMessage" class="practice-hint-message hidden" role="status" aria-live="polite"></p>
           <div class="practice-actions">
+            <button id="btnNextTraining" type="button" class="recorder-primary hidden">下一題</button>
             <button id="btnPracticeHint" type="button" class="recorder-primary">提示</button>
             <button id="btnPracticeRestart" type="button">重新練習</button>
             <button id="btnPracticeExit" type="button">返回答案</button>
@@ -484,6 +485,52 @@
         </div>
         <span id="libraryCount" class="editor-badge">0 題</span>
       </div>
+      <nav class="training-nav" aria-label="練習清單">
+        <button id="openToday" type="button" aria-pressed="false">今日練習</button>
+        <button id="openBook" type="button" aria-pressed="false">錯題本</button>
+        <button id="backLibrary" type="button" aria-pressed="true">題庫</button>
+      </nav>
+      <div id="trainingAlert" role="alert" class="hidden">
+        <p id="trainingError"></p>
+        <button id="retryTraining" type="button">重試儲存</button>
+      </div>
+      <section id="trainingPanel" class="hidden" aria-label="個人練習">
+        <div id="dailyOverview">
+          <h3 id="todayTitle"></h3>
+          <progress id="todayProgress" aria-label="今日完成進度"></progress>
+          <p id="todayCounts"></p>
+          <button type="button" id="startToday" class="recorder-primary">開始今日練習</button>
+          <button type="button" id="freePractice">自主複習</button>
+          <details id="trainingStats"><summary>老師與家長 · 練習摘要</summary>
+            <p id="trainingMetrics"></p>
+            <p>只計目前題目的排程紀錄。獨立完成率以所有完成為分母。延遲成功率以第 1 至 5 階到期後的完成為分母，兩者都須無提示且完全符合錄製答案。提示含中止，回收計未符合後到期獨立完成的次數。熟練只表示排程進度。</p>
+          </details>
+          <details id="trainingSettings"><summary>每日題數與排程備份</summary>
+            <form id="trainingLimits">
+              <label>每日上限<input type="number" id="dayLimit" min="1" max="100" required></label>
+              <label>其中新題<input type="number" id="newLimit" min="0" max="100" required></label>
+              <button type="submit">儲存</button>
+            </form>
+            <p>依本機日期換日，到指定時間才升級。排程 JSON 只包含複習資料與每日設定，不含題庫與原練習統計，並非全站備份。</p>
+            <div class="training-pair">
+              <button id="exportSchedule" type="button">匯出排程</button>
+              <button id="importSchedule" type="button">還原排程</button>
+            </div>
+            <input type="file" accept=".json,application/json" id="scheduleFile" hidden>
+            <div id="restorePreview" class="hidden">
+              <p id="restoreText"></p>
+              <div class="training-pair">
+                <button type="button" id="restoreConfirm">確認覆寫</button>
+                <button type="button" id="restoreCancel">取消</button>
+              </div>
+            </div>
+            <p id="settingsResult" role="status"></p>
+          </details>
+        </div>
+        <label id="bookFilter">依標籤篩選 <select id="trainingTag"></select></label>
+        <p id="trainingListTitle"></p>
+        <div id="trainingList"></div>
+      </section>
       <div class="library-transfer-actions" aria-label="題庫匯入與匯出">
         <button id="btnLibraryExportAll" type="button" disabled>匯出全部</button>
         <button id="btnLibraryImport" type="button">匯入 JSON</button>
@@ -941,6 +988,6 @@
   <div id="toast" class="hidden" role="status"></div>
 </div>
 
-<script type="module" src="./main.js?v=55caf291f2"></script>
+<script type="module" src="./main.js?v=8f967fdad1"></script>
 </body>
 </html>

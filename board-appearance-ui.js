@@ -1,5 +1,5 @@
-import { createBoardAppearanceController } from './board-appearance.js?v=55caf291f2';
-import { createBoardAppearanceStore } from './board-appearance-store.js?v=55caf291f2';
+import { createBoardAppearanceController } from './board-appearance.js?v=8f967fdad1';
+import { createBoardAppearanceStore } from './board-appearance-store.js?v=8f967fdad1';
 
 export function createBoardAppearanceUI({ surface, changed, closeMenu, doc = document }) {
   const el = id => doc.getElementById(id);

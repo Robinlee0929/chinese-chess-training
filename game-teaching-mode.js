@@ -2,9 +2,9 @@ import {
   createGameReviewAiState,
   beginGameReviewAiRequest,
   settleGameReviewAiResponse,
-} from './game-review-ai.js?v=55caf291f2';
-import { createGameMoveEvidence } from './game-review-evidence.js?v=55caf291f2';
-import { deriveGameReviewTeaching } from './game-review-teaching.js?v=55caf291f2';
+} from './game-review-ai.js?v=8f967fdad1';
+import { createGameMoveEvidence } from './game-review-evidence.js?v=8f967fdad1';
+import { deriveGameReviewTeaching } from './game-review-teaching.js?v=8f967fdad1';
 
 export function createGameTeachingModeState(revision = 0) {
   if (!Number.isInteger(revision) || revision < 0) {

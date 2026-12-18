@@ -1,4 +1,4 @@
-import { GAME_TRANSFER_FORMAT, GAME_TRANSFER_VERSION, GAME_TRANSFER_MAX_PLIES, GameTransferError, deepFreeze } from './contract.js?v=55caf291f2';
+import { GAME_TRANSFER_FORMAT, GAME_TRANSFER_VERSION, GAME_TRANSFER_MAX_PLIES, GameTransferError, deepFreeze } from './contract.js?v=8f967fdad1';
 
 const reject = (message, code = 'EXPORT_SOURCE_UNAVAILABLE') => { throw new GameTransferError(code, message); };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);

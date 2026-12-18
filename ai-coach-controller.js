@@ -1,6 +1,6 @@
-import { eligible, makeRequest, parseWire, currentSource, resultFacts, boardKey, DEADLINE_MS } from './ai-coach-contract.js?v=55caf291f2';
+import { eligible, makeRequest, parseWire, currentSource, resultFacts, boardKey, DEADLINE_MS } from './ai-coach-contract.js?v=8f967fdad1';
 
-export function createCoach({read,render,workerFactory=()=>new Worker(new URL('./ai-coach-worker.js?v=55caf291f2',import.meta.url),{type:'module'}),
+export function createCoach({read,render,workerFactory=()=>new Worker(new URL('./ai-coach-worker.js?v=8f967fdad1',import.meta.url),{type:'module'}),
   timeoutMs=DEADLINE_MS}) {
   let generation=0, pending=null, owner=null, status='idle', candidate=null, message='', disposed=false;
   const publish=()=>render({status,candidate,message,available:!disposed&&eligible(read())});

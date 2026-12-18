@@ -1,4 +1,4 @@
-import { GAME_TRANSFER_MAX_BYTES, GAME_TRANSFER_MAX_DEPTH, fail } from './contract.js?v=55caf291f2';
+import { GAME_TRANSFER_MAX_BYTES, GAME_TRANSFER_MAX_DEPTH, fail } from './contract.js?v=8f967fdad1';
 
 // Count raw bytes before removing one optional UTF-8 BOM. A second BOM is invalid.
 export function decodeTransferInput(input) {

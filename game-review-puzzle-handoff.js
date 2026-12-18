@@ -1,4 +1,4 @@
-import { createEditorState } from './puzzle-editor.js?v=55caf291f2';
+import { createEditorState } from './puzzle-editor.js?v=8f967fdad1';
 
 export class GameReviewPuzzleHandoffError extends Error {
   constructor(code, message) {

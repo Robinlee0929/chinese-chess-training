@@ -1,6 +1,6 @@
-import { hashBoard, legalMoves, inCheck } from './game.js?v=55caf291f2';
-import { replayGameTimeline } from './game-record.js?v=55caf291f2';
-import { createGameAnalysisFromPosition, applyGameAnalysisMove } from './game-analysis.js?v=55caf291f2';
+import { hashBoard, legalMoves, inCheck } from './game.js?v=8f967fdad1';
+import { replayGameTimeline } from './game-record.js?v=8f967fdad1';
+import { createGameAnalysisFromPosition, applyGameAnalysisMove } from './game-analysis.js?v=8f967fdad1';
 
 export const PRESET = 'review-v1';
 export const DEADLINE_MS = 6000;

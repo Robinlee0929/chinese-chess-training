@@ -1,5 +1,5 @@
-import { ROWS, COLS, RED, BLACK } from './game.js?v=55caf291f2';
-import { validatePuzzle } from './puzzle-domain.js?v=55caf291f2';
+import { ROWS, COLS, RED, BLACK } from './game.js?v=8f967fdad1';
+import { validatePuzzle } from './puzzle-domain.js?v=8f967fdad1';
 
 const SIDES = new Set([RED, BLACK]);
 const PIECE_TYPES = new Set(['K', 'A', 'B', 'N', 'R', 'C', 'P']);
