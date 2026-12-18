@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
+import { createPointerSafety } from './pointer-safety.js';
 import { RED, BLACK, initialBoard, legalMoves, applyMove } from './game.js';
 import { createGameRecord, replayGameRecord } from './game-record.js';
 import { createGameReview, selectGameReviewPly } from './game-review.js';
@@ -236,6 +237,20 @@ function harness(record, ply, {
     undo() { context.normalUndoCalls++; },
     downXY: null,
   });
+  // Model document capture on the canvas. Exercise the real input policy.
+  const surface = new EventTarget();
+  context.renderer = { domElement: surface };
+  context.pointerSafety = createPointerSafety({
+    document: surface, window: new EventTarget(), surface,
+    readContext: () => [context.appState, context.normalGameRecordSession,
+      context.normalGameModeRevision, context.editorState, context.turn, context.busy, context.aiThinking],
+  });
+  context.pointer = (type, clientX = 10) => {
+    const event = Object.assign(new Event(type), { pointerId: 1, pointerType: 'mouse',
+      isPrimary: true, button: 0, detail: 1, clientX, clientY: 10 });
+    surface.dispatchEvent(event);
+    return event;
+  };
   const names = [
     'appendGameReviewMeta', 'gameAnalysisTerminalLabel', 'clearGameAnalysisSelection',
     'syncGameAnalysisMoveMark', 'gameAnalysisAnnouncement', 'renderGameAnalysis',
@@ -283,8 +298,11 @@ function dispatchBoardMove(context, from, to, sourceBoard) {
   context.inputHits.push(destinationPiece
     ? { userData: { r: to.r, c: to.c, piece: structuredClone(destinationPiece) } }
     : { r: to.r, c: to.c });
-  context.dispatchBoardClick({ clientX: 10, clientY: 10 });
-  context.dispatchBoardClick({ clientX: 10, clientY: 10 });
+  for (let i = 0; i < 2; i++) {
+    context.pointer('pointerdown');
+    context.pointer('pointerup');
+    context.dispatchBoardClick(context.pointer('click'));
+  }
 }
 
 function liveSnapshot(context) {
@@ -387,6 +405,15 @@ test('production canvas click dispatch separates normal, review and analysis rou
   normal.aiThinking = false;
   normal.mode = 'pvp';
   const normalHistoryLength = normal.history.length;
+  const queuedHit = { userData: { ...normalFrom, piece: normal.board[3][0] } };
+  normal.inputHits.push(queuedHit);
+  normal.dispatchBoardClick(normal.pointer('click'));
+  normal.pointer('pointerdown');
+  normal.pointer('pointermove', 40);
+  normal.pointer('pointerup');
+  normal.dispatchBoardClick(normal.pointer('click'));
+  assert.equal(normal.inputHits.shift(), queuedHit, 'rejected clicks never reach pick');
+  assert.equal(normal.selected, null, 'unproven and dragged clicks cannot select a piece');
   dispatchBoardMove(normal, normalFrom, normalTo, normal.board);
   assert.equal(normal.normalDoMoveCalls, 1);
   assert.equal(normal.analysisApplyCalls, 0);

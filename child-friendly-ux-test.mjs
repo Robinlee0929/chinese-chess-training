@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
+import { initialBoard } from './game.js';
+import { recoverPieceTopHit } from './piece-hit-recovery.js';
 import { getLiveBoardAzimuthDeg } from './piece-glyph-orientation.js';
 
 const source = readFileSync(new URL('./main.js', import.meta.url), 'utf8');
@@ -61,14 +63,37 @@ test('resize keeps a horizontal field of view without changing the camera positi
 
 test('board-hit fallback selects an occupied intersection when an exact mesh seam misses', () => {
   const pawn = { userData: { r: 6, c: 4, piece: { side: 'black', type: 'P' } } };
+  // A seam miss must reach the occupied board square after analytic recovery.
+  const board = initialBoard(), scene = {};
+  const misses = [];
   let meshHits = [];
-  const ctx = vm.createContext({ camera: {}, pieces: [pawn], boardMesh: {}, ROWS: 10, COLS: 9,
+  const ctx = vm.createContext({ camera: {}, board, scene, busy: false, tweens: [],
+    APP_STATE: { NORMAL_GAME: 'normal' }, appState: 'normal', activePuzzleBoard: () => null,
+    recoverPieceTopHit(ray, pieces, parent, displayed) {
+      assert.equal(displayed, board);
+      const hit = recoverPieceTopHit(ray, pieces, parent, displayed);
+      misses.push(hit);
+      return hit;
+    },
+    pieces: [pawn], boardMesh: {}, ROWS: 10, COLS: 9,
     renderer: { domElement: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 390, height: 600 }) } },
-    ndc: { set() {} }, ray: { setFromCamera() {}, intersectObjects: () => meshHits,
+    ndc: { set() {} }, ray: {
+      ray: { origin: { toArray: () => [0.3, 2, -1.5] },
+        direction: { toArray: () => [0, -1, 0], lengthSq: () => 1 } },
+      setFromCamera() {}, intersectObjects: () => meshHits,
       intersectObject: () => [{ point: { x: 0, z: -1.5 } }] },
     to3D: (r, c) => ({ x: c - 4, z: 4.5 - r }) });
   vm.runInContext(fn('pieceAt') + '\n' + fn('pick'), ctx);
   assert.equal(ctx.pick({ clientX: 195, clientY: 300 }), pawn);
+  assert.deepEqual(misses, [null]);
   ctx.pieces = []; assert.equal(JSON.stringify(ctx.pick({ clientX: 195, clientY: 300 })), JSON.stringify({ r: 6, c: 4 }));
   meshHits = [{ object: pawn }]; assert.equal(ctx.pick({ clientX: 195, clientY: 300 }), pawn);
+  assert.deepEqual(misses, [null, null], 'direct mesh hit takes priority');
+  meshHits = [];
+  ctx.busy = true;
+  ctx.pick({ clientX: 195, clientY: 300 });
+  ctx.busy = false;
+  ctx.tweens.push({ tag: 'piece' });
+  ctx.pick({ clientX: 195, clientY: 300 });
+  assert.equal(misses.length, 2, 'no recovery during movement');
 });

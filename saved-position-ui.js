@@ -1,4 +1,4 @@
-import { createAsyncSavedPositionSession } from './saved-position-async-session.js?v=6f3287c158';
+import { createAsyncSavedPositionSession } from './saved-position-async-session.js?v=55caf291f2';
 
 export function createSavedPositionUI({ document, window, repository, host }) {
   const el = id => document.getElementById(id);
@@ -50,6 +50,16 @@ export function createSavedPositionUI({ document, window, repository, host }) {
           button.textContent = label; button.dataset.action = kind;
           button.disabled = !state.writable || state.busy;
           button.addEventListener('click', () => session.select(kind, position.id));
+          actions.append(button);
+        }
+        if (host.exportFen) {
+          const button = document.createElement('button');
+          button.type = 'button'; button.dataset.action = 'fen'; button.textContent = '匯出 FEN';
+          button.setAttribute('aria-haspopup', 'dialog');
+          button.disabled = state.busy;
+          button.addEventListener('click', () => {
+            if (dialog.open && button.isConnected && !session.state().busy) host.exportFen(position);
+          });
           actions.append(button);
         }
         item.append(title, meta, actions); container.append(item);

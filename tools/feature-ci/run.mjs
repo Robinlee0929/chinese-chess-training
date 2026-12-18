@@ -1,0 +1,233 @@
+// Run from the checkout. All suites use a fresh, byte-exact Git snapshot.
+import assert from 'node:assert/strict';
+import { execFileSync, spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const { QA_EXPECTED_SHA: head, QA_BASE_SHA: base, QA_OUTPUT } = process.env;
+const out = path.resolve(QA_OUTPUT);
+const source = out + '-source', site = out + '-site';
+const locks = path.resolve('tools/pr32-ci');
+const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trimEnd();
+const hash = data => createHash('sha256').update(data).digest('hex');
+const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
+const write = (name, value) => fs.writeFileSync(out + '/' + name, JSON.stringify(value, null, 2) + '\n');
+assert(!out.startsWith(process.cwd() + path.sep) && out !== process.cwd());
+for (const sha of [head, base]) assert.match(sha || '', /^[0-9a-f]{40}$/);
+assert.equal(git('rev-parse', 'HEAD'), head);
+assert.equal(git('rev-parse', base + '^{commit}'), base);
+assert.equal(process.version, 'v22.23.2');
+
+// Get the policy from the event's base, never from a PR-selected manifest.
+const prefix = ['--test', '--test-reporter=tap', '--test-concurrency=1'];
+const core = JSON.parse(git('show', base + ':tools/pr32-ci/baseline.json'));
+assert.deepEqual(core.slice(0, 3), prefix);
+assert(core.length >= 30 && core.slice(3).every(n => /^[\w-]+-test\.mjs$/.test(n)));
+const baseFiles = git('ls-tree', '-r', '--name-only', base).split('\n');
+const isTest = name => /^[^/]*test\.mjs$/.test(name);
+const releaseJS = name => /^(?:game-transfer\/.*|[^/]+)\.js$/.test(name);
+
+function prepare() {
+  git('diff', '--exit-code', base, head, '--', 'tools/pr32-ci', 'tools/check-pages-artifact.mjs',
+    'tools/bump-cache.mjs', 'tools/vendor', '_config.yml', 'LICENSE');
+  const tree = git('ls-tree', '-rz', '--full-tree', head).split('\0').filter(Boolean).map(line => {
+    const match = /^100(?:644|755) blob ([a-f0-9]{40})\t([^\t\n]+)$/.exec(line);
+    assert(match && !match[2].split('/').some(x => !x || x === '..' || x.includes('\\')), line);
+    return { name: match[2], oid: match[1] };
+  });
+  // Preserve the base test inventory and published modules, even when no longer imported.
+  const files = new Set(tree.map(row => row.name));
+  for (const name of baseFiles.filter(n => isTest(n) || releaseJS(n))) assert(files.has(name), 'Missing ' + name);
+  const batch = execFileSync('git', ['cat-file', '--batch'], {
+    input: tree.map(r => r.oid).join('\n') + '\n', maxBuffer: 100e6 });
+  fs.mkdirSync(source);
+  let offset = 0;
+  for (const row of tree) {
+    const end = batch.indexOf(10, offset);
+    const [oid, type, size] = batch.subarray(offset, end).toString().split(' ');
+    assert.equal(oid, row.oid);
+    assert.equal(type, 'blob');
+    offset = end + 1 + Number(size);
+    const data = batch.subarray(end + 1, offset);
+    assert.equal(batch[offset++], 10);
+    assert.equal(createHash('sha1').update('blob ' + size + '\0').update(data).digest('hex'), oid);
+    fs.mkdirSync(path.dirname(source + '/' + row.name), { recursive: true });
+    fs.writeFileSync(source + '/' + row.name, data);
+    Object.assign(row, { bytes: data.length, sha256: hash(data) });
+  }
+  assert.equal(offset, batch.length);
+  write('source.json', { head, base, tree, core, node: process.version, run: process.env.GITHUB_RUN_ID });
+}
+
+const steps = [];
+async function check(name, operation) {
+  const row = { name, start: new Date().toISOString() };
+  try {
+    row.result = await operation();
+    row.status = 'PASS';
+  } catch (error) {
+    row.status = 'FAIL';
+    row.error = error.stack;
+    process.exitCode = 1;
+  }
+  steps.push(row);
+  row.end = new Date().toISOString();
+  write('results.json', { head, base, steps });
+  console.log(name, row.status, row.error || row.result || '');
+  return row.status === 'PASS';
+}
+
+async function run(name, args, env = {}, exe = process.execPath) {
+  const file = out + '/' + name + '.log';
+  const fd = fs.openSync(file, 'wx');
+  try {
+    const child = spawn(exe, args, { cwd: source, stdio: ['ignore', fd, fd], windowsHide: true,
+      env: { ...process.env, ...env }, timeout: 600000, killSignal: 'SIGKILL' });
+    const code = await new Promise((resolve, reject) => {
+      child.on('error', reject);
+      child.on('close', resolve);
+    });
+    const log = fs.readFileSync(file, 'utf8');
+    if (code !== 0) console.error(log.match(/^not ok .*|^  error: .*$/gm) || log.slice(-1800));
+    assert.equal(code, 0, name + ' exit ' + code);
+    return log;
+  } finally { fs.closeSync(fd); }
+}
+
+async function tap(name, args, minimum, controls = []) {
+  const raw = await run(name, args, { GIT_DIR: git('rev-parse', '--absolute-git-dir'),
+    GIT_WORK_TREE: source, GIT_OPTIONAL_LOCKS: '0' });
+  const text = raw.replaceAll('\r\n', '\n');
+  const count = Number(text.match(/^# tests (\d+)$/m)?.[1]);
+  assert(count >= minimum && text.includes('# pass ' + count + '\n'));
+  for (const key of ['fail', 'cancelled', 'skipped', 'todo']) assert(text.includes('# ' + key + ' 0\n'), key);
+  for (const id of controls) assert.match(text, new RegExp('^ok \\d+ - ' + id + ' .* mutant detected$', 'm'));
+  return { count, controls };
+}
+
+async function pages() {
+  await run('jekyll', ['exec', 'ruby', '-r', 'github-pages', '-S', 'jekyll', 'build', '--safe',
+    '--config', '_config.yml,tools/pr32-ci/pages-context.yml', '--source', source, '--destination', site],
+    { JEKYLL_ENV: 'production', PAGES_ENV: 'dotcom', JEKYLL_BUILD_REVISION: head,
+      PAGES_REPO_NWO: 'Robinlee0929/chinese-chess-training', BUNDLE_GEMFILE: locks + '/Gemfile' }, 'bundle');
+  const { checkArtifact } = await import(pathToFileURL(source + '/tools/check-pages-artifact.mjs'));
+  const verified = await checkArtifact(site);
+  const runtime = verified.runtimeAssets.map(row => row.name);
+  for (const row of json(out + '/source.json').tree) if (releaseJS(row.name)) assert(runtime.includes(row.name), row.name);
+  // Only these four additional documentation/theme files are produced by branch Pages.
+  assert.deepEqual(verified.artifactFiles, [...runtime, 'README.md', 'assets/css/style.css',
+    'game-transfer/README.md', 'game-transfer/index.html'].sort());
+  write('pages.json', { head, ...verified, files: verified.artifactFiles.map(name =>
+    ({ name, sha256: hash(fs.readFileSync(site + '/' + name)) })) });
+  const broken = out + '-negative';
+  fs.cpSync(site, broken, { recursive: true });
+  fs.unlinkSync(broken + '/ai-coach-worker.js');
+  await assert.rejects(checkArtifact(broken), /Missing runtime asset: ai-coach-worker.js/);
+  fs.writeFileSync(broken + '/leaked-test.mjs', '');
+  await assert.rejects(checkArtifact(broken), /Test\/development assets leaked/);
+  return { files: verified.artifactFiles.length, runtime: runtime.length, missingWorker: 'detected', leak: 'detected' };
+}
+
+async function browser(engine) {
+  const prefix = '/chinese-chess-training/';
+  const types = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css',
+    '.ico': 'image/x-icon', '.jpg': 'image/jpeg', '.png': 'image/png' };
+  const allowed = new Map(json(out + '/pages.json').runtimeAssets.map(row => {
+    const data = fs.readFileSync(site + '/' + row.name);
+    assert.equal(hash(data), row.sha256);
+    return [row.name, data];
+  }));
+  const misses = [];
+  const server = http.createServer((req, res) => {
+    const pathname = new URL(req.url, 'http://127.0.0.1').pathname;
+    if (pathname === '/favicon.ico') return res.writeHead(204).end();
+    const file = pathname.slice(prefix.length) || 'index.html';
+    if (!pathname.startsWith(prefix) || !allowed.has(file)) {
+      misses.push(pathname);
+      return res.writeHead(404).end();
+    }
+    res.writeHead(200, { 'Content-Type': types[path.extname(file)], 'Cache-Control': 'no-store' });
+    res.end(allowed.get(file));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const url = 'http://127.0.0.1:' + server.address().port + prefix;
+  const dir = out + '/' + engine;
+  try {
+    await run(engine, ['tools/fen-browser-test.mjs', url, dir], {
+      FEN_BROWSER: engine, PLAYWRIGHT_MODULE: locks + (engine === 'chrome'
+        ? '/safe-chrome.mjs' : '/node_modules/playwright/index.mjs') });
+    const report = json(dir + '/report.json');
+    assert.equal(report.status, 'PASS');
+    assert.equal(report.engine, engine);
+    assert.deepEqual(report.errors, []);
+    assert.deepEqual(misses, []);
+    for (const size of ['1440x960', '390x844']) {
+      assert(new Set(report.checks.filter(c => c.startsWith(size + ' '))).size >= 8);
+      for (const shot of ['start', 'preview', 'invalid', 'copy', 'review'])
+        assert(fs.statSync(dir + '/' + size + '-' + shot + '.png').size > 0);
+    }
+    for (const id of ['NC4', 'NC5']) assert(report.checks.includes(id + ' injected mutation detected'));
+    return { engine, version: report.version, checks: report.checks.length };
+  } finally {
+    server.close();
+    write(engine + '-http.json', { url, misses });
+  }
+}
+
+async function verify() {
+  const snapshot = json(out + '/source.json');
+  assert.equal(snapshot.head, head);
+  assert.equal(snapshot.base, base);
+  assert.deepEqual(snapshot.core, core);
+  const expected = snapshot.tree.map(r => r.name).sort();
+  const unchanged = () => {
+    assert.deepEqual(fs.readdirSync(source, { recursive: true, withFileTypes: true })
+      .filter(e => !e.isDirectory()).map(e => path.relative(source, path.join(e.parentPath, e.name))
+        .split(path.sep).join('/')).sort(), expected);
+    for (const r of snapshot.tree) assert.equal(hash(fs.readFileSync(source + '/' + r.name)), r.sha256, r.name);
+  };
+  unchanged();
+  await check('fen', () => tap('fen', [...prefix, 'fen-test.mjs'], 58, ['NC1', 'NC2', 'NC3', 'NC6']));
+  await check('baseline', () => tap('baseline', core, 667));
+  await check('coach-negative', async () => {
+    await run('coach-negative', ['staging/production-ai-coach/negative-test.mjs', out + '-mutants']);
+    const result = json(out + '-mutants/results.json');
+    write('coach-negative.json', result);
+    assert.equal(result.status, 'PASS');
+    assert(result.negative.length >= 13 && result.negative.every(r =>
+      r.importSucceeded && r.initializationSucceeded && r.detected));
+    return result.negative.length;
+  });
+  await check('cache', async () => {
+    const log = await run('cache', ['tools/bump-cache.mjs', '--check']);
+    const version = fs.readFileSync(source + '/index.html', 'utf8').match(/main\.js\?v=([a-f0-9]{10})/)[1];
+    assert(log.includes(version));
+    return version;
+  });
+  if (await check('pages', async () => { unchanged(); return pages(); })) {
+    await check('pages-smoke', async () => {
+      await run('pages-smoke', ['tools/pages-artifact-smoke.mjs', site, out + '/pages-smoke'],
+        { PLAYWRIGHT_MODULE: locks + '/safe-chrome.mjs' });
+      assert.equal(json(out + '/pages-smoke/result.json').status, 'PASS');
+    });
+    for (const engine of ['chrome', 'firefox']) await check(engine, () => browser(engine));
+  } else {
+    for (const name of ['pages-smoke', 'chrome', 'firefox']) steps.push({ name, status: 'BLOCKED_BY_PAGES' });
+  }
+  // Include every additional root test (including new PR tests). No allowlisted failures.
+  const extra = expected.filter(n => isTest(n) && !core.includes(n) && n !== 'fen-test.mjs');
+  const args = [...prefix, ...extra, 'staging/production-ai-coach/coach-test.mjs', 'tools/bump-cache-test.mjs'];
+  assert(extra.every(n => !n.startsWith('-')));
+  write('expanded-args.json', args);
+  await check('expanded', () => tap('expanded', args, 736));
+  await check('source-integrity', unchanged);
+}
+
+switch (process.argv[2]) {
+  case 'prepare': prepare(); break;
+  case 'verify': await verify(); break;
+  default: throw Error('Use prepare then verify');
+}

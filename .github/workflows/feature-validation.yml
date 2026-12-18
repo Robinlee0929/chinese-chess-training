@@ -1,0 +1,72 @@
+name: Feature validation
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+jobs:
+  feature:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      QA_EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+      QA_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      BUNDLE_GEMFILE: ${{ github.workspace }}/tools/pr32-ci/Gemfile
+      BUNDLE_FROZEN: 'true'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Prepare evidence
+        run: |
+          mkdir "$RUNNER_TEMP/evidence"
+          echo "QA_OUTPUT=$RUNNER_TEMP/evidence" >> "$GITHUB_ENV"
+          echo "BUNDLE_PATH=$RUNNER_TEMP/gems" >> "$GITHUB_ENV"
+          git config --global core.autocrlf false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0 # existing historical git show assertion
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22.23.2'
+      - name: Verify head, base policy and raw Git bytes
+        id: source
+        run: |
+          test "$(git rev-parse HEAD)" = "$QA_EXPECTED_SHA"
+          git ls-files --eol > "$QA_OUTPUT/eol.txt"
+          # After bootstrap, the base supplies the suite selection and minimums.
+          if git cat-file -e "$QA_BASE_SHA:tools/feature-ci/run.mjs"; then
+            git show "$QA_BASE_SHA:tools/feature-ci/run.mjs" > "$RUNNER_TEMP/policy.mjs"
+          else
+            git show "$QA_EXPECTED_SHA:tools/feature-ci/run.mjs" > "$RUNNER_TEMP/policy.mjs"
+          fi
+          sha256sum "$RUNNER_TEMP/policy.mjs" > "$QA_OUTPUT/policy.sha256"
+          node "$RUNNER_TEMP/policy.mjs" prepare 2>&1 | tee "$QA_OUTPUT/prepare.log"
+      - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1
+        with:
+          ruby-version: '3.2.3'
+          bundler: '2.4.19'
+      - name: Install locked Pages and browser tools
+        run: |
+          bundle install 2>&1 | tee "$QA_OUTPUT/bundle.log"
+          npm ci --ignore-scripts --prefix tools/pr32-ci 2>&1 | tee "$QA_OUTPUT/npm.log"
+          tools/pr32-ci/node_modules/.bin/playwright install --with-deps firefox 2>&1 | tee "$QA_OUTPUT/firefox-install.log"
+      - name: Core, feature, Pages, browser and expanded regression checks
+        if: ${{ !cancelled() && steps.source.outcome == 'success' }}
+        run: |
+          xvfb-run -a -s "-screen 0 1920x1200x24 -nolisten tcp" node "$RUNNER_TEMP/policy.mjs" verify 2>&1 | tee "$QA_OUTPUT/run.log"
+      - name: Seal available results including failures
+        if: always()
+        run: |
+          cd "$QA_OUTPUT"
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: feature-${{ github.event.pull_request.head.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/evidence
+          if-no-files-found: error
+          retention-days: 14

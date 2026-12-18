@@ -1,6 +1,6 @@
-import { hashBoard } from './game.js?v=6f3287c158';
-import { validateCustomPlayPosition } from './custom-position-play.js?v=6f3287c158';
-import { validateContinuationConfiguration } from './game-review-continuation.js?v=6f3287c158';
+import { hashBoard } from './game.js?v=55caf291f2';
+import { validateCustomPlayPosition } from './custom-position-play.js?v=55caf291f2';
+import { validateContinuationConfiguration } from './game-review-continuation.js?v=55caf291f2';
 
 export const CUSTOM_POSITION_STORAGE_KEY = 'chinese-chess-training:custom-positions:v1';
 export const CUSTOM_POSITION_STORAGE_VERSION = 1;
