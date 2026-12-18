@@ -141,11 +141,22 @@ async function open(viewport, mutant = '') {
   return context;
 }
 
-const budget = setTimeout(() => void browser.close(), 300000);
+// Separate deadlines for each viewport and injected fault. The parent
+// still caps one engine at 600 s and all Playwright action limits remain.
+let budget;
+function startBudget(label, milliseconds) {
+  clearTimeout(budget);
+  budget = setTimeout(() => {
+    console.error('FEN budget exceeded', engine, label);
+    process.exitCode = 1;
+    void browser.close();
+  }, milliseconds);
+}
 try {
   for (const viewport of [{ width: 1440, height: 960 }, { width: 390, height: 844 }]) {
-    const context = await open(viewport);
     const tag = viewport.width + 'x' + viewport.height;
+    startBudget(tag, 210000);
+    const context = await open(viewport);
     await snapshot(tag + '-start');
     pass(tag + ' boot, identity, content, no overlay');
     await toolbar('#btnGameExport');
@@ -286,6 +297,7 @@ try {
     await context.close();
   }
   for (const mutant of ['NC4', 'NC5']) {
+    startBudget(mutant, 60000);
     const context = await open({ width: 1280, height: 900 }, mutant);
     if (mutant === 'NC4') {
       await click('#btnEditor');

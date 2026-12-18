@@ -30,6 +30,18 @@ const baseFiles = git('ls-tree', '-r', '--name-only', base).split('\n');
 const isTest = name => /^[^/]*test\.mjs$/.test(name);
 const releaseJS = name => /^(?:game-transfer\/.*|[^/]+)\.js$/.test(name);
 
+// The QA-only change can land before the product. Once either tree contains
+// any part of training, omitting a test or a runtime file must fail closed.
+const trainingTest = 'puzzle-training-test.mjs';
+const trainingBrowser = 'tools/training/browser.mjs';
+const trainingFiles = [trainingTest, trainingBrowser, 'tools/training/fixture.mjs',
+  'puzzle-schedule.js', 'puzzle-training-store.js', 'puzzle-training-ui.js'];
+function requiresTraining(files) {
+  const enabled = trainingFiles.some(name => baseFiles.includes(name) || files.has(name));
+  if (enabled) for (const name of trainingFiles) assert(files.has(name), 'Missing ' + name);
+  return enabled;
+}
+
 function prepare() {
   git('diff', '--exit-code', base, head, '--', 'tools/pr32-ci', 'tools/check-pages-artifact.mjs',
     'tools/bump-cache.mjs', 'tools/vendor', '_config.yml', 'LICENSE');
@@ -40,6 +52,7 @@ function prepare() {
   });
   // Preserve the base test inventory and published modules, even when no longer imported.
   const files = new Set(tree.map(row => row.name));
+  requiresTraining(files);
   for (const name of baseFiles.filter(n => isTest(n) || releaseJS(n))) assert(files.has(name), 'Missing ' + name);
   const batch = execFileSync('git', ['cat-file', '--batch'], {
     input: tree.map(r => r.oid).join('\n') + '\n', maxBuffer: 100e6 });
@@ -80,12 +93,12 @@ async function check(name, operation) {
   return row.status === 'PASS';
 }
 
-async function run(name, args, env = {}, exe = process.execPath) {
+async function run(name, args, env = {}, exe = process.execPath, timeout = 600000) {
   const file = out + '/' + name + '.log';
   const fd = fs.openSync(file, 'wx');
   try {
     const child = spawn(exe, args, { cwd: source, stdio: ['ignore', fd, fd], windowsHide: true,
-      env: { ...process.env, ...env }, timeout: 600000, killSignal: 'SIGKILL' });
+      env: { ...process.env, ...env }, timeout, killSignal: 'SIGKILL' });
     const code = await new Promise((resolve, reject) => {
       child.on('error', reject);
       child.on('close', resolve);
@@ -116,6 +129,7 @@ async function pages() {
   const { checkArtifact } = await import(pathToFileURL(source + '/tools/check-pages-artifact.mjs'));
   const verified = await checkArtifact(site);
   const runtime = verified.runtimeAssets.map(row => row.name);
+  if (runtime.includes('puzzle-schedule.js')) assert(runtime.length >= 81 && verified.artifactFiles.length >= 85);
   for (const row of json(out + '/source.json').tree) if (releaseJS(row.name)) assert(runtime.includes(row.name), row.name);
   // Only these four additional documentation/theme files are produced by branch Pages.
   assert.deepEqual(verified.artifactFiles, [...runtime, 'README.md', 'assets/css/style.css',
@@ -131,7 +145,7 @@ async function pages() {
   return { files: verified.artifactFiles.length, runtime: runtime.length, missingWorker: 'detected', leak: 'detected' };
 }
 
-async function browser(engine) {
+async function browser(engine, training = false) {
   const prefix = '/chinese-chess-training/';
   const types = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css',
     '.ico': 'image/x-icon', '.jpg': 'image/jpeg', '.png': 'image/png' };
@@ -154,16 +168,37 @@ async function browser(engine) {
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const url = 'http://127.0.0.1:' + server.address().port + prefix;
-  const dir = out + '/' + engine;
+  const name = training ? 'training-' + engine : engine;
+  const dir = out + '/' + name;
   try {
-    await run(engine, ['tools/fen-browser-test.mjs', url, dir], {
-      FEN_BROWSER: engine, PLAYWRIGHT_MODULE: locks + (engine === 'chrome'
-        ? '/safe-chrome.mjs' : '/node_modules/playwright/index.mjs') });
+    await run(name, [training ? trainingBrowser : 'tools/fen-browser-test.mjs', url, dir], {
+      [training ? 'TRAINING_BROWSER' : 'FEN_BROWSER']: engine,
+      PLAYWRIGHT_MODULE: locks + (engine === 'chrome'
+        ? '/safe-chrome.mjs' : '/node_modules/playwright/index.mjs') },
+      process.execPath, training ? 270000 : 600000);
     const report = json(dir + '/report.json');
     assert.equal(report.status, 'PASS');
     assert.equal(report.engine, engine);
     assert.deepEqual(report.errors, []);
     assert.deepEqual(misses, []);
+    if (training) {
+      const required = [
+        'boot, import, manual book, daily queue and layout',
+        'independent completion, restart, same-day repeat',
+        'alternative, mistake priority, hints, next and finite round',
+        'reload, download, cancel, corrupt reject and confirmed restore',
+        'delete and partial save reload recovery without double count',
+        'injected clock, defer and delayed promotion',
+      ];
+      for (const size of ['1440x960', '390x844']) {
+        for (const label of required) assert(report.checks.includes(size + ' ' + label), size + ' ' + label);
+        for (const shot of ['today', 'complete', 'book', 'failed'])
+          assert(fs.statSync(dir + '/' + size + '-' + shot + '.png').size > 0);
+      }
+      for (const id of ['NC5', 'NC7']) assert(report.checks.includes(id + ' injected mutation detected'));
+      assert(report.checks.includes('1440x960 real competing tab refused'));
+      return { engine, version: report.version, checks: report.checks.length };
+    }
     for (const size of ['1440x960', '390x844']) {
       assert(new Set(report.checks.filter(c => c.startsWith(size + ' '))).size >= 8);
       for (const shot of ['start', 'preview', 'invalid', 'copy', 'review'])
@@ -173,7 +208,7 @@ async function browser(engine) {
     return { engine, version: report.version, checks: report.checks.length };
   } finally {
     server.close();
-    write(engine + '-http.json', { url, misses });
+    write(name + '-http.json', { url, misses });
   }
 }
 
@@ -183,6 +218,7 @@ async function verify() {
   assert.equal(snapshot.base, base);
   assert.deepEqual(snapshot.core, core);
   const expected = snapshot.tree.map(r => r.name).sort();
+  const training = requiresTraining(new Set(expected));
   const unchanged = () => {
     assert.deepEqual(fs.readdirSync(source, { recursive: true, withFileTypes: true })
       .filter(e => !e.isDirectory()).map(e => path.relative(source, path.join(e.parentPath, e.name))
@@ -192,6 +228,10 @@ async function verify() {
   unchanged();
   await check('fen', () => tap('fen', [...prefix, 'fen-test.mjs'], 58, ['NC1', 'NC2', 'NC3', 'NC6']));
   await check('baseline', () => tap('baseline', core, 667));
+  // Keep this in expanded too. A dedicated TAP stream prevents FEN control
+  // names or unrelated test growth from satisfying the training minimums.
+  if (training) await check('training', () => tap('training', [...prefix, trainingTest], 20,
+    ['NC1', 'NC2', 'NC3', 'NC4', 'NC6']));
   await check('coach-negative', async () => {
     await run('coach-negative', ['staging/production-ai-coach/negative-test.mjs', out + '-mutants']);
     const result = json(out + '-mutants/results.json');
@@ -214,15 +254,20 @@ async function verify() {
       assert.equal(json(out + '/pages-smoke/result.json').status, 'PASS');
     });
     for (const engine of ['chrome', 'firefox']) await check(engine, () => browser(engine));
+    if (training) for (const engine of ['chrome', 'firefox']) {
+      await check('training-' + engine, () => browser(engine, true));
+    }
   } else {
-    for (const name of ['pages-smoke', 'chrome', 'firefox']) steps.push({ name, status: 'BLOCKED_BY_PAGES' });
+    const blocked = ['pages-smoke', 'chrome', 'firefox'];
+    if (training) blocked.push('training-chrome', 'training-firefox');
+    for (const name of blocked) steps.push({ name, status: 'BLOCKED_BY_PAGES' });
   }
   // Include every additional root test (including new PR tests). No allowlisted failures.
   const extra = expected.filter(n => isTest(n) && !core.includes(n) && n !== 'fen-test.mjs');
   const args = [...prefix, ...extra, 'staging/production-ai-coach/coach-test.mjs', 'tools/bump-cache-test.mjs'];
   assert(extra.every(n => !n.startsWith('-')));
   write('expanded-args.json', args);
-  await check('expanded', () => tap('expanded', args, 736));
+  await check('expanded', () => tap('expanded', args, training ? 756 : 736));
   await check('source-integrity', unchanged);
 }
 
