@@ -101,7 +101,11 @@ async function run(name, args, env = {}, exe = process.execPath, timeout = 60000
       env: { ...process.env, ...env }, timeout, killSignal: 'SIGKILL' });
     const code = await new Promise((resolve, reject) => {
       child.on('error', reject);
-      child.on('close', resolve);
+      child.on('close', (code, signal) => {
+        if (signal === 'SIGKILL') reject(Object.assign(Error(name + ' killed at time limit ' + timeout + 'ms'),
+          { code: 'TIMEOUT' }));
+        else resolve(code);
+      });
     });
     const log = fs.readFileSync(file, 'utf8');
     if (code !== 0) console.error(log.match(/^not ok .*|^  error: .*$/gm) || log.slice(-1800));
@@ -110,14 +114,56 @@ async function run(name, args, env = {}, exe = process.execPath, timeout = 60000
   } finally { fs.closeSync(fd); }
 }
 
-async function tap(name, args, minimum, controls = []) {
+// Independent child processes. A failed or timed-out phase never satisfies or
+// consumes another phase. Keep a second, monotonic deadline for the whole group.
+async function phases(name, limit, plan, execute) {
+  const deadline = performance.now() + limit;
+  const evidence = { limit, phases: [] };
+  const values = [];
+  const record = row => {
+    write(name + '-phases.json', evidence);
+    console.log(name, JSON.stringify(row));
+  };
+  for (const [phase, budget] of plan) {
+    const timeout = Math.min(budget, Math.floor(deadline - performance.now()));
+    const row = { phase, budget, timeout, start: new Date().toISOString(), status: 'START' };
+    evidence.phases.push(row);
+    record(row);
+    const start = performance.now();
+    try {
+      if (timeout <= 0) throw Object.assign(Error('Parent deadline'), { code: 'TIMEOUT' });
+      const value = await execute(phase, timeout);
+      if (performance.now() - start > timeout) throw Object.assign(Error('Phase deadline'), { code: 'TIMEOUT' });
+      values.push(value);
+      row.status = 'PASS';
+    } catch (error) {
+      row.status = error.code === 'TIMEOUT' ? 'TIMEOUT' : 'FAIL';
+      row.error = error.message;
+    } finally {
+      row.end = new Date().toISOString();
+      record(row);
+    }
+  }
+  assert(values.length === plan.length && performance.now() <= deadline, name + ' phase failure or deadline');
+  return values;
+}
+
+async function tap(name, args, minimum, controls = [], timeout) {
   const raw = await run(name, args, { GIT_DIR: git('rev-parse', '--absolute-git-dir'),
-    GIT_WORK_TREE: source, GIT_OPTIONAL_LOCKS: '0' });
+    GIT_WORK_TREE: source, GIT_OPTIONAL_LOCKS: '0' }, process.execPath, timeout);
   const text = raw.replaceAll('\r\n', '\n');
   const count = Number(text.match(/^# tests (\d+)$/m)?.[1]);
   assert(count >= minimum && text.includes('# pass ' + count + '\n'));
   for (const key of ['fail', 'cancelled', 'skipped', 'todo']) assert(text.includes('# ' + key + ' 0\n'), key);
   for (const id of controls) assert.match(text, new RegExp('^ok \\d+ - ' + id + ' .* mutant detected$', 'm'));
+  if (name.startsWith('training-')) {
+    const titles = [...text.matchAll(/^ok \d+ - (.+)$/gm)].map(m => m[1]);
+    assert.equal(new Set(titles).size, count);
+    assert.equal(titles.length, count);
+    if (controls.length) assert.deepEqual(titles, [controls[0] + ' training mutant detected']);
+    else assert(titles.every(t => t.startsWith('training: ')));
+    return titles;
+  }
   return { count, controls };
 }
 
@@ -143,6 +189,45 @@ async function pages() {
   fs.writeFileSync(broken + '/leaked-test.mjs', '');
   await assert.rejects(checkArtifact(broken), /Test\/development assets leaked/);
   return { files: verified.artifactFiles.length, runtime: runtime.length, missingWorker: 'detected', leak: 'detected' };
+}
+
+async function trainingNode() {
+  const controls = ['NC1', 'NC2', 'NC3', 'NC4', 'NC6'];
+  const plan = [['positive', 120000], ...controls.map(id => [id, 30000])];
+  const groups = await phases('training', 600000, plan, (phase, timeout) => {
+    const positive = phase === 'positive';
+    const pattern = positive ? '^training: ' : '^' + phase + ' training mutant detected$';
+    return tap('training-' + phase, [...prefix, '--test-name-pattern=' + pattern, trainingTest],
+      positive ? 15 : 1, positive ? [] : [phase], timeout);
+  });
+  const titles = groups.flat();
+  assert.equal(new Set(titles).size, titles.length);
+  write('training-titles.json', titles);
+  return { count: titles.length, controls };
+}
+
+async function trainingBrowserPhases(name, engine, url, dir, env) {
+  const plan = [['1440x960', 95000], ['390x844', 95000], ['NC5', 35000], ['NC7', 35000]];
+  fs.mkdirSync(dir);
+  const parts = await phases(name, 270000, plan, async (phase, timeout) => {
+    const folder = dir + '/' + phase;
+    await run(name + '-' + phase, [trainingBrowser, url, folder, phase], env, process.execPath, timeout);
+    const part = json(folder + '/report.json');
+    assert.equal(part.phase, phase);
+    assert.equal(part.engine, engine);
+    assert.equal(part.status, 'PASS');
+    assert.deepEqual(part.errors, []);
+    assert(part.version && Array.isArray(part.checks));
+    if (phase.startsWith('NC')) assert.deepEqual(part.checks, [phase + ' injected mutation detected']);
+    else assert(part.checks.length && part.checks.every(t => t.startsWith(phase + ' ')));
+    return part;
+  });
+  const checks = parts.flatMap(p => p.checks);
+  assert.equal(new Set(checks).size, checks.length);
+  assert(parts.every(p => p.version === parts[0].version));
+  const report = { engine, version: parts[0].version, checks, errors: [], status: 'PASS' };
+  write(name + '/report.json', report);
+  return report;
 }
 
 async function browser(engine, training = false) {
@@ -171,12 +256,12 @@ async function browser(engine, training = false) {
   const name = training ? 'training-' + engine : engine;
   const dir = out + '/' + name;
   try {
-    await run(name, [training ? trainingBrowser : 'tools/fen-browser-test.mjs', url, dir], {
+    const env = {
       [training ? 'TRAINING_BROWSER' : 'FEN_BROWSER']: engine,
       PLAYWRIGHT_MODULE: locks + (engine === 'chrome'
-        ? '/safe-chrome.mjs' : '/node_modules/playwright/index.mjs') },
-      process.execPath, training ? 270000 : 600000);
-    const report = json(dir + '/report.json');
+        ? '/safe-chrome.mjs' : '/node_modules/playwright/index.mjs') };
+    if (!training) await run(name, ['tools/fen-browser-test.mjs', url, dir], env);
+    const report = training ? await trainingBrowserPhases(name, engine, url, dir, env) : json(dir + '/report.json');
     assert.equal(report.status, 'PASS');
     assert.equal(report.engine, engine);
     assert.deepEqual(report.errors, []);
@@ -193,7 +278,7 @@ async function browser(engine, training = false) {
       for (const size of ['1440x960', '390x844']) {
         for (const label of required) assert(report.checks.includes(size + ' ' + label), size + ' ' + label);
         for (const shot of ['today', 'complete', 'book', 'failed'])
-          assert(fs.statSync(dir + '/' + size + '-' + shot + '.png').size > 0);
+          assert(fs.statSync(dir + '/' + size + '/' + size + '-' + shot + '.png').size > 0);
       }
       for (const id of ['NC5', 'NC7']) assert(report.checks.includes(id + ' injected mutation detected'));
       assert(report.checks.includes('1440x960 real competing tab refused'));
@@ -230,8 +315,7 @@ async function verify() {
   await check('baseline', () => tap('baseline', core, 667));
   // Keep this in expanded too. A dedicated TAP stream prevents FEN control
   // names or unrelated test growth from satisfying the training minimums.
-  if (training) await check('training', () => tap('training', [...prefix, trainingTest], 20,
-    ['NC1', 'NC2', 'NC3', 'NC4', 'NC6']));
+  if (training) await check('training', trainingNode);
   await check('coach-negative', async () => {
     await run('coach-negative', ['staging/production-ai-coach/negative-test.mjs', out + '-mutants']);
     const result = json(out + '-mutants/results.json');
