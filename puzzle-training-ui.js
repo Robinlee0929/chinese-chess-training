@@ -1,7 +1,7 @@
 import { dailyPlan, localDay, OUTCOMES, portable, previewRestore, recordFor,
-  summary, toggleBook } from './puzzle-schedule.js?v=8f967fdad1';
-import { WATCHED } from './puzzle-training-store.js?v=8f967fdad1';
-import { parseStrictTransferJSON } from './game-transfer/strict-json.js?v=8f967fdad1';
+  summary, toggleBook } from './puzzle-schedule.js?v=152c5cf95a';
+import { WATCHED } from './puzzle-training-store.js?v=152c5cf95a';
+import { parseStrictTransferJSON } from './game-transfer/strict-json.js?v=152c5cf95a';
 
 const byId = id => document.getElementById(id);
 const hide = (id, hidden) => byId(id).classList.toggle('hidden', hidden);
@@ -25,8 +25,19 @@ export function createTrainingUI({ store, start, exit, list, toast, active }) {
   const panel = byId('libraryPanel');
   let mode, remaining = [], roundDay, attempted, preview, fileToken = 0, opening = false;
   let nextChange = Infinity, renderedDay;
+  function volatileAttempt() {
+    if (!attempted) return false;
+    try { return store.pendingId() !== attempted.attemptId; }
+    catch { return true; }
+  }
   function warn(error) {
-    const message = error?.message || '儲存失敗，請檢查瀏覽器權限與剩餘空間。';
+    const explanation = store.conflicted()
+      ? '偵測到其他分頁寫入，已停止儲存。請先匯出核對資料，關閉其他分頁後核對差異。'
+      : error?.message || '儲存失敗，請檢查瀏覽器權限與剩餘空間。';
+    const message = (attempted ? '本次練習尚未保存。' : '') + (volatileAttempt()
+      ? '結果只在此頁，重整、離開或關頁可能遺失。請先檢查剩餘空間。' : '') + explanation;
+    hide('exportTrainingEvidence', !attempted && !store.conflicted() && !store.evidence().conflicts.length);
+    byId('retryTraining').disabled = store.conflicted();
     text('trainingError', message);
     hide('trainingAlert', false);
     toast(message);
@@ -179,21 +190,35 @@ export function createTrainingUI({ store, start, exit, list, toast, active }) {
     attempted = event;
     try {
       const saved = store.finish(event);
+      if (!saved || saved.lastAttemptId !== event.attemptId) throw Error('無法確認本次結果，請先匯出核對。');
       attempted = null;
-      return saved && resultText(saved);
+      return resultText(saved);
     } catch (error) {
       warn(Error('排程未確認儲存。請返回題庫重試，並檢查剩餘空間。' + error.message));
       return null;
     }
   }
   on('retryTraining', () => {
-    const saved = store.pending() ? store.recover() : attempted && store.finish(attempted);
+    const saved = store.retry(attempted);
+    if (attempted && saved?.lastAttemptId !== attempted.attemptId) throw Error('請保留原頁並匯出核對。');
     store.ready();
     attempted = null;
     hide('trainingAlert', true);
     list();
     render();
     toast(saved ? '已復原 · ' + resultText(saved) : '資料可讀取。');
+  });
+  // Explicit, local-only recovery evidence. Never import untrusted receipts or
+  // overwrite live data automatically. The user can compare the exact event.
+  on('exportTrainingEvidence', () => {
+    const data = { purpose: '人工核對用，請勿直接匯入', exportedAt: now(),
+      pendingAttempt: attempted || null, ...store.evidence() };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'chess-practice-recovery.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
   on('openToday', () => show('today'));
   on('openBook', () => show('book'));
@@ -264,12 +289,17 @@ export function createTrainingUI({ store, start, exit, list, toast, active }) {
   });
   window.addEventListener('storage', e => {
     if (e.storageArea !== window.localStorage || (e.key !== null && !WATCHED.includes(e.key))) return;
-    store.invalidate();
+    store.invalidate(e.key, e.oldValue, e.newValue);
     cancel();
     if (active()) {
-      warn(Error('偵測到其他分頁寫入，請關閉其他分頁後重新載入。'));
+      warn(Error('偵測到其他分頁寫入，請先停止操作並核對資料。'));
       run(render);
     }
+  });
+  window.addEventListener('beforeunload', e => {
+    if (!volatileAttempt()) return;
+    e.preventDefault();
+    e.returnValue = true;
   });
   window.addEventListener('pagehide', () => store.close());
   window.addEventListener('pageshow', e => { if (e.persisted && active()) open(render); });

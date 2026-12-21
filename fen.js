@@ -1,6 +1,6 @@
-import { ROWS, COLS, RED, BLACK } from './game.js?v=8f967fdad1';
-import { createEditorState, confirmAuthoredPosition } from './puzzle-editor.js?v=8f967fdad1';
-import { validateCustomPlayPosition } from './custom-position-play.js?v=8f967fdad1';
+import { ROWS, COLS, RED, BLACK } from './game.js?v=152c5cf95a';
+import { createEditorState, confirmAuthoredPosition } from './puzzle-editor.js?v=152c5cf95a';
+import { validateCustomPlayPosition } from './custom-position-play.js?v=152c5cf95a';
 
 // Text exchange only. A position never carries moves, repetition keys or provenance.
 export const MAX_FEN_LENGTH = 256;

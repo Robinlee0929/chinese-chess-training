@@ -1,6 +1,6 @@
-import { AI_COACH_ENABLED } from './ai-coach-config.js?v=8f967fdad1';
-import { createCoach } from './ai-coach-controller.js?v=8f967fdad1';
-import { createBoardFraming } from './ai-coach-framing.js?v=8f967fdad1';
+import { AI_COACH_ENABLED } from './ai-coach-config.js?v=152c5cf95a';
+import { createCoach } from './ai-coach-controller.js?v=152c5cf95a';
+import { createBoardFraming } from './ai-coach-framing.js?v=152c5cf95a';
 
 export function attachAICoach({read,THREE,scene,to3D,camera,controls,container,bounds,cancelCameraMotion,initialDistance}) {
   if (AI_COACH_ENABLED !== true) throw Error('AI_COACH_DISABLED');

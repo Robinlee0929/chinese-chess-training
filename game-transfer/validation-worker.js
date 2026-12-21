@@ -1,5 +1,5 @@
-import { parseGameTransfer } from './game-transfer.js?v=8f967fdad1';
-import { GameTransferError } from './contract.js?v=8f967fdad1';
+import { parseGameTransfer } from './game-transfer.js?v=152c5cf95a';
+import { GameTransferError } from './contract.js?v=152c5cf95a';
 
 // Dedicated data-validation Worker; never imports an AI engine or storage API.
 self.onmessage = ({ data }) => {

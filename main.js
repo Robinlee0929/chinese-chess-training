@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 // Required for the default wood/grid texture as well as photo rendering.
 // Unlike the optional UI/store below, failure of this core dependency is fatal.
-import { createBoardSurface } from './board-appearance.js?v=8f967fdad1';
+import { createBoardSurface } from './board-appearance.js?v=152c5cf95a';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import {
   normalizePieceGlyphOrientationMode,
@@ -12,28 +12,28 @@ import {
   initializeSnappedBoardOrientation, updateSnappedBoardOrientation,
   getPieceGlyphRotation, getPieceTextureRotation,
   readPieceGlyphOrientationMode, writePieceGlyphOrientationMode,
-} from './piece-glyph-orientation.js?v=8f967fdad1';
+} from './piece-glyph-orientation.js?v=152c5cf95a';
 import {
   ROWS, COLS, RED, BLACK,
   initialBoard, legalMoves, applyMove, inCheck,
   hasAnyLegalMove, name, notation, hashBoard, repetitionVerdict,
-} from './game.js?v=8f967fdad1';
+} from './game.js?v=152c5cf95a';
 import {
   validateCustomPlayPosition, createCustomGameRoot, createMutableCustomGamePosition,
-} from './custom-position-play.js?v=8f967fdad1';
-import { createSessionGameRecord as createGameRecord, replaySessionGameRecord } from './game-record.js?v=8f967fdad1';
-import { createCustomPositionRepository } from './custom-position-repository.js?v=8f967fdad1';
-import { createSavedPositionUI } from './saved-position-ui.js?v=8f967fdad1';
-import { attachTerminalOverlayFocus } from './terminal-overlay-focus.js?v=8f967fdad1';
-import { createNewGameConfirmation } from './new-game-confirmation.js?v=8f967fdad1';
-import { createPointerSafety } from './pointer-safety.js?v=8f967fdad1';
-import { recoverPieceTopHit } from './piece-hit-recovery.js?v=8f967fdad1';
+} from './custom-position-play.js?v=152c5cf95a';
+import { createSessionGameRecord as createGameRecord, replaySessionGameRecord } from './game-record.js?v=152c5cf95a';
+import { createCustomPositionRepository } from './custom-position-repository.js?v=152c5cf95a';
+import { createSavedPositionUI } from './saved-position-ui.js?v=152c5cf95a';
+import { attachTerminalOverlayFocus } from './terminal-overlay-focus.js?v=152c5cf95a';
+import { createNewGameConfirmation } from './new-game-confirmation.js?v=152c5cf95a';
+import { createPointerSafety } from './pointer-safety.js?v=152c5cf95a';
+import { recoverPieceTopHit } from './piece-hit-recovery.js?v=152c5cf95a';
 import {
   canStartGameFromReview, createReviewContinuationPosition,
   defaultContinuationDifficulty, defaultContinuationHumanSide,
   validateRuntimeContinuationConfiguration as validateContinuationConfiguration,
-} from './game-review-continuation.js?v=8f967fdad1';
-import { createGameRecordStore } from './game-record-store.js?v=8f967fdad1';
+} from './game-review-continuation.js?v=152c5cf95a';
+import { createGameRecordStore } from './game-record-store.js?v=152c5cf95a';
 import {
   createGameReview,
   createGameRecordLibraryView,
@@ -42,15 +42,15 @@ import {
   nextGameReviewPly,
   lastGameReviewPly,
   selectGameReviewPly,
-} from './game-review.js?v=8f967fdad1';
+} from './game-review.js?v=152c5cf95a';
 import {
   createGameReviewAiState,
   invalidateGameReviewAiState,
   beginGameReviewAiRequest,
   settleGameReviewAiResponse,
-} from './game-review-ai.js?v=8f967fdad1';
-import { createGameReviewEvidence } from './game-review-evidence.js?v=8f967fdad1';
-import { deriveGameReviewTeaching } from './game-review-teaching.js?v=8f967fdad1';
+} from './game-review-ai.js?v=152c5cf95a';
+import { createGameReviewEvidence } from './game-review-evidence.js?v=152c5cf95a';
+import { deriveGameReviewTeaching } from './game-review-teaching.js?v=152c5cf95a';
 import {
   createGameTeachingModeState,
   setGameTeachingModeEnabled,
@@ -59,7 +59,7 @@ import {
   settleGameTeachingModeAnalysis,
   gameTeachingModeMatchesHistory,
   shouldScheduleGameTeachingMode,
-} from './game-teaching-mode.js?v=8f967fdad1';
+} from './game-teaching-mode.js?v=152c5cf95a';
 import {
   createDisabledCoachState,
   createIdleCoachState,
@@ -68,28 +68,28 @@ import {
   settleCoachResponse,
   invalidateCoachState,
   selectCoachModelProfile,
-} from './game-review-coach.js?v=8f967fdad1';
+} from './game-review-coach.js?v=152c5cf95a';
 import {
   readCoachModelProfilePreference,
   writeCoachModelProfilePreference,
-} from './coach-model-profile-preference.js?v=8f967fdad1';
+} from './coach-model-profile-preference.js?v=152c5cf95a';
 import {
   readInstalledReviewCoachStagingCapability,
   isReviewCoachProfileAvailable,
-} from './review-coach-connectivity.js?v=8f967fdad1';
+} from './review-coach-connectivity.js?v=152c5cf95a';
 import {
   createGameAnalysis,
   gameAnalysisLegalMoves,
   applyGameAnalysisMove,
   undoGameAnalysisMove,
   resetGameAnalysis,
-} from './game-analysis.js?v=8f967fdad1';
-import { createGameReviewPuzzleHandoff } from './game-review-puzzle-handoff.js?v=8f967fdad1';
+} from './game-analysis.js?v=152c5cf95a';
+import { createGameReviewPuzzleHandoff } from './game-review-puzzle-handoff.js?v=152c5cf95a';
 import {
   createGameLiveReviewHandoff,
   consumeGameLiveReviewHandoff,
   createGameLiveReviewAnalysis,
-} from './game-live-review-handoff.js?v=8f967fdad1';
+} from './game-live-review-handoff.js?v=152c5cf95a';
 import {
   PuzzleEditorError,
   createEditorState,
@@ -99,7 +99,7 @@ import {
   setEditorSideToMove,
   confirmAuthoredPosition,
   exportAuthoredPosition,
-} from './puzzle-editor.js?v=8f967fdad1';
+} from './puzzle-editor.js?v=152c5cf95a';
 import {
   PuzzleRecorderError,
   createRecorder,
@@ -109,7 +109,7 @@ import {
   finishRecording,
   exportRecorderBoard,
   exportRecordedResult,
-} from './puzzle-recorder.js?v=8f967fdad1';
+} from './puzzle-recorder.js?v=152c5cf95a';
 import {
   PuzzlePracticeError,
   PRACTICE_HINT_MAX_LEVEL,
@@ -119,13 +119,13 @@ import {
   derivePracticeHint,
   restartPractice,
   exportPracticeSnapshot,
-} from './puzzle-practice.js?v=8f967fdad1';
-import { createTrainingStore } from './puzzle-training-store.js?v=8f967fdad1';
-import { createTrainingUI } from './puzzle-training-ui.js?v=8f967fdad1';
-import { PuzzleStoreError, createPuzzleStore } from './puzzle-store.js?v=8f967fdad1';
+} from './puzzle-practice.js?v=152c5cf95a';
+import { createTrainingStore } from './puzzle-training-store.js?v=152c5cf95a';
+import { createTrainingUI } from './puzzle-training-ui.js?v=152c5cf95a';
+import { PuzzleStoreError, createPuzzleStore } from './puzzle-store.js?v=152c5cf95a';
 import {
   PracticeAnalyticsError,
-} from './puzzle-analytics.js?v=8f967fdad1';
+} from './puzzle-analytics.js?v=152c5cf95a';
 import {
   PUZZLE_TRANSFER_FORMAT,
   PUZZLE_TRANSFER_SCHEMA_VERSION,
@@ -133,7 +133,7 @@ import {
   PuzzleTransferError,
   serializePuzzleExport,
   parsePuzzleImport,
-} from './puzzle-transfer.js?v=8f967fdad1';
+} from './puzzle-transfer.js?v=152c5cf95a';
 import {
   PHOTO_MAX_ZOOM,
   PHOTO_MIN_ZOOM,
@@ -147,7 +147,7 @@ import {
   validatePhotoMetadata,
   zoomPhotoIn,
   zoomPhotoOut,
-} from './puzzle-photo.js?v=8f967fdad1';
+} from './puzzle-photo.js?v=152c5cf95a';
 import {
   CALIBRATION_CANONICAL_HEIGHT,
   CALIBRATION_CANONICAL_WIDTH,
@@ -163,7 +163,7 @@ import {
   setCorner,
   transformPoint,
   validateQuadrilateral,
-} from './puzzle-photo-calibration.js?v=8f967fdad1';
+} from './puzzle-photo-calibration.js?v=152c5cf95a';
 import {
   PuzzlePhotoRecognitionError,
   RECOGNITION_OCCUPANCY_EMPTY,
@@ -175,7 +175,7 @@ import {
   isRecognitionTokenCurrent,
   recognizeIntersections,
   selectionKey,
-} from './puzzle-photo-recognition.js?v=8f967fdad1';
+} from './puzzle-photo-recognition.js?v=152c5cf95a';
 import {
   addTemplate,
   createPieceTypeSessionToken,
@@ -185,13 +185,13 @@ import {
   normalizePiecePatch,
   removeTemplatesForSource,
   suggestUnresolvedPieceTypes,
-} from './puzzle-photo-piece-types.js?v=8f967fdad1';
+} from './puzzle-photo-piece-types.js?v=152c5cf95a';
 import {
   UNREVIEWED, PuzzlePhotoReviewError,
   createReviewState, buildReviewQueue, selectReviewCandidate, confirmEmpty, confirmPiece,
   nextCandidate, previousCandidate, nextUnresolved, acceptHighConfidenceEmpty,
   undoBulkEmpty, resetReview, rescanReview, reviewProgress, confirmedSelections, buildReviewedBoard,
-} from './puzzle-photo-review.js?v=8f967fdad1';
+} from './puzzle-photo-review.js?v=152c5cf95a';
 
 // ---------------- 常數 ----------------
 const CELL = 1;
@@ -857,7 +857,7 @@ function startAIFallback(request) {
   if (!currentAIRequest(request) || request.settled || request.fallbackStarted) return;
   if (request.payload.level === 'experimental-b') { failExperimentalAI(request); return; }
   request.fallbackStarted = true;
-  (aiModule ??= import('./ai.js?v=8f967fdad1')).then(({ findBestMove }) => {
+  (aiModule ??= import('./ai.js?v=152c5cf95a')).then(({ findBestMove }) => {
     if (!currentAIRequest(request) || request.settled) return;
     request.fallbackTimer = setTimeout(() => {
       if (!currentAIRequest(request) || request.settled) return;
@@ -886,7 +886,7 @@ function requestAIMove() {
     submitted: false, fallbackStarted: false, worker: null, moveTimer: null, fallbackTimer: null };
   aiRequest = request;
   try {
-    aiWorker ??= new Worker(new URL('./ai-worker.js?v=8f967fdad1', import.meta.url), { type: 'module' });
+    aiWorker ??= new Worker(new URL('./ai-worker.js?v=152c5cf95a', import.meta.url), { type: 'module' });
     const worker = aiWorker;
     request.worker = worker;
     worker.onmessage = (event) => {
@@ -1091,7 +1091,7 @@ function requestGameTeachingModeAnalysis(source) {
   renderGameTeachingMode();
   let worker;
   try {
-    worker = new Worker(new URL('./ai-worker.js?v=8f967fdad1', import.meta.url), { type: 'module' });
+    worker = new Worker(new URL('./ai-worker.js?v=152c5cf95a', import.meta.url), { type: 'module' });
     gameTeachingModeWorker = worker;
     worker.onmessage = (event) => handleGameTeachingModeResponse(worker, event.data);
     worker.onerror = (event) => {
@@ -3266,7 +3266,7 @@ function handleGameReviewAiResponse(worker, response) {
 }
 
 function createGameReviewAiWorker() {
-  return new Worker(new URL('./ai-worker.js?v=8f967fdad1', import.meta.url), { type: 'module' });
+  return new Worker(new URL('./ai-worker.js?v=152c5cf95a', import.meta.url), { type: 'module' });
 }
 
 function requestGameReviewAiCandidate() {
@@ -5066,7 +5066,7 @@ function completePractice() {
   const scheduled = activeSavedPuzzleId && practiceAnalyticsStore.training;
   if (!scheduled) markPracticeCompleted(activeSavedPuzzleId);
   const result = finalizePracticeAttempt('completed');
-  const message = scheduled ? result || '已走完，排程未確認儲存。請返回題庫重試。' : '完成！成功走出本題殺局';
+  const message = scheduled ? result || '本次練習尚未保存。排程未確認儲存。請返回題庫重試，重整或關頁可能遺失結果。' : '完成！成功走出本題殺局';
   setPracticeMessage(message, scheduled && !result ? 'error' : 'success');
   syncRecorderUI();
   refreshHUD();
@@ -6512,7 +6512,7 @@ async function loadGameExportUI() {
   if (!gameExportPageActive || gameExportUI || document.getElementById('gameExportDialog')?.dataset.gameExportUi !== '1') return;
   const generation = ++gameExportLoadGeneration;
   try {
-    const { createGameExportUI } = await import('./game-transfer/export-ui.js?v=8f967fdad1');
+    const { createGameExportUI } = await import('./game-transfer/export-ui.js?v=152c5cf95a');
     if (!gameExportPageActive || generation !== gameExportLoadGeneration) return;
     gameExportUI = createGameExportUI({ readSource: readGameExportSource, closeMenu: closeHudMenu, notify: toast });
   } catch (error) {
@@ -6523,7 +6523,7 @@ async function loadGameImportUI() {
   if (!gameExportPageActive || gameImportUI || document.getElementById('gameImportDialog')?.dataset.gameImportUi !== '1') return;
   const generation = ++gameImportLoadGeneration;
   try {
-    const module = await import('./game-transfer/import-ui.js?v=8f967fdad1');
+    const module = await import('./game-transfer/import-ui.js?v=152c5cf95a');
     if (!gameExportPageActive || generation !== gameImportLoadGeneration) return;
     gameImportModule = module;
     gameImportUI = module.createGameImportUI({
@@ -6561,7 +6561,7 @@ async function loadBoardAppearanceUI() {
   try {
     // Do not await this from core startup. A missing UI/store or invalid module
     // must leave the default board and all game controls working.
-    const { createBoardAppearanceUI } = await import('./board-appearance-ui.js?v=8f967fdad1');
+    const { createBoardAppearanceUI } = await import('./board-appearance-ui.js?v=152c5cf95a');
     if (!current()) return;
     boardAppearanceUI = createBoardAppearanceUI({
       surface: boardSurface,
@@ -6971,7 +6971,7 @@ function readFenSource(kind) {
 }
 
 if (document.getElementById('fenDialog')) {
-  import('./fen-ui.js?v=8f967fdad1').then(({ attachFenUI }) => {
+  import('./fen-ui.js?v=152c5cf95a').then(({ attachFenUI }) => {
     fenUI = attachFenUI({
       readFenSource, fenReady, notify: toast,
       load(position) {
@@ -6983,9 +6983,9 @@ if (document.getElementById('fenDialog')) {
 }
 
 // Only the reviewed release configuration enables the coach. No URL/storage override.
-import('./ai-coach-config.js?v=8f967fdad1').then(({ AI_COACH_ENABLED }) => {
+import('./ai-coach-config.js?v=152c5cf95a').then(({ AI_COACH_ENABLED }) => {
   if (AI_COACH_ENABLED !== true) return;
-  return import('./ai-coach-ui.js?v=8f967fdad1').then(({ attachAICoach }) => {
+  return import('./ai-coach-ui.js?v=152c5cf95a').then(({ attachAICoach }) => {
     aiCoach = attachAICoach({ THREE, scene, to3D, camera, controls, container, cancelCameraMotion: cancelCameraTween,
       initialDistance: CAMERA_VIEWS[viewIdx].dist,
       bounds: { x: (BOARD_W + 0.55) / 2, z: (BOARD_H + 0.55) / 2, bottom: -0.35, top: PIECE_H },

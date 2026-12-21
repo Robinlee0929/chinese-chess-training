@@ -1,4 +1,4 @@
-import { validatePuzzle, isCheckmateAfterSolution } from './puzzle-domain.js?v=8f967fdad1';
+import { validatePuzzle, isCheckmateAfterSolution } from './puzzle-domain.js?v=152c5cf95a';
 
 export const PUZZLE_STORAGE_VERSION = 1;
 export const PUZZLE_STORAGE_KEY = 'chinese-chess-training:puzzles:v1';

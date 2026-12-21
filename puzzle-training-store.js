@@ -1,30 +1,54 @@
-import { createPuzzleStore, PUZZLE_STORAGE_KEY } from './puzzle-store.js?v=8f967fdad1';
-import { createPracticeAnalyticsStore, PRACTICE_ANALYTICS_KEY } from './puzzle-analytics.js?v=8f967fdad1';
+import { createPuzzleStore, PUZZLE_STORAGE_KEY } from './puzzle-store.js?v=152c5cf95a';
+import { createPracticeAnalyticsStore, PRACTICE_ANALYTICS_KEY } from './puzzle-analytics.js?v=152c5cf95a';
 import { advance, contentOf, emptySchedule, exact, recordFor, requireValid,
-  validId, validateSchedule } from './puzzle-schedule.js?v=8f967fdad1';
+  validId, validateSchedule } from './puzzle-schedule.js?v=152c5cf95a';
 
 export const SCHEDULE_KEY = 'chinese-chess-training:schedule:v1';
 export const JOURNAL_KEY = SCHEDULE_KEY + ':pending';
 export const WATCHED = [SCHEDULE_KEY, JOURNAL_KEY, PUZZLE_STORAGE_KEY, PRACTICE_ANALYTICS_KEY];
-const conflict = () => { throw Error('其他分頁或舊版已變更資料。請關閉其他分頁並重新載入，保留待復原紀錄。'); };
+const conflict = () => { throw Error('其他分頁或舊版資料衝突，已停止寫入。請先匯出核對資料、關閉其他分頁，勿直接重整。'); };
 const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // One Web Lock per library session. Legacy tabs do not participate. Keep a read
 // fence on all four keys, verify writes, and stop on storage events or divergence.
 export function createTrainingStore({ storage, locks, puzzleStore, now = () => new Date().toISOString() }) {
   let release, expected, recovering = false, invalid = false;
+  // An unconsumed reservation belongs to this document only. Once the journal
+  // is written it owns recovery, even if readback or cleanup subsequently fails.
+  let reservation, lastEvent;
+  const changes = new Map();
+  function invalidate(key, oldValue, newValue) {
+    if (!release) return;
+    invalid = true;
+    // Keep the first divergent value per key, even if the write was already
+    // overwritten before the asynchronous storage notification arrived.
+    if (WATCHED.includes(key) && !changes.has(key)) changes.set(key, { key, oldValue, newValue });
+  }
+  function evidence() {
+    return { lastEvent, conflicts: [...changes.values()] };
+  }
   function check() {
     if (!release) throw Error('本分頁無寫入權限，請關閉其他練習分頁後重新開啟題庫。');
-    if (invalid || WATCHED.some(key => expected.get(key) !== storage.getItem(key))) conflict();
+    if (invalid) conflict();
+    for (const key of WATCHED) {
+      const actual = storage.getItem(key);
+      if (expected.get(key) !== actual) {
+        invalidate(key, expected.get(key), actual);
+        conflict();
+      }
+    }
   }
-  function guard() {
+  function guard(submitting = false) {
     check();
-    if (!recovering && expected.get(JOURNAL_KEY) !== null) throw Error('有未完成的儲存，請先重試。');
+    if (!recovering && ((!submitting && reservation?.event) || expected.get(JOURNAL_KEY) !== null)) throw Error('有未完成的儲存，請先重試。');
   }
   function write(key, text) {
-    guard();
+    guard(key === JOURNAL_KEY);
     if (text === null) storage.removeItem(key);
-    else storage.setItem(key, text);
+    else {
+      storage.setItem(key, text);
+      if (key === JOURNAL_KEY) reservation = null;
+    }
     expected.set(key, text);
     check();
   }
@@ -49,7 +73,7 @@ export function createTrainingStore({ storage, locks, puzzleStore, now = () => n
       locks.request(SCHEDULE_KEY, { ifAvailable: true }, lock => {
         if (!lock) throw Error('其他分頁正在使用題庫，請先在該頁返回棋局。');
         expected = new Map(WATCHED.map(k => [k, storage.getItem(k)]));
-        invalid = false;
+        if (invalid) conflict();
         return new Promise(unlock => {
           release = () => { release = null; unlock(); };
           resolve();
@@ -60,8 +84,10 @@ export function createTrainingStore({ storage, locks, puzzleStore, now = () => n
   function begin(puzzleId) {
     guard();
     const puzzle = puzzles.getPuzzle(puzzleId);
-    return { sequence: read().sequence + 1, attemptId: crypto.randomUUID(),
+    const identity = { sequence: read().sequence + 1, attemptId: crypto.randomUUID(),
       createdAt: puzzle.createdAt, content: contentOf(puzzle) };
+    reservation = { puzzleId, identity };
+    return { ...identity };
   }
 
   // Recompute the exact legacy after-image with the original analytics code.
@@ -86,7 +112,8 @@ export function createTrainingStore({ storage, locks, puzzleStore, now = () => n
     if (!puzzle || puzzle.createdAt !== event.createdAt || contentOf(puzzle) !== event.content
       || puzzle.practiceCount !== started) conflict();
     const committed = sequence === state.sequence;
-    if (committed ? recordFor(state, puzzle).lastAttemptId !== attemptId : sequence !== state.sequence + 1) conflict();
+    if (committed ? recordFor(state, puzzle).lastAttemptId !== attemptId :
+      sequence !== state.sequence + 1 || state.records.some(r => r.lastAttemptId === attemptId)) conflict();
     const after = projectedAnalytics(before, attempt);
     const next = validateSchedule(advance(state, puzzle, event));
     const current = analytics.getPuzzleAnalytics(puzzle.id);
@@ -101,6 +128,7 @@ export function createTrainingStore({ storage, locks, puzzleStore, now = () => n
     if (!equal(analytics.getPuzzleAnalytics(puzzle.id), after)
       || puzzles.getPuzzle(puzzle.id)?.completedCount !== target
       || recordFor(read(), puzzle).lastAttemptId !== attemptId) conflict();
+    lastEvent = event;
     write(JOURNAL_KEY, null);
     return recordFor(next, puzzle);
   }
@@ -112,18 +140,50 @@ export function createTrainingStore({ storage, locks, puzzleStore, now = () => n
     try { return replay(JSON.parse(raw)); }
     finally { recovering = false; }
   }
-  function finish(event) {
-    guard();
-    const state = read();
-    if (event.sequence <= state.sequence) return null;
+  function receipt(event) {
     const puzzle = puzzles.getPuzzle(event.attempt.puzzleId);
     if (!puzzle || contentOf(puzzle) !== event.content || puzzle.createdAt !== event.createdAt) conflict();
+    const record = recordFor(read(), puzzle);
+    return record.lastAttemptId === event.attemptId ? record : null;
+  }
+  function finish(input) {
+    guard(true);
+    const state = read();
+    const { attempt, ...identity } = input;
+    const puzzle = puzzles.getPuzzle(attempt.puzzleId);
+    if (!puzzle || contentOf(puzzle) !== input.content || puzzle.createdAt !== input.createdAt) conflict();
+    const owned = reservation?.identity.attemptId === input.attemptId;
+    if (owned && (reservation.puzzleId !== puzzle.id || !equal(reservation.identity, identity))) conflict();
+    if (reservation?.event && !equal(reservation.event, input)) conflict();
+    const seen = state.records.find(r => r.lastAttemptId === input.attemptId);
+    if (seen) {
+      if (!receipt(input)) conflict();
+      if (owned) reservation = null;
+      return null;
+    }
+    // Only this page knows a locally issued attempt never reached its journal.
+    // A stale event from elsewhere cannot be promoted past the receipt horizon.
+    if (!owned && input.sequence <= state.sequence) return null;
+    if (reservation && !owned) conflict();
+    if (owned) reservation.event = structuredClone(input);
+    const event = owned ? { ...reservation.event, sequence: state.sequence + 1 } : input;
+    if (event.sequence !== state.sequence + 1 || input.sequence > event.sequence) conflict();
     const before = analytics.getPuzzleAnalytics(puzzle.id);
+    if (before?.aggregate.lastAttemptAt > attempt.endedAt) conflict();
     projectedAnalytics(before, event.attempt);
     const journal = { version: 1, event, before, started: puzzle.practiceCount, completed: puzzle.completedCount };
     validateSchedule(advance(state, puzzle, event));
     write(JOURNAL_KEY, JSON.stringify(journal));
     return recover();
+  }
+  function retry(event) {
+    // A different tab may have left its own journal. Its recovery is never
+    // acknowledgement of our volatile event.
+    const restored = recover();
+    if (!event) return restored;
+    const result = receipt(event) || finish(event) || receipt(event);
+    if (!result || result.lastAttemptId !== event.attemptId) conflict();
+    return result;
   }
   function ready() {
     guard();
@@ -132,6 +192,7 @@ export function createTrainingStore({ storage, locks, puzzleStore, now = () => n
   }
   return { puzzles, writePuzzle: write, analytics, acquire, ready, begin, finish, read, recover, save,
     pending: () => storage.getItem(JOURNAL_KEY) !== null,
+    pendingId: () => JSON.parse(storage.getItem(JOURNAL_KEY))?.event?.attemptId,
     close: () => release?.(),
-    invalidate: () => { if (release) invalid = true; } };
+    invalidate, retry, evidence, conflicted: () => invalid };
 }
