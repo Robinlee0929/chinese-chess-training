@@ -108,6 +108,8 @@ async function run(name, args, env = {}, exe = process.execPath, timeout = 60000
       });
     });
     const log = fs.readFileSync(file, 'utf8');
+    if (code === 2 && /^TIMEOUT (?:NC[57]|1440x960|390x844) /m.test(log))
+      throw Object.assign(Error(name + ' inner deadline'), { code: 'TIMEOUT' });
     if (code !== 0) console.error(log.match(/^not ok .*|^  error: .*$/gm) || log.slice(-1800));
     assert.equal(code, 0, name + ' exit ' + code);
     return log;
@@ -198,8 +200,21 @@ async function trainingNode() {
     const positive = phase === 'positive';
     const pattern = positive ? '^training: ' : '^' + phase + ' training mutant detected$';
     return tap('training-' + phase, [...prefix, '--test-name-pattern=' + pattern, trainingTest],
-      positive ? 15 : 1, positive ? [] : [phase], timeout);
+      positive ? 25 : 1, positive ? [] : [phase], timeout);
   });
+  // Require each storage fault by name. Unrelated test growth cannot replace it.
+  for (const title of [
+    'training: lock handoff with distinct UUIDs and occupied sequence',
+    'training: lock handoff with distinct UUIDs and foreign journal',
+    'training: same puzzle and timestamp, distinct attempts survive handoff exactly once',
+    'training: older same-puzzle event cannot reverse a later review',
+    'training: quota before journal, no phantom completion after reload, original payload immutable',
+    'training: independent import visible before the write is retained and stops the writer',
+    'training: last-check race preserves notification evidence and freezes chinese-chess-training:puzzles:v1',
+    'training: last-check race preserves notification evidence and freezes chinese-chess-training:practice-history:v1',
+    'training: partial analytics and divergent old history must not be overwritten on recovery',
+    'training: changed puzzle content or deletion cannot inherit or receive an old result',
+  ]) assert(groups[0].includes(title), title);
   const titles = groups.flat();
   assert.equal(new Set(titles).size, titles.length);
   write('training-titles.json', titles);
@@ -274,6 +289,7 @@ async function browser(engine, training = false) {
         'reload, download, cancel, corrupt reject and confirmed restore',
         'delete and partial save reload recovery without double count',
         'injected clock, defer and delayed promotion',
+        'pre-journal warning, evidence download and exact retry',
       ];
       for (const size of ['1440x960', '390x844']) {
         for (const label of required) assert(report.checks.includes(size + ' ' + label), size + ' ' + label);
@@ -282,6 +298,7 @@ async function browser(engine, training = false) {
       }
       for (const id of ['NC5', 'NC7']) assert(report.checks.includes(id + ' injected mutation detected'));
       assert(report.checks.includes('1440x960 real competing tab refused'));
+      assert(report.checks.includes('1440x960 real external import detected and evidence retained'));
       return { engine, version: report.version, checks: report.checks.length };
     }
     for (const size of ['1440x960', '390x844']) {
@@ -351,7 +368,7 @@ async function verify() {
   const args = [...prefix, ...extra, 'staging/production-ai-coach/coach-test.mjs', 'tools/bump-cache-test.mjs'];
   assert(extra.every(n => !n.startsWith('-')));
   write('expanded-args.json', args);
-  await check('expanded', () => tap('expanded', args, training ? 756 : 736));
+  await check('expanded', () => tap('expanded', args, training ? 766 : 736));
   await check('source-integrity', unchanged);
 }
 
