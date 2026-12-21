@@ -24,7 +24,7 @@
 * 預設 10/3，可設 1 至 100 題，新題 0 至每日上限。到期的錯題本優先，再依到期時間、尚未排程題庫順序。超額到期題仍單列。每日完成以當地日期內完成的不同現存題目計，含自主練習，進度分母是已完成加目前排入且今天未完成的題數。十分鐘重練不再占一格。每輪固定 ID 清單，跨日重開。日期換日以裝置本地午夜為界，使用當前時區重新分組，以 UTC ISO 時刻判斷到期。間隔以完成地當地日曆加 1、3、7、14、30 天，保留當地鐘點，夏令時間可改變實際小時數。截止時間不隨旅行移動。第六次合資格完成進入熟練，與段位無關。
 * 未符合優先於提示，完成後分別歸零並延後十分鐘、隔日。提前完成只計統計，不改到期日。獨立率分母為所有完成，延遲率分母為第 1 至 5 階合資格到期後的完成，分子都要求沒有提示與未符合。提示次數含中止。錯題回收計發生未符合並完成後，再到期獨立完成的次數。只計目前相符排程，零分母不顯示百分比。
 * 本機以 Web Locks 在題庫／已儲存編題期間限制單一寫入者。無鎖、異動、損壞時停止寫入。舊版不理會鎖，故在每次寫前、寫後比對四鍵快照，監聽 storage 事件。localStorage 沒有跨分頁交易，舊版在檢查與寫入之間競寫仍有風險。使用前請關閉舊頁。未引進 IndexedDB，因為它也無法與既有 localStorage 做同一交易。
-* `:pending` 先記 UUID、序號、練習、analytics 前值及原題計數，再寫原統計、完成數與排程。重播以原 recordAttempt 重算後值，逐一比對，只補未完成步驟。序號防重播，不靠十筆摘要。回讀成功才清 journal。失敗回題庫按「重試儲存」，寫 journal 前即失敗只保留本頁記憶體，請先釋放空間再重試，勿關頁。已有衝突則保留資料，勿強制覆寫。無法辨認的外部異動需人工核對。
+* `:pending` 先記 UUID、序號、練習、analytics 前值及原題計數，再寫原統計、完成數與排程。重播以原 recordAttempt 重算後值，逐一比對，只補未完成步驟。序號防重播，不靠十筆摘要。回讀成功才清 journal。失敗回題庫按「重試儲存」，寫 journal 前即失敗只保留本頁記憶體，請先釋放空間再重試，勿關頁。交接時只有持有本頁尚未寫入的 UUID、內容與題目身分，才可依目前次序提交。較早的同題結果若與已存時間不相容，保留供人工核對。已有衝突則保留資料，勿強制覆寫。異動通知可保留每個鍵的首筆差異及最近事件。核對檔可能含整份個人資料，僅供本機人工比對，不能直接匯入。舊版未傳回異動或頁面消失時無法保證復原。無法辨認的外部異動需人工核對。
 * 備份格式 chinese-chess-training-schedule v1，含個人設定與有效排程，序號固定輸出 0，還原保留本機序號。上限 1 MiB，嚴格檢查 UTF-8、重複鍵、結構、計數、階段與時間。整份先驗證，僅在確認後配對 ID 和內容，綁回目前建立時間，略過缺題或內容變更者。備份不含原題庫、歷史統計及未決 journal，請另存殺局 JSON。
 
 ## 重現
@@ -39,10 +39,13 @@ npm ci --ignore-scripts --prefix tools/pr32-ci
 node tools/pr32-ci/node_modules/playwright/cli.js install firefox
 $env:PLAYWRIGHT_MODULE=(Resolve-Path tools/pr32-ci/node_modules/playwright/index.mjs).Path
 # 另一路執行 preview.cmd。根路徑使用未注入時鐘的 Runtime
-$env:TRAINING_BROWSER='chrome'
-node tools/training/browser.mjs http://127.0.0.1:41772/ ../training-chrome
-$env:TRAINING_BROWSER='firefox'
-node tools/training/browser.mjs http://127.0.0.1:41772/ ../training-firefox
+foreach ($engine in 'chrome','firefox') {
+  $env:TRAINING_BROWSER=$engine
+  foreach ($phase in '1440x960','390x844','NC5','NC7') {
+    node tools/training/browser.mjs http://127.0.0.1:41772/ "../training-$engine-$phase" $phase
+    if ($LASTEXITCODE) { throw "$engine $phase failed" }
+  }
+}
 ```
 
-每個瀏覽器獨立執行，預算 210 秒。共用回歸按 .github/workflows/feature-validation.yml 使用 base 的 tools/feature-ci/run.mjs，先 prepare 再 verify。新根目錄測試由 expanded 收集。瀏覽器目前只在本機明確呼叫，需另審 base 政策才有 Hosted 覆蓋。正式 runtime 排除 tools 及 mjs。
+每個瀏覽器分四個程序。每個視窗內限 90 秒，每個變異內限 30 秒。候選 runner 另設 95、35 秒及每瀏覽器整體 270 秒上限。共用回歸按 .github/workflows/feature-validation.yml 使用 base 的 tools/feature-ci/run.mjs，先 prepare 再 verify。新根目錄測試由 expanded 收集。瀏覽器目前只在本機明確呼叫，需另審 base 政策才有 Hosted 覆蓋。正式 runtime 排除 tools 及 mjs。

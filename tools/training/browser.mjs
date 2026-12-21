@@ -6,6 +6,13 @@ import { sample } from './fixture.mjs';
 import { SCHEDULE_KEY, JOURNAL_KEY } from '../../puzzle-training-store.js';
 import { PRACTICE_ANALYTICS_KEY } from '../../puzzle-analytics.js';
 
+// One process per phase. The reviewed runner supplies the outer limits and
+// checks the complete inventory. No optional skip flags or implicit all-in-one run.
+const phase = process.argv[4];
+const budgets = new Map([['1440x960', 90000], ['390x844', 90000], ['NC5', 30000], ['NC7', 30000]]);
+assert(budgets.has(phase), 'Expected viewport, NC5 or NC7');
+const started = new Date().toISOString();
+console.log('START', phase, started);
 const url = new URL(process.argv[2]);
 assert.ok(url.protocol === 'http:' && ['127.0.0.1','localhost'].includes(url.hostname));
 const out = path.resolve(process.argv[3]);
@@ -14,15 +21,20 @@ const driver = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const engine = process.env.TRAINING_BROWSER || 'chrome';
 const browser = engine === 'chrome' ? await driver.chromium.launch({ channel: 'chrome', chromiumSandbox: true, headless: true })
   : await driver.firefox.launch({ headless: !process.env.GITHUB_ACTIONS });
-const report = { engine, version: browser.version(), status: 'FAIL', checks: [], errors: [], console: [] };
+const report = { phase, started, engine, version: browser.version(), status: 'FAIL', checks: [], errors: [], console: [] };
 const check = msg => { console.log('PASS', msg); report.checks.push(msg); };
 const wrongMessage = '這一步合法，但未符合錄製答案。再試一次。';
 function assertMessage(message) { assert.equal(message, wrongMessage); }
 function assertFailure(message) {
   assert.match(message, /未確認儲存/);
+  assert.match(message, /本次練習尚未保存/);
+  assert.match(message, /關頁可能遺失/);
   assert.doesNotMatch(message, /下次複習|獨立完成|已儲存/);
 }
-const timeout = setTimeout(() => { console.error('Training budget exceeded'); process.exit(2); }, 210000);
+const timeout = setTimeout(() => {
+  console.error('TIMEOUT', phase, new Date().toISOString());
+  process.exit(2);
+}, budgets.get(phase));
 async function suite(size, mutant = '') {
   const [width,height] = size.split('x').map(Number);
   const mobile = width < 500;
@@ -38,7 +50,7 @@ async function suite(size, mutant = '') {
       const response = await route.fetch();
       const body = await response.text();
       const changed = mutant === 'NC5'
-        ? body.replace('已走完，排程未確認儲存。請返回題庫重試。', '獨立完成，排程已儲存')
+        ? body.replace('本次練習尚未保存。排程未確認儲存。請返回題庫重試，重整或關頁可能遺失結果。', '獨立完成，排程已儲存')
         : body.replace(wrongMessage, '這是客觀棋理錯誤。');
       assert.notEqual(changed, body);
       return route.fulfill({ response, body: changed });
@@ -221,6 +233,65 @@ async function suite(size, mutant = '') {
     await solve();
     assert.equal((await record('A')).stage, 2);
     check(size + ' injected clock, defer and delayed promotion');
+
+    const countA = async () => (await get(PRACTICE_ANALYTICS_KEY)).puzzles
+      .find(p => p.puzzleId === 'A').aggregate.attemptCount;
+    const before = await countA();
+    await click('btnPracticeRestart');
+    await page.evaluate(k => {
+      const set = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (key === k) {
+          Storage.prototype.setItem = set;
+          throw new DOMException('quota before journal', 'QuotaExceededError');
+        }
+        return set.call(this, key, value);
+      };
+    }, JOURNAL_KEY);
+    assertFailure(await solve());
+    assert.equal(await get(JOURNAL_KEY), null);
+    assert.equal(await countA(), before);
+    await click('btnPracticeExit');
+    await el('trainingAlert').waitFor({ state: 'visible' });
+    assert.match(await el('trainingError').innerText(), /本次練習尚未保存.*只在此頁.*關頁可能遺失/);
+    async function downloadEvidence(label) {
+      const pending = page.waitForEvent('download');
+      await click('exportTrainingEvidence');
+      const dest = path.join(out, size + '-' + label + '.json');
+      await (await pending).saveAs(dest);
+      return JSON.parse(await readFile(dest, 'utf8'));
+    }
+    const { pendingAttempt } = await downloadEvidence('volatile');
+    assert.equal(pendingAttempt.attempt.puzzleId, 'A');
+    assert.equal(await countA(), before);
+    await click('retryTraining');
+    assert.equal((await record('A')).lastAttemptId, pendingAttempt.attemptId);
+    assert.equal(await countA(), before + 1);
+    assert.equal(await get(JOURNAL_KEY), null);
+    assert.equal(await el('trainingAlert').isVisible(), false);
+    check(size + ' pre-journal warning, evidence download and exact retry');
+
+    if (!mobile) {
+      const legacy = await ctx.newPage();
+      await legacy.goto(url.href, { timeout: 20000 });
+      const key = 'chinese-chess-training:puzzles:v1';
+      const written = await legacy.evaluate(key => {
+        const data = JSON.parse(localStorage.getItem(key));
+        data.puzzles.push({ ...data.puzzles[0], id: 'foreign', title: 'Other tab' });
+        const value = JSON.stringify(data);
+        localStorage.setItem(key, value);
+        return value;
+      }, key);
+      await el('trainingAlert').waitFor({ state: 'visible' });
+      assert.match(await el('trainingError').innerText(), /其他分頁.*停止儲存/);
+      assert(await el('retryTraining').isDisabled());
+      const evidence = await downloadEvidence('conflict');
+      assert.equal(evidence.lastEvent.attemptId, pendingAttempt.attemptId);
+      assert.equal(evidence.conflicts.find(c => c.key === key).newValue, written);
+      assert.deepEqual(await get(key), JSON.parse(written));
+      await legacy.close();
+      check(size + ' real external import detected and evidence retained');
+    }
   } catch (error) {
     await shot('error').catch(() => {});
     console.error(report, await el('trainingError').textContent({ timeout: 1000 }).catch(() => ''));
@@ -228,12 +299,14 @@ async function suite(size, mutant = '') {
   } finally { await ctx.close(); }
 }
 try {
-  for (const size of ['1440x960','390x844']) await suite(size);
-  for (const id of ['NC5','NC7']) await suite('1440x960', id);
+  if (phase.startsWith('NC')) await suite('1440x960', phase);
+  else await suite(phase);
   assert.deepEqual(report.errors, []);
   report.status = 'PASS';
 } finally {
   await browser.close();
   clearTimeout(timeout);
+  report.ended = new Date().toISOString();
+  console.log(report.status, phase, report.ended);
   await writeFile(path.join(out, 'report.json'), JSON.stringify(report,null,2));
 }

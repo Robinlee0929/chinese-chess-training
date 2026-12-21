@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import { puzzle } from './tools/training/fixture.mjs';
 import * as core from './puzzle-schedule.js';
 import { createTrainingStore, JOURNAL_KEY, SCHEDULE_KEY } from './puzzle-training-store.js';
-import { PRACTICE_ANALYTICS_KEY } from './puzzle-analytics.js';
-import { PUZZLE_STORAGE_KEY } from './puzzle-store.js';
+import { createPracticeAnalyticsStore, PRACTICE_ANALYTICS_KEY } from './puzzle-analytics.js';
+import { createPuzzleStore, PUZZLE_STORAGE_KEY } from './puzzle-store.js';
 
 const epoch = '2026-01-01T12:00:00.000Z';
 const day = 86400000;
@@ -136,9 +136,19 @@ test('training: backup preview is pure, conflict, absent and mismatch cases, rej
 async function harness() {
   const map = new Map();
   let fail, held = false, tick = 0;
+  let interleave;
+  const legacy = { getItem: k => map.get(k) ?? null, setItem: (k, v) => map.set(k, v) };
   const storage = {
-    getItem: k => map.get(k) ?? null,
-    setItem(k, v) { if (k === fail) throw Error('quota'); map.set(k, v); },
+    getItem: legacy.getItem,
+    setItem(k, v) {
+      if (k === fail) throw Error('quota');
+      if (k === interleave?.key) {
+        const inject = interleave.action;
+        interleave = null;
+        inject(legacy);
+      }
+      map.set(k, v);
+    },
     removeItem(k) { if (fail === 'cleanup') throw Error('cleanup'); map.delete(k); },
   };
   const locks = { async request(name, options, fn) {
@@ -154,7 +164,8 @@ async function harness() {
     store.puzzles.markPracticeStarted(a.id);
     return { ...event(0, tick++), ...store.begin(a.id) };
   }
-  return { store, map, create, begin, failAt(k) { fail = k; } };
+  return { store, map, create, begin, failAt(k) { fail = k; },
+    race(key, action) { interleave = { key, action }; } };
 }
 
 for (const key of [JOURNAL_KEY, PRACTICE_ANALYTICS_KEY, PUZZLE_STORAGE_KEY, SCHEDULE_KEY, 'cleanup']) {
@@ -232,6 +243,163 @@ test('training: changed snapshot or malformed pending record cannot overwrite su
   assert.throws(() => next.save(core.emptySchedule()));
   assert.equal(h.map.get(PRACTICE_ANALYTICS_KEY), raw);
   assert.equal(h.map.get(JOURNAL_KEY), '{"version":2}');
+});
+
+async function handoff(h, id = 'b', partial = false, time = 0) {
+  if (id !== 'a') h.store.puzzles.importPuzzles([puzzle(id)]);
+  const first = h.begin();
+  h.failAt(JOURNAL_KEY);
+  assert.throws(() => h.store.finish(first), /quota/);
+  assert(!h.store.pending());
+  assert.throws(() => h.store.puzzles.deletePuzzle('a'));
+  h.failAt(null);
+  h.store.close();
+  await Promise.resolve();
+  const other = h.create();
+  await other.acquire();
+  other.puzzles.markPracticeStarted(id);
+  const second = { ...other.begin(id), attempt: { ...event(0, time).attempt, puzzleId: id } };
+  assert.equal(first.sequence, second.sequence);
+  assert.notEqual(first.attemptId, second.attemptId);
+  if (partial) {
+    h.failAt(SCHEDULE_KEY);
+    assert.throws(() => other.finish(second));
+    h.failAt(null);
+    assert.equal(other.pendingId(), second.attemptId);
+  } else assert.equal(other.finish(second).lastAttemptId, second.attemptId);
+  other.close();
+  await Promise.resolve();
+  await h.store.acquire();
+  return { first, second };
+}
+
+for (const partial of [false, true]) {
+  test('training: lock handoff with distinct UUIDs and ' + (partial ? 'foreign journal' : 'occupied sequence'), async () => {
+    const h = await harness();
+    const { first, second } = await handoff(h, 'b', partial);
+    const result = h.store.retry(first);
+    assert.equal(result.lastAttemptId, first.attemptId);
+    assert.equal(h.store.retry(first).lastAttemptId, first.attemptId);
+    assert.equal(h.store.finish(first), null);
+    assert.equal(h.store.finish(second), null);
+    assert.equal(h.store.read().sequence, 2);
+    assert(!h.store.pending());
+    for (const { attemptId, attempt: { puzzleId } } of [first, second]) {
+      assert.equal(h.store.analytics.getPuzzleAnalytics(puzzleId).aggregate.attemptCount, 1);
+      assert.equal(h.store.puzzles.getPuzzle(puzzleId).completedCount, 1);
+      const record = h.store.read().records.find(r => r.puzzleId === puzzleId);
+      assert.equal(record.completed, 1);
+      assert.equal(record.lastAttemptId, attemptId);
+    }
+  });
+}
+test('training: same puzzle and timestamp, distinct attempts survive handoff exactly once', async () => {
+  const h = await harness();
+  const { first, second } = await handoff(h, 'a');
+  assert.equal(h.store.retry(first).lastAttemptId, first.attemptId);
+  assert.equal(h.store.finish(second), null);
+  assert.equal(h.store.finish(first), null);
+  assert.equal(h.store.analytics.getPuzzleAnalytics('a').aggregate.attemptCount, 2);
+  assert.equal(h.store.puzzles.getPuzzle('a').completedCount, 2);
+  assert.equal(get(h.store.read()).completed, 2);
+  assert.equal(get(h.store.read()).stage, 1);
+});
+test('training: older same-puzzle event cannot reverse a later review', async () => {
+  const h = await harness();
+  const { first } = await handoff(h, 'a', false, day);
+  const before = [...h.map];
+  assert.throws(() => h.store.retry(first));
+  assert.deepEqual([...h.map], before);
+});
+test('training: quota before journal, no phantom completion after reload, original payload immutable', async () => {
+  const h = await harness();
+  const e = h.begin();
+  h.failAt(JOURNAL_KEY);
+  assert.throws(() => h.store.finish(e), /quota/);
+  h.failAt(null);
+  const raw = [...h.map];
+  assert.throws(() => h.store.retry({ ...e, attempt: { ...e.attempt, mistakes: 2 } }));
+  assert.deepEqual([...h.map], raw);
+  h.store.close();
+  await Promise.resolve();
+  const reload = h.create();
+  await reload.acquire();
+  assert.equal(reload.retry(), null);
+  assert.equal(reload.analytics.getPuzzleAnalytics('a'), null);
+  assert.equal(reload.puzzles.getPuzzle('a').practiceCount, 1);
+  assert.equal(reload.puzzles.getPuzzle('a').completedCount, 0);
+  assert.equal(reload.read().sequence, 0);
+});
+test('training: independent import visible before the write is retained and stops the writer', async () => {
+  const h = await harness();
+  const e = h.begin();
+  createPuzzleStore({ storage: { getItem: k => h.map.get(k) ?? null,
+    setItem: (k, v) => h.map.set(k, v) }, now: () => at() }).importPuzzles([puzzle('b')]);
+  const before = [...h.map];
+  assert.throws(() => h.store.finish(e), /其他分頁/);
+  assert.throws(() => h.store.save(h.store.read()));
+  assert.deepEqual([...h.map], before);
+  assert(h.store.puzzles.getPuzzle('b'));
+});
+for (const key of [PUZZLE_STORAGE_KEY, PRACTICE_ANALYTICS_KEY]) {
+  test('training: last-check race preserves notification evidence and freezes ' + key, async () => {
+    const h = await harness();
+    const e = h.begin();
+    let foreign;
+    const before = h.map.get(key) ?? null;
+    h.race(key, storage => {
+      if (key === PUZZLE_STORAGE_KEY) createPuzzleStore({ storage, now: () => at() }).importPuzzles([puzzle('b')]);
+      else createPracticeAnalyticsStore({ storage }).recordAttempt({ ...e.attempt, outcome: 'abandoned' });
+      foreign = h.map.get(key);
+    });
+    assert.equal(h.store.finish(e).lastAttemptId, e.attemptId);
+    assert(foreign);
+    h.store.invalidate(key, before, foreign);
+    const bytes = [...h.map];
+    assert.throws(() => h.store.save(h.store.read()), /其他分頁/);
+    assert.throws(() => h.store.puzzles.deletePuzzle('a'));
+    assert.deepEqual([...h.map], bytes);
+    const evidence = h.store.evidence();
+    assert.equal(evidence.lastEvent.attemptId, e.attemptId);
+    const old = JSON.parse(evidence.conflicts[0].newValue);
+    if (key === PUZZLE_STORAGE_KEY) assert(old.puzzles.some(p => p.id === 'b'));
+    else assert.equal(old.puzzles[0].aggregate.abandonedCount, 1);
+  });
+}
+test('training: partial analytics and divergent old history must not be overwritten on recovery', async () => {
+  const h = await harness();
+  const e = h.begin();
+  h.failAt(PUZZLE_STORAGE_KEY);
+  assert.throws(() => h.store.finish(e));
+  h.failAt(null);
+  h.store.close();
+  await Promise.resolve();
+  createPracticeAnalyticsStore({ storage: { getItem: k => h.map.get(k) ?? null,
+    setItem: (k, v) => h.map.set(k, v) } }).recordAttempt({ ...e.attempt, outcome: 'abandoned' });
+  const before = [...h.map];
+  const reload = h.create();
+  await reload.acquire();
+  assert.throws(() => reload.retry(), /其他分頁/);
+  assert.deepEqual([...h.map], before);
+});
+test('training: changed puzzle content or deletion cannot inherit or receive an old result', async () => {
+  const h = await harness();
+  const e = h.begin();
+  h.store.finish(e);
+  const state = h.store.read();
+  h.store.puzzles.deletePuzzle('a');
+  assert.equal(core.dailyPlan(state, [], at(day)).queue.length, 0);
+  assert.throws(() => h.store.retry(e));
+  const replacement = puzzle();
+  replacement.initialBoard[4][0] = replacement.initialBoard[3][0];
+  replacement.initialBoard[3][0] = null;
+  h.store.puzzles.importPuzzles([replacement]);
+  const updated = h.store.puzzles.getPuzzle('a');
+  assert.notEqual(core.contentOf(updated), e.content);
+  assert.equal(core.recordFor(state, { ...updated, createdAt: e.createdAt }).completed, 0);
+  const before = [...h.map];
+  assert.throws(() => h.store.retry(e));
+  assert.deepEqual([...h.map], before);
 });
 
 // Each mutant must import, execute and violate the same observable assertion.
