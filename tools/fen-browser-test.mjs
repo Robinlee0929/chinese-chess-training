@@ -42,7 +42,10 @@ const capture = () => page.evaluate(() => {
 });
 const matchSource = (before, after) => assert.deepEqual(after, before, 'source changed');
 const snapshot = name => page.screenshot({ path: path.join(out, name + '.png') });
-const pass = name => { report.checks.push(name); console.log('PASS', name); };
+const pass = name => {
+  report.checks.push(name);
+  console.log('PASS', name, new Date().toISOString());
+};
 const bounds = async () => {
   const result = await loc('#fenDialog').evaluate(d => {
     const r = d.getBoundingClientRect();
@@ -58,9 +61,13 @@ async function output(entry, expected) {
   const before = await capture();
   await click(entry);
   await loc('#fenDialog').waitFor({ state: 'visible' });
-  assert.equal(await loc('#fenText').inputValue(), expected);
-  assert.ok(await loc('#fenText').evaluate(e => e.readOnly));
-  await bounds();
+  // Issue independent reads of the same settled dialog together. Never batch
+  // input actions or allow the next action to race a screenshot or assertion.
+  const [value, readOnly] = await Promise.all([
+    loc('#fenText').inputValue(), loc('#fenText').evaluate(e => e.readOnly), bounds(),
+  ]);
+  assert.equal(value, expected);
+  assert.ok(readOnly);
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Escape');
   await loc('#fenDialog').waitFor({ state: 'hidden' });
@@ -71,8 +78,9 @@ async function load(text) {
   await loc('#fenText').fill(text);
   if (await loc('#fenAcknowledge').isVisible()) await loc('#fenAcknowledge').check();
   await click('#fenApply');
-  assert.ok(await page.evaluate(() => __chess.checkEditorMeshInvariant().ok));
-  assert.equal(await page.evaluate(() => __chess.editorResult), null);
+  const [valid, result] = await page.evaluate(() => [__chess.checkEditorMeshInvariant().ok, __chess.editorResult]);
+  assert.ok(valid);
+  assert.equal(result, null);
 }
 async function hit(r, c) {
   const point = await page.evaluate(([r, c]) => {
@@ -141,11 +149,32 @@ async function open(viewport, mutant = '') {
   return context;
 }
 
-const budget = setTimeout(() => void browser.close(), 300000);
+// Separate deadlines for each viewport and injected fault. The parent
+// still caps one engine at 600 s and all Playwright action limits remain.
+let budget, phase;
+report.phases = [];
+function endBudget(status) {
+  clearTimeout(budget);
+  if (!phase || phase.end) return;
+  Object.assign(phase, { status, end: new Date().toISOString() });
+  console.log('FEN', engine, JSON.stringify(phase));
+}
+function startBudget(label, milliseconds) {
+  phase = { label, milliseconds, status: 'START', start: new Date().toISOString() };
+  report.phases.push(phase);
+  console.log('FEN', engine, JSON.stringify(phase));
+  budget = setTimeout(() => {
+    endBudget('TIMEOUT');
+    console.error('FEN budget exceeded', engine, label);
+    process.exitCode = 1;
+    void browser.close();
+  }, milliseconds);
+}
 try {
   for (const viewport of [{ width: 1440, height: 960 }, { width: 390, height: 844 }]) {
-    const context = await open(viewport);
     const tag = viewport.width + 'x' + viewport.height;
+    startBudget(tag, 210000);
+    const context = await open(viewport);
     await snapshot(tag + '-start');
     pass(tag + ' boot, identity, content, no overlay');
     await toolbar('#btnGameExport');
@@ -165,13 +194,16 @@ try {
     const before = await capture();
     await click('#btnFenImport');
     await loc('#fenText').fill(mid);
-    assert.equal(await loc('#fenBoard span').count(), 90);
-    assert.equal(await loc('#fenBoard span').nth(25).textContent(), '砲');
-    assert.equal(await loc('#fenBoard span').nth(82).textContent(), '傌');
-    assert.match(await loc('#fenStatus').innerText(), /黑方行棋/);
-    assert.ok(await loc('#fenApply').isDisabled());
-    await bounds();
-    await snapshot(tag + '-preview');
+    const cells = loc('#fenBoard span');
+    const [count, cannon, horse, status, disabled] = await Promise.all([
+      cells.count(), cells.nth(25).textContent(), cells.nth(82).textContent(),
+      loc('#fenStatus').innerText(), loc('#fenApply').isDisabled(), bounds(), snapshot(tag + '-preview'),
+    ]);
+    assert.equal(count, 90);
+    assert.equal(cannon, '砲');
+    assert.equal(horse, '傌');
+    assert.match(status, /黑方行棋/);
+    assert.ok(disabled);
     await click('#fenClose');
     matchSource(before, await capture());
     await click('#btnFenImport');
@@ -180,9 +212,12 @@ try {
     for (const bad of [mid.split(' ')[0], '9/9/9/9/9/9/9/9/9/9 w', '4k4/9/9/9/9/9/9/9/9/4K4 b',
       '4k4/9/9/9/9/RRR6/9/9/9/3K5 b', 'x'.repeat(300), 'broken']) {
       await loc('#fenText').fill(bad);
-      assert.ok(await loc('#fenApply').isDisabled());
-      assert.match(await loc('#fenStatus').innerText(), /請|必須|不可/);
-      matchSource(before, await capture());
+      const [blocked, message, unchanged] = await Promise.all([
+        loc('#fenApply').isDisabled(), loc('#fenStatus').innerText(), capture(),
+      ]);
+      assert.ok(blocked);
+      assert.match(message, /請|必須|不可/);
+      matchSource(before, unchanged);
     }
     await snapshot(tag + '-invalid');
     await loc('#fenText').fill('R3k4/8R/9/9/9/9/9/9/9/3K5 b');
@@ -253,8 +288,7 @@ try {
     await click('#btnGameReviewExport');
     await output('#btnFenGame', nextFen);
     await click('#btnFenGame');
-    const text = await loc('#fenText').inputValue();
-    await snapshot(tag + '-review');
+    const [text] = await Promise.all([loc('#fenText').inputValue(), snapshot(tag + '-review')]);
     await click('#fenClose');
     await click('#gameExportClose');
     const review = await capture();
@@ -284,8 +318,10 @@ try {
     await page.waitForFunction(() => __chess.history.length === 2 && !__chess.busy && !__chess.aiThinking);
     pass(tag + ' explicit fresh AI play, unstable export blocked and AI reply');
     await context.close();
+    endBudget('PASS');
   }
   for (const mutant of ['NC4', 'NC5']) {
+    startBudget(mutant, 60000);
     const context = await open({ width: 1280, height: 900 }, mutant);
     if (mutant === 'NC4') {
       await click('#btnEditor');
@@ -302,13 +338,16 @@ try {
     assert.throws(() => matchSource(before, after), { code: 'ERR_ASSERTION' });
     pass(mutant + ' injected mutation detected');
     await context.close();
+    endBudget('PASS');
   }
+  assert(report.phases.length === 4 && report.phases.every(p => p.status === 'PASS'));
   assert.deepEqual(report.errors, []);
   report.status = 'PASS';
 } catch (error) {
+  endBudget('FAIL');
   report.status = 'FAIL';
   report.failure = error.stack;
-  await snapshot('failure').catch(() => {});
+  if (page && !page.isClosed()) await snapshot('failure').catch(() => {});
   throw error;
 } finally {
   clearTimeout(budget);
