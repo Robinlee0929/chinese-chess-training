@@ -68,6 +68,9 @@ async function open(size=[1440,1000],mutant=''){
   const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});page.on('request',r=>report.requests.push(r.url()));
   const prefix=(mutant?'/mutant/'+mutant:'')+'/staging/thinking-coach-sandbox/';await page.goto(base+prefix);
   await page.waitForFunction(()=>!document.getElementById('app').inert&&document.querySelectorAll('.cell').length===90);
+  // The original suite targets advanced mode; no original behavioral oracle is removed.
+  await page.locator('#ui-mode').selectOption('advanced');
+  assert.equal(await page.locator('#ui-mode').inputValue(),'advanced');
   assert.equal(await page.title(),'思考練習室｜象棋思考沙盒');assert.equal(await page.locator('#load-status').innerText(),'');
   return{ctx,page,errors,prefix};
 }

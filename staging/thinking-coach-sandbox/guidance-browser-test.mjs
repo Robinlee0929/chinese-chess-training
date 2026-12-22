@@ -52,6 +52,9 @@ async function open(size,mutant=''){
   await ctx.addInitScript(()=>{localStorage.setItem('synthetic-preserved','sentinel');globalThis.__writes=[];for(const k of ['setItem','removeItem','clear'])Storage.prototype[k]=function(){__writes.push('storage.'+k);throw Error('STORAGE_WRITE');};for(const k of ['open','deleteDatabase'])IDBFactory.prototype[k]=function(){__writes.push('idb.'+k);throw Error('IDB_WRITE');};globalThis.Worker=class{constructor(){__writes.push('Worker');throw Error('WORKER_FORBIDDEN');}};});
   const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'||m.type()==='warning')errors.push(m.text());});page.on('request',r=>report.requests.push(r.url()));
   const prefix=(mutant?'/mutant/'+mutant:'')+'/staging/thinking-coach-sandbox/';await page.goto(base+prefix);await page.waitForFunction(()=>!document.getElementById('app').inert&&document.querySelectorAll('.cell').length===90);
+  // The original suite targets advanced mode; no original behavioral oracle is removed.
+  await page.locator('#ui-mode').selectOption('advanced');
+  assert.equal(await page.locator('#ui-mode').inputValue(),'advanced');
   assert.equal(await page.title(),'思考練習室｜象棋思考沙盒');assert.equal(await page.locator('#load-status').innerText(),'');assert(!/webpack|vite-error-overlay|nextjs-portal/.test(await page.locator('body').innerHTML()));
   return{ctx,page,errors,touch,prefix};
 }

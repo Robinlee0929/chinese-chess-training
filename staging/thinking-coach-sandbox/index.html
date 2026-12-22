@@ -8,28 +8,35 @@
   <link rel="stylesheet" href="./style.css">
   <title>思考練習室｜象棋思考沙盒</title>
 </head>
-<body>
+<body data-ui-mode="child">
   <header>
     <div class="identity"><h1>思考練習室</h1><p>先想一想，再走一步。</p></div>
-    <label class="position-label">練習局面 <select id="position" disabled><option>A</option><option>B</option><option>C</option><option>D</option></select></label>
+    <div class="header-controls"><label class="mode-label">介面 <select id="ui-mode" disabled><option value="child">簡易練習</option><option value="advanced">進階／老師</option></select></label>
+    <label class="position-label">局面 <select id="position" disabled><option>A</option><option>B</option><option>C</option><option>D</option></select></label></div>
   </header>
   <p id="load-status" role="alert">正在準備棋盤…</p>
   <main id="app" inert>
-    <ol class="stages" aria-label="思考步驟">
+    <ol class="child-steps child-only" aria-label="三步思考"><li data-child-step="1">看一看</li><li data-child-step="2">走一步</li><li data-child-step="3">想對手</li></ol>
+    <ol class="stages advanced-only" aria-label="思考步驟">
       <li data-stage="observe">1 觀察</li><li data-stage="candidate">2 候選</li><li data-stage="defense">3 防守</li><li data-stage="variation">4 計算</li><li data-stage="reflect">5 反思</li>
     </ol>
     <div class="workspace">
+      <section id="child-prompt" class="child-only" aria-label="現在想一想"><p id="child-turn"></p><h2 id="child-question"></h2><p id="child-next-action" aria-live="polite"></p>
+        <section id="reference-panel" aria-label="你要求的參考走法" hidden><div id="reference-body"></div><button id="reference-dismiss">收起走法</button></section>
+      </section>
       <section class="board-area" aria-label="試走棋盤">
         <p id="turn" class="turn"></p>
-        <div class="board-wrap">
+        <div id="board-scroll"><div class="board-wrap">
           <svg class="board-lines" viewBox="0 0 900 1000" aria-hidden="true"><g id="lines"></g><text x="250" y="515">楚河</text><text x="650" y="515">漢界</text></svg>
           <div id="board" role="group" aria-label="象棋盤，十列九行交點；方向鍵移動，Enter 或空白鍵選棋與落子" aria-describedby="board-help"></div>
-        </div>
-        <div class="board-tools"><button id="undo">悔棋</button><button id="root">回到起點</button><button id="reset">重置練習</button></div>
+        </div></div>
+        <div id="board-pan" class="child-only" hidden><button id="pan-left" aria-label="棋盤往左看">往左看</button><span>棋盤可左右移動</span><button id="pan-right" aria-label="棋盤往右看">往右看</button></div>
+        <div class="board-tools"><button id="undo">悔棋</button><button id="root">回到起點</button><button id="reset" class="advanced-only">重置練習</button><button id="child-hint" class="child-only" aria-haspopup="dialog">提示</button></div>
         <p id="board-help" class="muted">方向鍵移動，Enter 選棋，Esc 取消</p>
         <p id="notice" role="status" aria-live="polite"></p>
       </section>
-      <section class="coach" aria-label="思考提問">
+      <div id="child-action-area" class="child-only"><button id="child-action" class="primary">開始試走</button></div>
+      <section class="coach advanced-only" aria-label="思考提問">
         <h2 id="stage-title">先觀察</h2>
         <p id="question" class="question"></p>
         <label id="thought-label" for="thought">我的觀察：什麼受到威脅？</label>
@@ -51,7 +58,7 @@
           <section id="prediction-facts" hidden aria-label="我提出的預測核對" aria-live="polite"></section>
         </details>
       </section>
-      <section class="exploration" aria-label="我的探索">
+      <section class="exploration advanced-only" aria-label="我的探索">
         <h2>我的候選</h2>
         <details id="challenge"><summary>調整自己的挑戰</summary>
           <label>候選數 <select id="target-candidates"><option>1</option><option selected>2</option><option>3</option></select></label>
@@ -66,12 +73,32 @@
         <section id="facts" hidden aria-label="本次檢查的事實" aria-live="polite"></section>
         <section id="reflection-records" hidden aria-label="我的觀察、理由、預測與反思紀錄"></section>
       </section>
+      <details id="child-more" class="child-only"><summary>更多玩法</summary>
+        <p class="muted">可以多試幾步，也可以說說你的想法，不用寫筆記。</p>
+        <div class="child-more-tools"><button id="child-another">換一種走法</button><button id="child-reflect">說說我的想法</button><button id="child-reset">重新開始</button></div>
+        <h3>我的想法</h3><div id="child-branches"></div>
+        <details id="child-routes"><summary>我走過的路線</summary><div id="child-visited"></div></details>
+      </details>
     </div>
   </main>
   <footer>這是獨立練習，不會改動你的正式棋局。</footer>
   <dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
     <h2 id="reset-title">重新開始這個局面？</h2><p id="reset-description">這次練習的候選、路線和筆記會清除。</p>
     <form method="dialog"><button value="cancel" autofocus>保留練習</button><button id="confirm-reset" value="reset" class="primary">重置</button></form>
+  </dialog>
+  <dialog id="child-help" aria-labelledby="child-help-title" aria-describedby="child-hint-question">
+    <h2 id="child-help-title">想一想</h2><p id="child-hint-turn" class="muted"></p>
+    <p id="child-hint-question" tabindex="-1"></p>
+    <p id="child-hint-next"></p>
+    <div class="child-hint-levels"><button id="child-hint-two">再提示一點</button><button id="child-hint-three" hidden disabled>檢查剛剛這一步</button></div>
+    <button id="child-reference" hidden>給我一個可以試的走法</button>
+    <p id="reference-status" role="status" tabindex="-1" hidden>正在核對這個位置的參考走法…</p>
+    <p id="reference-feedback" role="status" tabindex="-1" hidden></p>
+    <p id="child-hint-status" role="status" tabindex="-1" hidden>正在檢查剛剛這一步…</p>
+    <section id="child-facts" hidden aria-live="polite"></section>
+    <button id="child-counterexample" hidden>看看對方怎麼吃回</button>
+    <p id="child-hint-scope" class="muted" hidden>只核對這一步和對方下一步；不能用這些事實判定走法好壞或整盤輸贏。</p>
+    <button id="child-help-close">回到棋盤</button>
   </dialog>
   <script type="module" src="./app.mjs"></script>
 </body>

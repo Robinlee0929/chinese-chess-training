@@ -1,4 +1,33 @@
-# U3-01B-2 Evidence-Based Thinking Guidance
+# U3-01B-4 Child-Friendly Thinking Sandbox
+
+Current remediation: **U3-01B-4H2**. Owner hint UX gate remains **NOT_PASS** pending a new human retest.
+See [explicit next actions and voluntary move references](MOVE_GUIDANCE_DESIGN.md),
+[current tests](MOVE_GUIDANCE_TEST_REPORT.md) and [Owner retest script](MOVE_GUIDANCE_UAT.md).
+References are independently authored for exact synthetic sources/history and revalidated by the unchanged Core.
+They are shown only after a separate explicit request, never called best moves and never played automatically.
+The H report below is retained historical evidence, not a claim that the Owner approved that version.
+
+Current base: `bec21475f82a676e96e1487f0421f3101a7e78d1`.
+U3-01B-4H follows actual Owner feedback: operation is simpler, but hints need clearer next steps.
+Child hints now reveal one reminder, then **再提示一點**, then **檢查剛剛這一步** only for a played node.
+The child result shows four limited facts; advanced counters and comparisons stay in teacher mode.
+See [hint wording and behavior changes](HINT_UX_DESIGN.md). Owner hint retest is pending;
+child/teacher UAT remains NOT_RUN.
+Default **簡易練習** presents 看一看 → 走一步 → 想對手. No text is required;
+the student plays both sides, asks for hints, and may reflect aloud. **更多玩法**
+retains alternate candidates, visited routes and reset. **進階／老師** restores
+the complete five-stage guidance below, including drafts, forecasts and challenge settings.
+Changing interface preserves the same exercise and notes and invalidates pending checks.
+Reload, confirmed reset and fixture changes clear in-memory records.
+
+Narrow screens keep 44px board intersections with local horizontal panning and
+往左看／往右看 controls. Keyboard focus scrolls the selected intersection into view.
+This is a technical prototype: child/teacher UAT and teaching effectiveness are **not validated**.
+
+See [design and visual comparison](CHILD_DESIGN.md), [technical evidence](CHILD_TEST_REPORT.md),
+[independent review](CHILD_INDEPENDENT_REVIEW.md), and [human UAT script](CHILD_UAT_SCRIPT.md).
+
+## Retained advanced guidance contract
 
 Base: `67ed4f5ece5f1c9a47bfd38b5507a41afd560875`.
 This standalone staging interface is excluded by the existing Jekyll configuration.
