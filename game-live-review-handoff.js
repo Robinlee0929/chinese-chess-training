@@ -1,7 +1,7 @@
-import { RED, BLACK, hashBoard } from './game.js?v=55caf291f2';
-import { createGameTimeline, replayGameTimeline } from './game-record.js?v=55caf291f2';
-import { createLiveGameReview } from './game-review.js?v=55caf291f2';
-import { createGameAnalysisFromPosition } from './game-analysis.js?v=55caf291f2';
+import { RED, BLACK, hashBoard } from './game.js?v=152c5cf95a';
+import { createGameTimeline, replayGameTimeline } from './game-record.js?v=152c5cf95a';
+import { createLiveGameReview } from './game-review.js?v=152c5cf95a';
+import { createGameAnalysisFromPosition } from './game-analysis.js?v=152c5cf95a';
 
 export const GAME_LIVE_REVIEW_HANDOFF_KIND = 'live-teaching-review-handoff';
 export const GAME_LIVE_REVIEW_HANDOFF_VERSION = 1;

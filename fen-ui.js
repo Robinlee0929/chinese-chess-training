@@ -1,5 +1,5 @@
-import { RED, name } from './game.js?v=55caf291f2';
-import { serializeFen, validateFen } from './fen.js?v=55caf291f2';
+import { RED, name } from './game.js?v=152c5cf95a';
+import { serializeFen, validateFen } from './fen.js?v=152c5cf95a';
 
 const el = id => document.getElementById(id);
 const sideName = side => side === RED ? '紅方' : '黑方';

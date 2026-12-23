@@ -1,6 +1,6 @@
-import { GAME_TRANSFER_MAX_BYTES, GAME_TRANSFER_TIMEOUT_MS, GameTransferError } from './contract.js?v=55caf291f2';
-import { createGameTransferValidationClient } from './worker-client.js?v=55caf291f2';
-import { createImportedGameReview } from './imported-review.js?v=55caf291f2';
+import { GAME_TRANSFER_MAX_BYTES, GAME_TRANSFER_TIMEOUT_MS, GameTransferError } from './contract.js?v=152c5cf95a';
+import { createGameTransferValidationClient } from './worker-client.js?v=152c5cf95a';
+import { createImportedGameReview } from './imported-review.js?v=152c5cf95a';
 
 export function gameImportErrorMessage(error) {
   if (Number.isInteger(error?.ply) && error.ply > 0) return `第 ${error.ply} 著不合法，尚未載入棋譜。`;

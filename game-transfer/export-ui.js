@@ -1,5 +1,5 @@
-import { createGameExportController, createGameExportDownload, gameExportErrorMessage } from './export-controller.js?v=55caf291f2';
-import { captureExportSource } from './export-source.js?v=55caf291f2';
+import { createGameExportController, createGameExportDownload, gameExportErrorMessage } from './export-controller.js?v=152c5cf95a';
+import { captureExportSource } from './export-source.js?v=152c5cf95a';
 
 // Capability handshake: old HTML never receives new handlers; old JS leaves
 // all export buttons hidden/disabled. Missing modules cannot break game startup.
