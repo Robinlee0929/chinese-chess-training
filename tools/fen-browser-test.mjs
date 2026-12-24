@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { evidence } from './browser-evidence.mjs';
 import { terminal } from './game-transfer-fixtures.mjs';
 
 const url = new URL(process.argv[2]);
@@ -26,9 +27,10 @@ const mid = 'r3k2nr/4a4/2n1b2c1/2p3p1p/4p4/2P1P4/P5P1P/1C2B1N2/4A4/RN2K3R b - - 
 const mate = '3pkp3/9/9/9/9/9/9/3Rp4/9/4K4 w - - 0 1';
 const reviewFen = '4k4/9/9/9/9/R8/9/9/9/3K5 b - - 0 1';
 const nextFen = '5k3/9/9/9/9/R8/9/9/9/3K5 w - - 0 1';
-let page;
+const trace = evidence(out, engine);
+let page, active;
 const loc = css => page.locator(css);
-const click = css => loc(css).click();
+const click = css => trace.action(css, () => loc(css).click());
 const toolbar = async css => {
   if (!await loc(css).isVisible()) await click('#btnMore');
   await click(css);
@@ -41,8 +43,9 @@ const capture = () => page.evaluate(() => {
     storage: { ...localStorage }, writes: window.fenQA.writes };
 });
 const matchSource = (before, after) => assert.deepEqual(after, before, 'source changed');
-const snapshot = name => page.screenshot({ path: path.join(out, name + '.png') });
+const snapshot = name => trace.action(name, () => page.screenshot({ path: path.join(out, name + '.png') }));
 const pass = name => {
+  trace.checkpoint(name);
   report.checks.push(name);
   console.log('PASS', name, new Date().toISOString());
 };
@@ -94,6 +97,8 @@ async function open(viewport, mutant = '') {
   // Firefox supports touch and viewport sizing, but has no Playwright isMobile mode.
   const context = await browser.newContext({ viewport, hasTouch: viewport.width < 500,
     ...(engine === 'chrome' ? { isMobile: viewport.width < 500 } : {}) });
+  active = context;
+  trace.observe(context);
   await context.route('**/*', route => {
     const target = new URL(route.request().url());
     if (target.origin === url.origin || target.href.startsWith('https://cdn.jsdelivr.net/npm/three@0.160.0/'))
@@ -138,9 +143,8 @@ async function open(viewport, mutant = '') {
       await route.fulfill({ response, body: source.replace(needle, replacement) });
     });
   }
-  await page.goto(url.href);
-  await page.waitForFunction(() => window.__chess && !__chess.busy && !__chess.aiThinking
-    && !document.getElementById('btnGameExport').hidden && !document.getElementById('btnFenGame').hidden);
+  await trace.boot(page, url.href, () => window.__chess && !__chess.busy && !__chess.aiThinking
+    && !document.getElementById('btnGameExport').hidden && !document.getElementById('btnFenGame').hidden, 15000 + 15000);
   assert.equal(page.url(), url.href);
   assert.match(await page.title(), /中國象棋/);
   assert.equal(await loc('#stage canvas').count(), 1);
@@ -149,208 +153,237 @@ async function open(viewport, mutant = '') {
   return context;
 }
 
-// Separate deadlines for each viewport and injected fault. The parent
-// still caps one engine at 600 s and all Playwright action limits remain.
-let budget, phase;
-report.phases = [];
-function endBudget(status) {
-  clearTimeout(budget);
-  if (!phase || phase.end) return;
-  Object.assign(phase, { status, end: new Date().toISOString() });
-  console.log('FEN', engine, JSON.stringify(phase));
+// Keep stateful assertions together. Desktop flows have independent starting
+// positions. The mobile run still exercises the entire original sequence.
+async function liveEditor(tag) {
+  await snapshot(tag + '-start');
+  pass(tag + ' boot, identity, content, no overlay');
+  await toolbar('#btnGameExport');
+  await output('#btnFenGame', start);
+  await click('#gameExportClose');
+  await loc('#modeSel').selectOption('pvp');
+  await page.evaluate(() => __chess.doMove({ r: 3, c: 4 }, { r: 4, c: 4 }));
+  await page.waitForFunction(() => !__chess.busy);
+  await toolbar('#btnGameExport');
+  await output('#btnFenGame', 'rnbakabnr/9/1c5c1/p1p1p1p1p/9/4P4/P1P3P1P/1C5C1/9/RNBAKABNR b - - 0 1');
+  await click('#gameExportClose');
+  await click('#btnEditor');
+  await load(start);
+  await output('#btnFenEditor', start);
+  pass(tag + ' opening import, active black turn after one move, live session retained');
+  await click('#btnEditorConfirm');
+  const before = await capture();
+  await click('#btnFenImport');
+  await loc('#fenText').fill(mid);
+  const cells = loc('#fenBoard span');
+  const [count, cannon, horse, status, disabled] = await Promise.all([
+    cells.count(), cells.nth(25).textContent(), cells.nth(82).textContent(),
+    loc('#fenStatus').innerText(), loc('#fenApply').isDisabled(), bounds(), snapshot(tag + '-preview'),
+  ]);
+  assert.equal(count, 90);
+  assert.equal(cannon, '砲');
+  assert.equal(horse, '傌');
+  assert.match(status, /黑方行棋/);
+  assert.ok(disabled);
+  await click('#fenClose');
+  matchSource(before, await capture());
+  await click('#btnFenImport');
+  await loc('#fenText').fill(mid);
+  await loc('#fenAcknowledge').check();
+  for (const bad of [mid.split(' ')[0], '9/9/9/9/9/9/9/9/9/9 w', '4k4/9/9/9/9/9/9/9/9/4K4 b',
+    '4k4/9/9/9/9/RRR6/9/9/9/3K5 b', 'x'.repeat(300), 'broken']) {
+    await loc('#fenText').fill(bad);
+    const [blocked, message, unchanged] = await Promise.all([
+      loc('#fenApply').isDisabled(), loc('#fenStatus').innerText(), capture(),
+    ]);
+    assert.ok(blocked);
+    assert.match(message, /請|必須|不可/);
+    matchSource(before, unchanged);
+  }
+  await snapshot(tag + '-invalid');
+  await loc('#fenText').fill('R3k4/8R/9/9/9/9/9/9/9/3K5 b');
+  assert.match(await loc('#fenStatus').innerText(), /無法開始對弈.*可載入後修改/);
+  await loc('#fenAcknowledge').check();
+  assert.ok(await loc('#fenApply').isEnabled());
+  await loc('#fenText').fill(mid);
+  assert.ok(!await loc('#fenAcknowledge').isChecked());
+  await page.keyboard.press('Escape');
+  matchSource(before, await capture());
+  pass(tag + ' preview, cancel, invalid, stale input, original confirmed draft unchanged');
+  await load(mid.replace('0 1', '9 27'));
+  const loaded = await capture();
+  assert.equal(loaded.editor.sideToMove, 'black');
+  assert.deepEqual(loaded.editor.initialBoard[7][7], { side: 'black', type: 'C' });
+  for (const key of ['game', 'history', 'board', 'turn', 'recorded', 'practice', 'storage', 'writes']) {
+    assert.deepEqual(loaded[key], before[key], key);
+  }
+  await click('#btnFenEditor');
+  assert.equal(await loc('#fenText').inputValue(), mid);
+  await click('#fenCopy');
+  assert.equal(await page.evaluate(() => fenQA.clipboard), mid);
+  await page.evaluate(() => { fenQA.deny = true; });
+  await click('#fenCopy');
+  assert.match(await loc('#fenStatus').innerText(), /長按/);
+  assert.equal(await loc('#fenText').evaluate(t => t.value.slice(t.selectionStart, t.selectionEnd)), mid);
+  await snapshot(tag + '-copy');
+  await click('#fenClose');
+  matchSource(loaded, await capture());
+  pass(tag + ' editor, detached snapshot, clipboard success and denial with manual selection');
+  await click('#btnEditorConfirm');
+  await click('#btnSaveCustomPosition');
+  await loc('#savedPositionTitle').fill('黑方中局');
+  await click('#savedPositionSubmit');
+  await loc('[data-action="fen"]:enabled').waitFor();
+  await output('[data-action="fen"]', mid);
+  await click('#savedPositionsClose');
+  pass(tag + ' my positions read only');
 }
-function startBudget(label, milliseconds) {
-  phase = { label, milliseconds, status: 'START', start: new Date().toISOString() };
+
+async function recordMate(tag) {
+  await load(mate);
+  await click('#btnEditorConfirm');
+  await click('#btnRecorderStart');
+  const viewWrites = await page.evaluate(() => fenQA.writes.filter(key => key === 'setItem:xiangqi.viewPrefs.v1').length);
+  await hit(2, 3);
+  await hit(2, 4);
+  await page.waitForFunction(() => !__chess.busy);
+  // The canvas debounces view preference writes for 600 ms after pointerup.
+  await page.waitForFunction(count => fenQA.writes.filter(key => key === 'setItem:xiangqi.viewPrefs.v1').length > count, viewWrites);
+  await click('#btnRecorderFinish');
+  await loc('#puzzleTitleInput').fill('一步殺');
+  await click('#btnSavePuzzle');
+  await click('#btnOpenLibrary');
+  await output('#btnFenPuzzle', mate);
+  await click('#btnLibraryExit');
+  pass(tag + ' record and save mate, puzzle starting position export');
+}
+
+async function reviewAndPlay(tag) {
+  await page.evaluate(async doc => {
+    const { createGameRecordStore } = await import('./game-record-store.js');
+    createGameRecordStore({ storage: localStorage }).saveGameRecord({ schemaVersion: 1, id: 'fen-review',
+      createdAt: doc.exportedAt, completedAt: doc.exportedAt, initialPosition: doc.initialPosition,
+      moves: doc.moves, mode: 'hard', result: doc.result });
+    __chess.enterGameRecordLibrary();
+    __chess.openStoredGameReview('fen-review');
+  }, terminal('threefold-repetition'));
+  await click('#btnGameReviewFirst');
+  await click('#btnGameReviewExport');
+  await output('#btnFenGame', reviewFen);
+  await click('#gameExportClose');
+  await click('#btnGameReviewNext');
+  await click('#btnGameReviewExport');
+  await output('#btnFenGame', nextFen);
+  await click('#btnFenGame');
+  const [text] = await Promise.all([loc('#fenText').inputValue(), snapshot(tag + '-review')]);
+  await click('#fenClose');
+  await click('#gameExportClose');
+  const review = await capture();
+  assert.equal(review.review.selectedPly, 1);
+  await click('#btnGameReviewExit');
+  await click('#btnEditor');
+  await load(text);
+  const roundtrip = await capture();
+  assert.deepEqual(roundtrip.editor.initialBoard, review.review.snapshot.board);
+  assert.equal(roundtrip.editor.sideToMove, review.review.snapshot.sideToMove);
+  pass(tag + ' completed record selected ply 0 and 1, keyboard isolation and re-import');
+  await click('#btnEditorConfirm');
+  await click('#btnCustomPlay');
+  await loc('#customPlayHumanSide').selectOption('red');
+  await loc('#customPlayDifficulty').selectOption('easy');
+  await click('#customPlayDialog [type=submit]');
+  const game = await capture();
+  assert.equal(game.history.length, 0);
+  assert.equal(Object.hasOwn(game.game, 'sourceRecordId'), false);
+  assert.deepEqual(game.board, roundtrip.editor.initialBoard);
+  assert.equal(game.turn, 'red');
+  await toolbar('#btnGameExport');
+  await output('#btnFenGame', nextFen);
+  await click('#gameExportClose');
+  await page.evaluate(() => __chess.doMove({ r: 4, c: 0 }, { r: 5, c: 0 }));
+  assert.ok(await loc('#btnGameExport').isDisabled());
+  await page.waitForFunction(() => __chess.history.length === 2 && !__chess.busy && !__chess.aiThinking);
+  pass(tag + ' explicit fresh AI play, unstable export blocked and AI reply');
+}
+
+async function negative(mutant) {
+  if (mutant === 'NC4') {
+    await click('#btnEditor');
+    await click('#btnEditorStandard');
+    await click('#btnFenImport');
+  } else await toolbar('#btnGameExport');
+  const before = await capture();
+  if (mutant === 'NC4') await loc('#fenText').fill('bad');
+  else await click('#btnFenGame');
+  assert.ok(await page.evaluate(() => window.injection));
+  const after = await capture();
+  if (mutant === 'NC4') assert.equal(after.editor.sideToMove, 'black');
+  else assert.equal(after.history.at(-1).nota, '污染');
+  assert.throws(() => matchSource(before, after), { code: 'ERR_ASSERTION' });
+  pass(mutant + ' injected mutation detected');
+}
+
+report.phases = [];
+const desktop = { width: 1440, height: 960 };
+const mobile = { width: 390, height: 844 };
+async function scenario(label, viewport, milliseconds, exercise, mutant = '') {
+  const phase = { label, milliseconds, status: 'START', start: new Date().toISOString() };
   report.phases.push(phase);
+  trace.checkpoint(label);
   console.log('FEN', engine, JSON.stringify(phase));
-  budget = setTimeout(() => {
-    endBudget('TIMEOUT');
+  const start = performance.now();
+  let expired = false;
+  active = page = undefined;
+  const timer = setTimeout(() => {
+    expired = true;
     console.error('FEN budget exceeded', engine, label);
-    process.exitCode = 1;
-    void browser.close();
+    // Abort only this scenario. The next starts after all its work settles.
+    void active?.close().catch(error => trace.log('close-error', { reason: error.message }));
   }, milliseconds);
+  try {
+    await open(viewport, mutant);
+    assert(!expired, label + ' startup timeout');
+    await exercise(viewport.width + 'x' + viewport.height);
+    phase.status = 'PASS';
+  } catch (error) {
+    phase.status = 'FAIL';
+    phase.failure = error.stack;
+    if (!expired && page && !page.isClosed()) await snapshot('failure-' + label).catch(() => {});
+    console.error(label, error);
+  } finally {
+    try { await active?.close(); }
+    finally {
+      clearTimeout(timer);
+      if (expired || performance.now() - start > milliseconds) phase.status = 'TIMEOUT';
+      phase.end = new Date().toISOString();
+      console.log('FEN', engine, JSON.stringify(phase));
+      trace.checkpoint(label + ' ' + phase.status);
+    }
+  }
 }
 try {
-  for (const viewport of [{ width: 1440, height: 960 }, { width: 390, height: 844 }]) {
-    const tag = viewport.width + 'x' + viewport.height;
-    startBudget(tag, 210000);
-    const context = await open(viewport);
-    await snapshot(tag + '-start');
-    pass(tag + ' boot, identity, content, no overlay');
-    await toolbar('#btnGameExport');
-    await output('#btnFenGame', start);
-    await click('#gameExportClose');
-    await loc('#modeSel').selectOption('pvp');
-    await page.evaluate(() => __chess.doMove({ r: 3, c: 4 }, { r: 4, c: 4 }));
-    await page.waitForFunction(() => !__chess.busy);
-    await toolbar('#btnGameExport');
-    await output('#btnFenGame', 'rnbakabnr/9/1c5c1/p1p1p1p1p/9/4P4/P1P3P1P/1C5C1/9/RNBAKABNR b - - 0 1');
-    await click('#gameExportClose');
+  await scenario('1440x960-editor', desktop, 155000, liveEditor);
+  await scenario('1440x960-mate', desktop, 55000, async tag => {
     await click('#btnEditor');
-    await load(start);
-    await output('#btnFenEditor', start);
-    pass(tag + ' opening import, active black turn after one move, live session retained');
-    await click('#btnEditorConfirm');
-    const before = await capture();
-    await click('#btnFenImport');
-    await loc('#fenText').fill(mid);
-    const cells = loc('#fenBoard span');
-    const [count, cannon, horse, status, disabled] = await Promise.all([
-      cells.count(), cells.nth(25).textContent(), cells.nth(82).textContent(),
-      loc('#fenStatus').innerText(), loc('#fenApply').isDisabled(), bounds(), snapshot(tag + '-preview'),
-    ]);
-    assert.equal(count, 90);
-    assert.equal(cannon, '砲');
-    assert.equal(horse, '傌');
-    assert.match(status, /黑方行棋/);
-    assert.ok(disabled);
-    await click('#fenClose');
-    matchSource(before, await capture());
-    await click('#btnFenImport');
-    await loc('#fenText').fill(mid);
-    await loc('#fenAcknowledge').check();
-    for (const bad of [mid.split(' ')[0], '9/9/9/9/9/9/9/9/9/9 w', '4k4/9/9/9/9/9/9/9/9/4K4 b',
-      '4k4/9/9/9/9/RRR6/9/9/9/3K5 b', 'x'.repeat(300), 'broken']) {
-      await loc('#fenText').fill(bad);
-      const [blocked, message, unchanged] = await Promise.all([
-        loc('#fenApply').isDisabled(), loc('#fenStatus').innerText(), capture(),
-      ]);
-      assert.ok(blocked);
-      assert.match(message, /請|必須|不可/);
-      matchSource(before, unchanged);
-    }
-    await snapshot(tag + '-invalid');
-    await loc('#fenText').fill('R3k4/8R/9/9/9/9/9/9/9/3K5 b');
-    assert.match(await loc('#fenStatus').innerText(), /無法開始對弈.*可載入後修改/);
-    await loc('#fenAcknowledge').check();
-    assert.ok(await loc('#fenApply').isEnabled());
-    await loc('#fenText').fill(mid);
-    assert.ok(!await loc('#fenAcknowledge').isChecked());
-    await page.keyboard.press('Escape');
-    matchSource(before, await capture());
-    pass(tag + ' preview, cancel, invalid, stale input, original confirmed draft unchanged');
-    await load(mid.replace('0 1', '9 27'));
-    const loaded = await capture();
-    assert.equal(loaded.editor.sideToMove, 'black');
-    assert.deepEqual(loaded.editor.initialBoard[7][7], { side: 'black', type: 'C' });
-    for (const key of ['game', 'history', 'board', 'turn', 'recorded', 'practice', 'storage', 'writes']) {
-      assert.deepEqual(loaded[key], before[key], key);
-    }
-    await click('#btnFenEditor');
-    assert.equal(await loc('#fenText').inputValue(), mid);
-    await click('#fenCopy');
-    assert.equal(await page.evaluate(() => fenQA.clipboard), mid);
-    await page.evaluate(() => { fenQA.deny = true; });
-    await click('#fenCopy');
-    assert.match(await loc('#fenStatus').innerText(), /長按/);
-    assert.equal(await loc('#fenText').evaluate(t => t.value.slice(t.selectionStart, t.selectionEnd)), mid);
-    await snapshot(tag + '-copy');
-    await click('#fenClose');
-    matchSource(loaded, await capture());
-    pass(tag + ' editor, detached snapshot, clipboard success and denial with manual selection');
-    await click('#btnEditorConfirm');
-    await click('#btnSaveCustomPosition');
-    await loc('#savedPositionTitle').fill('黑方中局');
-    await click('#savedPositionSubmit');
-    await loc('[data-action="fen"]:enabled').waitFor();
-    await output('[data-action="fen"]', mid);
-    await click('#savedPositionsClose');
-    pass(tag + ' my positions read only');
-    await load(mate);
-    await click('#btnEditorConfirm');
-    await click('#btnRecorderStart');
-    const viewWrites = await page.evaluate(() => fenQA.writes.filter(key => key === 'setItem:xiangqi.viewPrefs.v1').length);
-    await hit(2, 3);
-    await hit(2, 4);
-    await page.waitForFunction(() => !__chess.busy);
-    // The canvas debounces view preference writes for 600 ms after pointerup.
-    await page.waitForFunction(count => fenQA.writes.filter(key => key === 'setItem:xiangqi.viewPrefs.v1').length > count, viewWrites);
-    await click('#btnRecorderFinish');
-    await loc('#puzzleTitleInput').fill('一步殺');
-    await click('#btnSavePuzzle');
-    await click('#btnOpenLibrary');
-    await output('#btnFenPuzzle', mate);
-    await click('#btnLibraryExit');
-    pass(tag + ' record and save mate, puzzle starting position export');
-    await page.evaluate(async doc => {
-      const { createGameRecordStore } = await import('./game-record-store.js');
-      createGameRecordStore({ storage: localStorage }).saveGameRecord({ schemaVersion: 1, id: 'fen-review',
-        createdAt: doc.exportedAt, completedAt: doc.exportedAt, initialPosition: doc.initialPosition,
-        moves: doc.moves, mode: 'hard', result: doc.result });
-      __chess.enterGameRecordLibrary();
-      __chess.openStoredGameReview('fen-review');
-    }, terminal('threefold-repetition'));
-    await click('#btnGameReviewFirst');
-    await click('#btnGameReviewExport');
-    await output('#btnFenGame', reviewFen);
-    await click('#gameExportClose');
-    await click('#btnGameReviewNext');
-    await click('#btnGameReviewExport');
-    await output('#btnFenGame', nextFen);
-    await click('#btnFenGame');
-    const [text] = await Promise.all([loc('#fenText').inputValue(), snapshot(tag + '-review')]);
-    await click('#fenClose');
-    await click('#gameExportClose');
-    const review = await capture();
-    assert.equal(review.review.selectedPly, 1);
-    await click('#btnGameReviewExit');
-    await click('#btnEditor');
-    await load(text);
-    const roundtrip = await capture();
-    assert.deepEqual(roundtrip.editor.initialBoard, review.review.snapshot.board);
-    assert.equal(roundtrip.editor.sideToMove, review.review.snapshot.sideToMove);
-    pass(tag + ' completed record selected ply 0 and 1, keyboard isolation and re-import');
-    await click('#btnEditorConfirm');
-    await click('#btnCustomPlay');
-    await loc('#customPlayHumanSide').selectOption('red');
-    await loc('#customPlayDifficulty').selectOption('easy');
-    await click('#customPlayDialog [type=submit]');
-    const game = await capture();
-    assert.equal(game.history.length, 0);
-    assert.equal(Object.hasOwn(game.game, 'sourceRecordId'), false);
-    assert.deepEqual(game.board, roundtrip.editor.initialBoard);
-    assert.equal(game.turn, 'red');
-    await toolbar('#btnGameExport');
-    await output('#btnFenGame', nextFen);
-    await click('#gameExportClose');
-    await page.evaluate(() => __chess.doMove({ r: 4, c: 0 }, { r: 5, c: 0 }));
-    assert.ok(await loc('#btnGameExport').isDisabled());
-    await page.waitForFunction(() => __chess.history.length === 2 && !__chess.busy && !__chess.aiThinking);
-    pass(tag + ' explicit fresh AI play, unstable export blocked and AI reply');
-    await context.close();
-    endBudget('PASS');
-  }
+    await recordMate(tag);
+  });
+  await scenario('1440x960-review', desktop, 80000, reviewAndPlay);
+  await scenario('390x844', mobile, 95000, async tag => {
+    await liveEditor(tag);
+    await recordMate(tag);
+    await reviewAndPlay(tag);
+  });
   for (const mutant of ['NC4', 'NC5']) {
-    startBudget(mutant, 60000);
-    const context = await open({ width: 1280, height: 900 }, mutant);
-    if (mutant === 'NC4') {
-      await click('#btnEditor');
-      await click('#btnEditorStandard');
-      await click('#btnFenImport');
-    } else await toolbar('#btnGameExport');
-    const before = await capture();
-    if (mutant === 'NC4') await loc('#fenText').fill('bad');
-    else await click('#btnFenGame');
-    assert.ok(await page.evaluate(() => window.injection));
-    const after = await capture();
-    if (mutant === 'NC4') assert.equal(after.editor.sideToMove, 'black');
-    else assert.equal(after.history.at(-1).nota, '污染');
-    assert.throws(() => matchSource(before, after), { code: 'ERR_ASSERTION' });
-    pass(mutant + ' injected mutation detected');
-    await context.close();
-    endBudget('PASS');
+    await scenario(mutant, { width: 1280, height: 900 }, 45000, () => negative(mutant), mutant);
   }
-  assert(report.phases.length === 4 && report.phases.every(p => p.status === 'PASS'));
+  assert(report.phases.length === 6 && report.phases.every(p => p.status === 'PASS'));
   assert.deepEqual(report.errors, []);
   report.status = 'PASS';
 } catch (error) {
-  endBudget('FAIL');
   report.status = 'FAIL';
   report.failure = error.stack;
-  if (page && !page.isClosed()) await snapshot('failure').catch(() => {});
   throw error;
 } finally {
-  clearTimeout(budget);
   await writeFile(path.join(out, 'report.json'), JSON.stringify(report, null, 2));
   await browser.close();
 }
