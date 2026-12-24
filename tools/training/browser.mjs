@@ -2,14 +2,18 @@ import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
-import { sample } from './fixture.mjs';
+import { evidence } from '../browser-evidence.mjs';
+import { puzzle, sample } from './fixture.mjs';
 import { SCHEDULE_KEY, JOURNAL_KEY } from '../../puzzle-training-store.js';
 import { PRACTICE_ANALYTICS_KEY } from '../../puzzle-analytics.js';
 
 // One process per phase. The reviewed runner supplies the outer limits and
 // checks the complete inventory. No optional skip flags or implicit all-in-one run.
 const phase = process.argv[4];
-const budgets = new Map([['1440x960', 90000], ['390x844', 90000], ['NC5', 30000], ['NC7', 30000]]);
+const budgets = new Map([
+  ['1440x960-round', 90000], ['1440x960-replay', 50000], ['1440x960-retry', 65000],
+  ['390x844', 70000], ['NC5', 30000], ['NC7', 30000],
+]);
 assert(budgets.has(phase), 'Expected viewport, NC5 or NC7');
 const started = new Date().toISOString();
 console.log('START', phase, started);
@@ -22,7 +26,9 @@ const engine = process.env.TRAINING_BROWSER || 'chrome';
 const browser = engine === 'chrome' ? await driver.chromium.launch({ channel: 'chrome', chromiumSandbox: true, headless: true })
   : await driver.firefox.launch({ headless: !process.env.GITHUB_ACTIONS });
 const report = { phase, started, engine, version: browser.version(), status: 'FAIL', checks: [], errors: [], console: [] };
-const check = msg => { console.log('PASS', msg); report.checks.push(msg); };
+const trace = evidence(out, engine);
+trace.checkpoint(phase);
+const check = msg => { trace.checkpoint(msg); console.log('PASS', msg, new Date().toISOString()); report.checks.push(msg); };
 const wrongMessage = '這一步合法，但未符合錄製答案。再試一次。';
 function assertMessage(message) { assert.equal(message, wrongMessage); }
 function assertFailure(message) {
@@ -32,6 +38,7 @@ function assertFailure(message) {
   assert.doesNotMatch(message, /下次複習|獨立完成|已儲存/);
 }
 const timeout = setTimeout(() => {
+  trace.checkpoint(phase + ' TIMEOUT');
   console.error('TIMEOUT', phase, new Date().toISOString());
   process.exit(2);
 }, budgets.get(phase));
@@ -40,6 +47,7 @@ async function suite(size, mutant = '') {
   const mobile = width < 500;
   const ctx = await browser.newContext({ viewport: { width,height }, hasTouch: mobile,
     ...(engine === 'chrome' ? { isMobile: mobile } : {}) });
+  trace.observe(ctx);
   await ctx.route('**/*', async route => {
     const target = new URL(route.request().url());
     if (target.origin !== url.origin && !target.href.startsWith('https://cdn.jsdelivr.net/npm/three@0.160.0/')) {
@@ -64,8 +72,8 @@ async function suite(size, mutant = '') {
     if (['warning','error'].includes(m.type())) report.console.push([m.type(),m.text().slice(0,300)]);
   });
   const el = id => page.locator('#' + id);
-  const click = id => mobile ? el(id).tap() : el(id).click();
-  const shot = name => page.screenshot({ path: path.join(out, size + '-' + (mutant || name) + '.png') });
+  const click = id => trace.action(id, () => mobile ? el(id).tap() : el(id).click());
+  const shot = name => trace.action(name, () => page.screenshot({ path: path.join(out, size + '-' + (mutant || name) + '.png') }));
   const get = key => page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
   const record = async id => (await get(SCHEDULE_KEY)).records.find(r => r.puzzleId === id);
   const file = data => ({ name: 'test.json', mimeType: 'application/json', buffer: Buffer.from(data) });
@@ -102,15 +110,84 @@ async function suite(size, mutant = '') {
   async function start() {
     await click('startToday');
     await el('btnPracticeHint').waitFor({ state: 'visible' });
-    await page.waitForTimeout(400);
+    await ready('A');
   }
-  try {
-    await page.goto(url.href, { timeout: 20000 });
-    await page.waitForFunction(() => !!window.__chess);
-    assert.equal(page.url(), url.href);
-    assert.match(await page.title(), /中國象棋/);
-    assert.ok(await el('btnLibrary').isVisible());
-    assert.equal(await page.locator('vite-error-overlay, nextjs-portal').count(), 0);
+  async function ready(id) {
+    await page.waitForFunction(id => {
+      const x = window.__chess;
+      return x.appState === 'PUZZLE_PRACTICING' && !x.busy && x.practiceAttempt?.puzzleId === id
+        && x.practiceState?.status === 'practicing' && x.renderer.domElement.clientWidth > 0;
+    }, id);
+  }
+  async function downloadFile(id, expected, dest) {
+    // In headed Firefox a new competing tab can leave the writer in the
+    // background. Readiness must not consume the actual download deadline.
+    const foreground = await page.evaluate(() => document.visibilityState);
+    trace.log('download-ready', { id, foreground });
+    await page.bringToFront();
+    await page.waitForFunction(() => document.visibilityState === 'visible');
+    const target = el(id + ':enabled');
+    await target.waitFor();
+    await target.evaluate(button => button.addEventListener('click', event =>
+      console.debug('QA download click ' + button.id + ' trusted=' + event.isTrusted), { capture: true, once: true }));
+    // Arm before input. Attach both rejection handlers immediately, even
+    // when the click itself is still blocked by browser actionability.
+    const [download] = await Promise.all([
+      trace.action('download event ' + id, () => page.waitForEvent('download', { timeout: 8500 })),
+      click(id),
+    ]);
+    assert.equal(download.suggestedFilename(), expected);
+    await trace.action('save ' + path.basename(dest), () => download.saveAs(dest));
+    assert.equal(await download.failure(), null);
+  }
+  // Build each desktop precondition from scratch through the actual store,
+  // in this context only. No copied production data or cross-phase files.
+  async function seed(withRecovery) {
+    const rows = ['A', 'B', 'C', 'D'].map(id => puzzle(id, id === 'B' ? [] : ['雙車']));
+    await page.evaluate(async ({ rows, withRecovery }) => {
+      const { createTrainingStore } = await import('./puzzle-training-store.js');
+      let instant = Date.now() - 1000;
+      const now = () => new Date(instant++).toISOString();
+      const store = createTrainingStore({ storage: localStorage, locks: navigator.locks, now });
+      await store.acquire();
+      try {
+        store.puzzles.importPuzzles(rows);
+        function complete(puzzleId, mistakes = 0, hints = 0) {
+          store.puzzles.markPracticeStarted(puzzleId);
+          store.finish({ ...store.begin(puzzleId), attempt: { puzzleId, startedAt: now(), endedAt: now(),
+            outcome: 'completed', mistakes, hintRequests: hints, maxHintLevel: hints } });
+        }
+        complete('A');
+        complete('A');
+        complete('B', 1, 1);
+        complete('C', 0, 1);
+        if (withRecovery) {
+          store.puzzles.deletePuzzle('B');
+          const state = store.read();
+          store.save({ ...state, records: state.records.filter(r => r.puzzleId !== 'B') });
+          complete('D');
+        }
+        store.ready();
+      } finally { store.close(); }
+    }, { rows, withRecovery });
+    assert.equal(await get(JOURNAL_KEY), null);
+    assert.equal((await record('A')).stage, 1);
+    assert.equal((await record('A')).completed, 2);
+    assert.equal((await record('C')).stage, 0);
+    if (withRecovery) {
+      assert.equal(await record('B'), undefined);
+      assert.equal((await record('D')).stage, 1);
+      assert.equal((await get(PRACTICE_ANALYTICS_KEY)).puzzles.find(p => p.puzzleId === 'D').aggregate.attemptCount, 1);
+    } else {
+      assert.equal((await record('B')).inBook, true);
+      assert.equal(await record('D'), undefined);
+    }
+    await click('btnLibrary');
+    await el('libraryPanel').waitFor();
+    assert.equal(await el('trainingAlert').isVisible(), false);
+    if (!withRecovery) await click('openToday');
+  }
+  async function round() {
     await click('btnLibrary');
     await el('libraryPanel').waitFor();
     await el('puzzleImportFile').setInputFiles(file(sample()));
@@ -120,7 +197,7 @@ async function suite(size, mutant = '') {
     await page.waitForFunction(() => document.querySelector('#toast').classList.contains('hidden'));
     assert.match(await el('todayTitle').innerText(), /3 題/);
     if (!mutant) {
-      await page.waitForTimeout(1100);
+      await el('startToday:enabled').waitFor();
       await shot('today');
       assert.ok(await el('libraryPanel').evaluate(e => e.scrollWidth <= e.clientWidth + 1));
       check(size + ' boot, import, manual book, daily queue and layout');
@@ -151,7 +228,7 @@ async function suite(size, mutant = '') {
     assert.equal((await record('A')).dueAt, one.dueAt);
     check(size + ' independent completion, restart, same-day repeat');
     await click('btnNextTraining');
-    await page.waitForTimeout(350);
+    await ready('B');
     assertMessage(await alternative());
     await click('btnPracticeHint');
     assert.match(await solve(), /未符合錄製答案/);
@@ -166,16 +243,14 @@ async function suite(size, mutant = '') {
     assert.match(await el('trainingList').innerText(), /未分類/);
     await shot('book');
     check(size + ' alternative, mistake priority, hints, next and finite round');
-    await page.reload();
+    await trace.action('reload', () => page.reload());
     await page.waitForFunction(() => !!window.__chess);
     await click('btnLibrary');
     await click('openToday');
     assert.equal((await record('A')).stage, 1);
     await click('trainingSettings > summary');
-    const download = page.waitForEvent('download');
-    await click('exportSchedule');
     const backupPath = path.join(out, size + '-schedule.json');
-    await (await download).saveAs(backupPath);
+    await downloadFile('exportSchedule', 'chess-schedule.json', backupPath);
     const data = await readFile(backupPath, 'utf8');
     const original = await get(SCHEDULE_KEY);
     await el('scheduleFile').setInputFiles(file(data));
@@ -192,6 +267,9 @@ async function suite(size, mutant = '') {
     await click('restoreConfirm');
     assert.deepEqual(await get(SCHEDULE_KEY), original);
     check(size + ' reload, download, cancel, corrupt reject and confirmed restore');
+    return one;
+  }
+  async function replay() {
     if (!mobile) {
       const other = await ctx.newPage();
       other.setDefaultTimeout(9000);
@@ -199,7 +277,28 @@ async function suite(size, mutant = '') {
       await other.waitForFunction(() => !!window.__chess);
       await other.locator('#btnLibrary').click();
       await other.waitForFunction(() => document.querySelector('#trainingError').textContent.includes('其他分頁'));
+      // The refused page must be able to acquire the lock after an explicit
+      // release. Neither owner may lose or duplicate a recorded completion.
+      const saved = await get(SCHEDULE_KEY);
+      const history = await get(PRACTICE_ANALYTICS_KEY);
+      await page.bringToFront();
+      await click('backLibrary');
+      await click('btnLibraryExit');
+      await el('libraryPanel').waitFor({ state: 'hidden' });
+      await other.bringToFront();
+      await other.locator('#btnLibrary').click();
+      await other.locator('#libraryPanel').waitFor();
+      assert.equal(await other.locator('#trainingAlert').isVisible(), false);
+      await other.locator('#btnLibraryExit').click();
+      await other.locator('#libraryPanel').waitFor({ state: 'hidden' });
       await other.close();
+      await page.bringToFront();
+      await click('btnLibrary');
+      await el('libraryPanel').waitFor();
+      await click('openToday');
+      assert.deepEqual(await get(SCHEDULE_KEY), saved);
+      assert.deepEqual(await get(PRACTICE_ANALYTICS_KEY), history);
+      trace.checkpoint('writer returned after real lock handoff');
       check(size + ' real competing tab refused');
     }
     await click('backLibrary');
@@ -209,12 +308,12 @@ async function suite(size, mutant = '') {
     assert.doesNotMatch(await el('trainingList').innerText(), /練習 B/);
     await click('backLibrary');
     await page.locator('[data-puzzle-id="D"] [data-library-action="practice"]').click();
-    await page.waitForTimeout(350);
+    await ready('D');
     await failWrite();
     assertFailure(await solve());
     assert.ok(await get(JOURNAL_KEY));
     await shot('failed');
-    await page.reload();
+    await trace.action('reload', () => page.reload());
     await page.waitForFunction(() => !!window.__chess);
     await click('btnLibrary');
     await click('retryTraining');
@@ -222,6 +321,8 @@ async function suite(size, mutant = '') {
     assert.equal((await record('D')).stage, 1);
     assert.equal((await get(PRACTICE_ANALYTICS_KEY)).puzzles.find(p => p.puzzleId === 'D').aggregate.attemptCount, 1);
     check(size + ' delete and partial save reload recovery without double count');
+  }
+  async function retry(one) {
     await page.clock.setFixedTime(new Date(Date.parse(one.dueAt) + 86400000));
     await click('openToday');
     await start();
@@ -255,10 +356,8 @@ async function suite(size, mutant = '') {
     await el('trainingAlert').waitFor({ state: 'visible' });
     assert.match(await el('trainingError').innerText(), /本次練習尚未保存.*只在此頁.*關頁可能遺失/);
     async function downloadEvidence(label) {
-      const pending = page.waitForEvent('download');
-      await click('exportTrainingEvidence');
       const dest = path.join(out, size + '-' + label + '.json');
-      await (await pending).saveAs(dest);
+      await downloadFile('exportTrainingEvidence', 'chess-practice-recovery.json', dest);
       return JSON.parse(await readFile(dest, 'utf8'));
     }
     const { pendingAttempt } = await downloadEvidence('volatile');
@@ -273,7 +372,7 @@ async function suite(size, mutant = '') {
 
     if (!mobile) {
       const legacy = await ctx.newPage();
-      await legacy.goto(url.href, { timeout: 20000 });
+      await trace.action('legacy page', () => legacy.goto(url.href, { timeout: 20000 }));
       const key = 'chinese-chess-training:puzzles:v1';
       const written = await legacy.evaluate(key => {
         const data = JSON.parse(localStorage.getItem(key));
@@ -282,6 +381,7 @@ async function suite(size, mutant = '') {
         localStorage.setItem(key, value);
         return value;
       }, key);
+      await page.bringToFront();
       await el('trainingAlert').waitFor({ state: 'visible' });
       assert.match(await el('trainingError').innerText(), /其他分頁.*停止儲存/);
       assert(await el('retryTraining').isDisabled());
@@ -292,6 +392,26 @@ async function suite(size, mutant = '') {
       await legacy.close();
       check(size + ' real external import detected and evidence retained');
     }
+  }
+  try {
+    await trace.boot(page, url.href, () => !!window.__chess, 20000 + 8500);
+    assert.equal(page.url(), url.href);
+    assert.match(await page.title(), /中國象棋/);
+    assert.ok(await el('btnLibrary').isVisible());
+    assert.equal(await page.locator('vite-error-overlay, nextjs-portal').count(), 0);
+    if (phase === '1440x960-replay') {
+      await seed(false);
+      await replay();
+    } else if (phase === '1440x960-retry') {
+      await seed(true);
+      await retry(await record('A'));
+    } else {
+      const one = await round();
+      if (mobile) {
+        await replay();
+        await retry(one);
+      }
+    }
   } catch (error) {
     await shot('error').catch(() => {});
     console.error(report, await el('trainingError').textContent({ timeout: 1000 }).catch(() => ''));
@@ -300,12 +420,13 @@ async function suite(size, mutant = '') {
 }
 try {
   if (phase.startsWith('NC')) await suite('1440x960', phase);
-  else await suite(phase);
+  else await suite(phase.split('-')[0]);
   assert.deepEqual(report.errors, []);
   report.status = 'PASS';
 } finally {
   await browser.close();
   clearTimeout(timeout);
+  trace.checkpoint(phase + ' ' + report.status);
   report.ended = new Date().toISOString();
   console.log(report.status, phase, report.ended);
   await writeFile(path.join(out, 'report.json'), JSON.stringify(report,null,2));
