@@ -51,5 +51,25 @@ export function evidence(out, engine) {
       });
     });
   }
-  return { log, checkpoint, action, observe };
+  // Navigation and application startup compete for the same renderer. Reuse
+  // their existing combined budget. Do not extend the enclosing phase.
+  async function boot(page, url, ready, totalMs) {
+    const deadline = performance.now() + totalMs;
+    const remaining = () => {
+      const ms = Math.floor(deadline - performance.now());
+      if (ms <= 0) throw Error('Browser startup deadline exceeded');
+      return ms;
+    };
+    await action('navigate', () => page.goto(url, { timeout: remaining() }));
+    await action('application ready', () => page.waitForFunction(ready, undefined, { timeout: remaining() }));
+    log('renderer', await page.evaluate(() => {
+      const gl = window.__chess.renderer.getContext();
+      const navigation = performance.getEntriesByType('navigation')[0];
+      return { renderer: gl.getParameter(gl.RENDERER), width: gl.drawingBufferWidth,
+        height: gl.drawingBufferHeight, cores: navigator.hardwareConcurrency,
+        responseEnd: navigation?.responseEnd, interactive: navigation?.domInteractive,
+        load: navigation?.loadEventEnd, visibility: document.visibilityState };
+    }));
+  }
+  return { log, checkpoint, action, observe, boot };
 }

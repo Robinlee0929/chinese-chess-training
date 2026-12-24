@@ -143,9 +143,8 @@ async function open(viewport, mutant = '') {
       await route.fulfill({ response, body: source.replace(needle, replacement) });
     });
   }
-  await trace.action('navigate', () => page.goto(url.href));
-  await page.waitForFunction(() => window.__chess && !__chess.busy && !__chess.aiThinking
-    && !document.getElementById('btnGameExport').hidden && !document.getElementById('btnFenGame').hidden);
+  await trace.boot(page, url.href, () => window.__chess && !__chess.busy && !__chess.aiThinking
+    && !document.getElementById('btnGameExport').hidden && !document.getElementById('btnFenGame').hidden, 15000 + 15000);
   assert.equal(page.url(), url.href);
   assert.match(await page.title(), /中國象棋/);
   assert.equal(await loc('#stage canvas').count(), 1);
