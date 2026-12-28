@@ -108,7 +108,7 @@ async function run(name, args, env = {}, exe = process.execPath, timeout = 60000
       });
     });
     const log = fs.readFileSync(file, 'utf8');
-    if (code === 2 && /^TIMEOUT (?:NC[57]|1440x960|390x844) /m.test(log))
+    if (code === 2 && /^TIMEOUT (?:NC[57]|1440x960-(?:round|replay|retry)|390x844) /m.test(log))
       throw Object.assign(Error(name + ' inner deadline'), { code: 'TIMEOUT' });
     if (code !== 0) console.error(log.match(/^not ok .*|^  error: .*$/gm) || log.slice(-1800));
     assert.equal(code, 0, name + ' exit ' + code);
@@ -221,10 +221,30 @@ async function trainingNode() {
   return { count: titles.length, controls };
 }
 
+const trainingChecks = [
+  'boot, import, manual book, daily queue and layout',
+  'independent completion, restart, same-day repeat',
+  'alternative, mistake priority, hints, next and finite round',
+  'reload, download, cancel, corrupt reject and confirmed restore',
+  'delete and partial save reload recovery without double count',
+  'injected clock, defer and delayed promotion',
+  'pre-journal warning, evidence download and exact retry',
+];
+
+// Per engine: 490 s FEN + 380 s training = the previous 600 + 270 s.
+// No child can borrow another scenario's deadline. Allow 15 s per group
+// for startup, report processing and shutdown beyond the sum of child caps.
+const trainingPlan = [
+  ['1440x960-round', 95000, trainingChecks.slice(0, 4)],
+  ['1440x960-replay', 55000, ['real competing tab refused', trainingChecks[4]]],
+  ['1440x960-retry', 70000, [...trainingChecks.slice(5), 'real external import detected and evidence retained']],
+  ['390x844', 75000, trainingChecks],
+  ['NC5', 35000], ['NC7', 35000],
+];
+
 async function trainingBrowserPhases(name, engine, url, dir, env) {
-  const plan = [['1440x960', 95000], ['390x844', 95000], ['NC5', 35000], ['NC7', 35000]];
   fs.mkdirSync(dir);
-  const parts = await phases(name, 270000, plan, async (phase, timeout) => {
+  const parts = await phases(name, 380000, trainingPlan, async (phase, timeout) => {
     const folder = dir + '/' + phase;
     await run(name + '-' + phase, [trainingBrowser, url, folder, phase], env, process.execPath, timeout);
     const part = json(folder + '/report.json');
@@ -234,7 +254,16 @@ async function trainingBrowserPhases(name, engine, url, dir, env) {
     assert.deepEqual(part.errors, []);
     assert(part.version && Array.isArray(part.checks));
     if (phase.startsWith('NC')) assert.deepEqual(part.checks, [phase + ' injected mutation detected']);
-    else assert(part.checks.length && part.checks.every(t => t.startsWith(phase + ' ')));
+    else {
+      const labels = trainingPlan.find(([id]) => id === phase)[2];
+      const size = phase.split('-')[0];
+      assert.deepEqual(part.checks, labels.map(label => size + ' ' + label));
+      const downloads = phase === '1440x960-retry' ? ['volatile', 'conflict']
+        : phase === '390x844' ? ['schedule', 'volatile'] : phase === '1440x960-round' ? ['schedule'] : [];
+      for (const kind of downloads) assert(fs.statSync(folder + '/' + size + '-' + kind + '.json').size > 0);
+    }
+    assert(part.started && part.ended && Date.parse(part.ended) >= Date.parse(part.started));
+    assert(fs.statSync(folder + '/events.jsonl').size > 0);
     return part;
   });
   const checks = parts.flatMap(p => p.checks);
@@ -254,9 +283,11 @@ async function browser(engine, training = false) {
     assert.equal(hash(data), row.sha256);
     return [row.name, data];
   }));
-  const misses = [];
+  const misses = [], timings = [];
   const server = http.createServer((req, res) => {
+    const start = performance.now();
     const pathname = new URL(req.url, 'http://127.0.0.1').pathname;
+    res.on('finish', () => timings.push({ pathname, status: res.statusCode, ms: performance.now() - start }));
     if (pathname === '/favicon.ico') return res.writeHead(204).end();
     const file = pathname.slice(prefix.length) || 'index.html';
     if (!pathname.startsWith(prefix) || !allowed.has(file)) {
@@ -275,34 +306,43 @@ async function browser(engine, training = false) {
       [training ? 'TRAINING_BROWSER' : 'FEN_BROWSER']: engine,
       PLAYWRIGHT_MODULE: locks + (engine === 'chrome'
         ? '/safe-chrome.mjs' : '/node_modules/playwright/index.mjs') };
-    if (!training) await run(name, ['tools/fen-browser-test.mjs', url, dir], env);
+    if (!training) await run(name, ['tools/fen-browser-test.mjs', url, dir], env, process.execPath, 490000);
     const report = training ? await trainingBrowserPhases(name, engine, url, dir, env) : json(dir + '/report.json');
     assert.equal(report.status, 'PASS');
     assert.equal(report.engine, engine);
     assert.deepEqual(report.errors, []);
     assert.deepEqual(misses, []);
     if (training) {
-      const required = [
-        'boot, import, manual book, daily queue and layout',
-        'independent completion, restart, same-day repeat',
-        'alternative, mistake priority, hints, next and finite round',
-        'reload, download, cancel, corrupt reject and confirmed restore',
-        'delete and partial save reload recovery without double count',
-        'injected clock, defer and delayed promotion',
-        'pre-journal warning, evidence download and exact retry',
-      ];
       for (const size of ['1440x960', '390x844']) {
-        for (const label of required) assert(report.checks.includes(size + ' ' + label), size + ' ' + label);
-        for (const shot of ['today', 'complete', 'book', 'failed'])
-          assert(fs.statSync(dir + '/' + size + '/' + size + '-' + shot + '.png').size > 0);
+        for (const label of trainingChecks) assert(report.checks.includes(size + ' ' + label), size + ' ' + label);
+        for (const shot of ['today', 'complete', 'book', 'failed']) {
+          const folder = size === '390x844' ? size : shot === 'failed' ? '1440x960-replay' : '1440x960-round';
+          assert(fs.statSync(dir + '/' + folder + '/' + size + '-' + shot + '.png').size > 0);
+        }
       }
       for (const id of ['NC5', 'NC7']) assert(report.checks.includes(id + ' injected mutation detected'));
       assert(report.checks.includes('1440x960 real competing tab refused'));
       assert(report.checks.includes('1440x960 real external import detected and evidence retained'));
       return { engine, version: report.version, checks: report.checks.length };
     }
+    assert.deepEqual(report.phases.map(p => [p.label, p.milliseconds]), [
+      ['1440x960-editor', 155000], ['1440x960-mate', 55000], ['1440x960-review', 80000],
+      ['390x844', 95000], ['NC4', 45000], ['NC5', 45000],
+    ]);
+    assert(report.phases.every(p => p.status === 'PASS' && p.start && p.end));
+    assert(fs.statSync(dir + '/events.jsonl').size > 0);
     for (const size of ['1440x960', '390x844']) {
       assert(new Set(report.checks.filter(c => c.startsWith(size + ' '))).size >= 8);
+      for (const label of [
+        'boot, identity, content, no overlay',
+        'opening import, active black turn after one move, live session retained',
+        'preview, cancel, invalid, stale input, original confirmed draft unchanged',
+        'editor, detached snapshot, clipboard success and denial with manual selection',
+        'my positions read only',
+        'record and save mate, puzzle starting position export',
+        'completed record selected ply 0 and 1, keyboard isolation and re-import',
+        'explicit fresh AI play, unstable export blocked and AI reply',
+      ]) assert(report.checks.includes(size + ' ' + label), size + ' ' + label);
       for (const shot of ['start', 'preview', 'invalid', 'copy', 'review'])
         assert(fs.statSync(dir + '/' + size + '-' + shot + '.png').size > 0);
     }
@@ -310,7 +350,7 @@ async function browser(engine, training = false) {
     return { engine, version: report.version, checks: report.checks.length };
   } finally {
     server.close();
-    write(name + '-http.json', { url, misses });
+    write(name + '-http.json', { url, misses, timings });
   }
 }
 
