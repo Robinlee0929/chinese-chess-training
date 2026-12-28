@@ -68,7 +68,19 @@ async function suite(size, mutant = '') {
   const page = await ctx.newPage();
   page.setDefaultTimeout(8500);
   page.on('pageerror', e => report.errors.push(e.message));
+  // Record the delivered coordinates and the board's response, including a
+  // missed first selection. No synthetic events or corrective clicks.
+  await page.addInitScript(() => {
+    for (const type of ['pointerdown','pointerup','click']) document.addEventListener(type, event => {
+      const app = window.__chess;
+      if (event.target !== app?.renderer.domElement) return;
+      const state = app.practiceState;
+      console.debug('QA board ' + JSON.stringify({ type, trusted: event.isTrusted, x: event.clientX, y: event.clientY,
+        selected: app.selected, busy: app.busy, app: app.appState, ply: state?.currentPly, mistakes: state?.mistakes }));
+    });
+  });
   page.on('console', m => {
+    if (m.text().startsWith('QA board ')) trace.log('board-input', JSON.parse(m.text().slice(9)));
     if (['warning','error'].includes(m.type())) report.console.push([m.type(),m.text().slice(0,300)]);
   });
   const el = id => page.locator('#' + id);
@@ -77,24 +89,42 @@ async function suite(size, mutant = '') {
   const get = key => page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
   const record = async id => (await get(SCHEDULE_KEY)).records.find(r => r.puzzleId === id);
   const file = data => ({ name: 'test.json', mimeType: 'application/json', buffer: Buffer.from(data) });
-  async function move(r,c,y) {
-    const [x,z] = await page.evaluate(({r,c,y}) => {
-      const app = window.__chess, rect = app.renderer.domElement.getBoundingClientRect();
+  async function move(r,c,y, from = null) {
+    // The library and practice panels have different widths. The practice
+    // state changes before ResizeObserver and the first mesh render.
+    const point = await page.waitForFunction(({r,c,y,from}) => {
+      const app = window.__chess, canvas = app.renderer.domElement, stage = canvas.parentElement;
+      const state = app.practiceState, selected = app.selected;
+      if (document.hidden || app.busy || app.appState !== 'PUZZLE_PRACTICING'
+        || state?.status !== 'practicing' || state.currentSide !== state.practiceSide
+        || !canvas.clientWidth || !canvas.clientHeight || canvas.clientWidth !== stage.clientWidth
+        || canvas.clientHeight !== stage.clientHeight || app.camera.aspect !== stage.clientWidth / stage.clientHeight
+        || (from && (selected?.r !== from.r || selected.c !== from.c))) return false;
+      const mesh = app.pieces.find(m => m.userData.r === r && m.userData.c === c);
+      if (y && (!mesh || !mesh.position.clone().setFromMatrixPosition(mesh.matrixWorld).equals(mesh.position))) return false;
+      const rect = canvas.getBoundingClientRect();
       const v = app.camera.position.clone().set(c-4,y,4.5-r).project(app.camera);
-      return [rect.x + (v.x+1)*rect.width/2, rect.y + (1-v.y)*rect.height/2];
-    }, {r,c,y});
+      const x = rect.x + (v.x+1)*rect.width/2, z = rect.y + (1-v.y)*rect.height/2;
+      if (document.elementFromPoint(x,z) !== canvas) return false;
+      return { x, z, r, c, selected, puzzle: app.practiceAttempt?.puzzleId, turn: state.currentSide,
+        ply: state.currentPly, mistakes: state.mistakes, rect: rect.toJSON(), aspect: app.camera.aspect };
+    }, {r,c,y,from});
+    const projected = await point.jsonValue();
+    await point.dispose();
+    trace.log('board-target', projected);
+    const { x, z } = projected;
     if (mobile) await page.touchscreen.tap(x,z);
     else await page.mouse.click(x,z);
   }
   async function solve() {
     await move(6,8,0.36);
-    await move(9,8,0.36);
+    await move(9,8,0.36,{ r: 6, c: 8 });
     await page.waitForFunction(() => window.__chess.appState === 'PUZZLE_PRACTICE_COMPLETE');
     return el('practiceMessage').innerText();
   }
   async function alternative() {
     await move(3,0,0.36);
-    await move(4,0,0);
+    await move(4,0,0,{ r: 3, c: 0 });
     await page.waitForFunction(() => window.__chess.practiceState.mistakes === 1);
     return el('practiceMessage').innerText();
   }
@@ -128,14 +158,44 @@ async function suite(size, mutant = '') {
     await page.waitForFunction(() => document.visibilityState === 'visible');
     const target = el(id + ':enabled');
     await target.waitFor();
-    await target.evaluate(button => button.addEventListener('click', event =>
-      console.debug('QA download click ' + button.id + ' trusted=' + event.isTrusted), { capture: true, once: true }));
-    // Arm before input. Attach both rejection handlers immediately, even
-    // when the click itself is still blocked by browser actionability.
+    // With a live competing tab, locator actionability previously timed out
+    // before any click was observed. Verify the hit target before arming the
+    // event deadline, then dispatch exactly one native pointer click.
+    const conflict = engine === 'chrome' && !mobile && id === 'exportTrainingEvidence'
+      && ctx.pages().length > 1;
+    let activate = () => click(id);
+    if (conflict) {
+      const hit = await page.waitForFunction(async id => {
+        const button = document.getElementById(id);
+        const a = button.getBoundingClientRect();
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        const b = button.getBoundingClientRect();
+        const x = b.x + b.width/2, y = b.y + b.height/2;
+        if (document.hidden || !button.matches(':enabled') || !button.checkVisibility()
+          || a.x !== b.x || a.y !== b.y || a.width !== b.width || a.height !== b.height
+          || !b.width || !b.height || document.elementFromPoint(x,y) !== button) return false;
+        return { x, y };
+      }, id);
+      const { x, y } = await hit.jsonValue();
+      await hit.dispose();
+      trace.log('conflict-target', { x, y });
+      activate = () => trace.action(id, () => page.mouse.click(x,y));
+    }
+    const trusted = await target.evaluateHandle(button => {
+      const observed = { count: 0, trusted: false };
+      button.addEventListener('click', event => {
+        observed.count++;
+        observed.trusted = event.isTrusted;
+        console.debug('QA download click ' + button.id + ' trusted=' + event.isTrusted);
+      }, { capture: true, once: true });
+      return observed;
+    });
     const [download] = await Promise.all([
       trace.action('download event ' + id, () => page.waitForEvent('download', { timeout: 8500 })),
-      click(id),
+      activate(),
     ]);
+    assert.deepEqual(await trusted.jsonValue(), { count: 1, trusted: true });
+    await trusted.dispose();
     assert.equal(download.suggestedFilename(), expected);
     await trace.action('save ' + path.basename(dest), () => download.saveAs(dest));
     assert.equal(await download.failure(), null);
