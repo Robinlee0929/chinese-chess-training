@@ -1,7 +1,7 @@
-import { createGameTransferValidationClient } from './worker-client.js?v=55caf291f2';
-import { captureExportSource, exportSourceIsCurrent, exportReplayMatches } from './export-source.js?v=55caf291f2';
-import { renderTransferJSON, renderTransferTXT } from './export-format.js?v=55caf291f2';
-import { GameTransferError } from './contract.js?v=55caf291f2';
+import { createGameTransferValidationClient } from './worker-client.js?v=152c5cf95a';
+import { captureExportSource, exportSourceIsCurrent, exportReplayMatches } from './export-source.js?v=152c5cf95a';
+import { renderTransferJSON, renderTransferTXT } from './export-format.js?v=152c5cf95a';
+import { GameTransferError } from './contract.js?v=152c5cf95a';
 
 export function gameExportErrorMessage(error) {
   // The existing rule engine has English diagnostic messages. Keep those out

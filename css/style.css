@@ -2104,3 +2104,40 @@ button.danger { color: #e99a8e; border-color: rgba(192, 83, 69, 0.55); }
 .game-import-actions { display: flex; gap: 12px; margin-top: 16px; }
 .game-import-actions button { flex: 1; }
 [data-game-import][hidden], #gameImportPreview[hidden] { display: none !important; }
+
+/* Personal practice uses the existing library / recorder workspaces. */
+#libraryPanel[data-training] > :is(.library-transfer-actions, #libraryTransferStatus, #libraryImportPreview,
+  #libraryList, #libraryDetail, #libraryEmpty) { display: none; }
+.training-nav, .training-pair, #trainingLimits {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+}
+.training-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.training-nav button[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); background: #382b19; }
+#libraryPanel button, #practiceWorkspace button { min-height: 44px; padding: 7px 4px; font-size: 13px; }
+#trainingPanel, #trainingAlert, #dailyOverview, .training-row { display: grid; gap: 10px; min-width: 0; }
+#trainingPanel, #trainingAlert { font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+#trainingAlert { color: #ffb5a6; }
+#todayTitle { font-size: 19px; color: var(--text); margin: 0; font-weight: 600; }
+#todayProgress { width: 100%; height: 12px; accent-color: var(--gold); }
+#todayCounts, .training-row p, #trainingPanel details p { color: #caba9f; white-space: pre-line; }
+#trainingPanel summary { padding-block: 9px; cursor: pointer; color: var(--text); }
+#trainingPanel details + details { margin-top: -10px; }
+#trainingPanel details p { margin-bottom: 8px; }
+#trainingPanel #trainingMetrics, #trainingListTitle { color: var(--gold); }
+#trainingPanel input, #trainingTag {
+  color: var(--text); background: var(--bg); border: 1px solid #72593d; border-radius: 6px;
+  font: inherit; font-size: 16px; min-height: 44px; padding: 5px; width: 100%;
+}
+#trainingLimits { align-items: end; margin-bottom: 10px; }
+.training-row { border-top: 1px solid var(--line); padding: 12px 0; gap: 6px; }
+.training-row h4 { font-size: 15px; }
+#trainingList { min-width: 0; }
+#libraryPanel .library-card-actions { grid-template-columns: 1fr 1fr; }
+#practiceWorkspace #btnNextTraining { grid-column: 1 / -1; }
+#practiceWorkspace #btnPracticeHint:disabled { display: none; }
+#libraryPanel > *, #editorPanel.recorder-active > * { flex-shrink: 0; }
+@media (max-width: 900px) {
+  #libraryPanel[data-training] { max-height: 64dvh; }
+  #editorPanel:has(#practiceWorkspace:not(.hidden)) { max-height: min(44dvh, 370px); }
+  #practiceWorkspace { gap: 6px; }
+}

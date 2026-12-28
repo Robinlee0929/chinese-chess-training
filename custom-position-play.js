@@ -1,6 +1,6 @@
-import { RED, BLACK, name, kingPos, kingsFacing, inCheck, hasAnyLegalMove } from './game.js?v=55caf291f2';
-import { createEditorState, PuzzleEditorError } from './puzzle-editor.js?v=55caf291f2';
-import { validateRuntimeContinuationConfiguration as validateContinuationConfiguration } from './game-review-continuation.js?v=55caf291f2';
+import { RED, BLACK, name, kingPos, kingsFacing, inCheck, hasAnyLegalMove } from './game.js?v=152c5cf95a';
+import { createEditorState, PuzzleEditorError } from './puzzle-editor.js?v=152c5cf95a';
+import { validateRuntimeContinuationConfiguration as validateContinuationConfiguration } from './game-review-continuation.js?v=152c5cf95a';
 
 const LIMITS = { K: 1, A: 2, B: 2, N: 2, R: 2, C: 2, P: 5 };
 const invalid = (code, message) => ({ ok: false, error: { code, message } });
